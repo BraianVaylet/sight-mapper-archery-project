@@ -20,7 +20,7 @@
 
 ## 2026-12-22 — El plan pasa a uso libre: primero el campo sin señal, despues hablar en centimetros
 
-**Tareas:** crea F1-43..F1-48, F2-01/02, F3-01..06, F4-01..06 y F6-01..13 · **Commit/PR:** rama
+**Tareas:** crea F1-43..F1-48, F2-01/02, F3-01..06, F4-01..06, F6-01..10, F6-12 y F6-13 · **Commit/PR:** rama
 `docs/field-plan` · **Tarjeta:** sin tablero (F0-04)
 
 ### Que se hizo
@@ -32,6 +32,7 @@
 ### Decisiones (propuestas: faltan la aprobacion del autor y los ADR 014 a 017)
 
 - Lo offline (F4) pasa adelante de todo. F5 y F7 quedan en pausa; Statistics se cancela.
+- Compartir setups (F6-E, iba a ser F6-11) se descarta por decision del autor. El id no se reusa.
 - La tolerancia del Doctor pasa a cm **junto con** la curva fisica (F6-06), no antes: en simulacion,
   hacerlo con la parabola actual baja de 85% a 45% la deteccion de errores de 24 cm.
 - El modelo de calculo no se toca hasta tener 8 sets reales (F6-12, F6-13).

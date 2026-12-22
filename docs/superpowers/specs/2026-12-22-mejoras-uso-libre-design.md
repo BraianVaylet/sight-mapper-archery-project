@@ -21,6 +21,7 @@ dice cuanto se le puede errar.
 
 - Cobro, landing, metas de activacion, lanzamiento publico (F5 y F7 quedan en pausa).
 - Scoring, estadisticas de tirada, viento y clima.
+- Compartir setups entre arqueros (descartado por el autor).
 - Crear o editar arcos, miras, flechas y setups sin señal: solo marcas y deriva.
 
 ## Anti-objetivos
@@ -117,11 +118,6 @@ referencia se deja de usar.
 | ------------------------------------- | -------------- | --------------- |
 | Se movio algo (peep, cuerda, mira) | 12 cm | 3,1 cm con 1 tiro a 40 m |
 | Flechas nuevas | 17,6 cm | 7,2 cm con 1 tiro a 30 m; 2,6 cm con 2 (20 y 60 m) |
-
-### Compartir un setup (bloque 6)
-
-El setup viaja **dentro del link** (fragmento `#`, que no llega al servidor) y quien lo abre crea una
-**copia propia**. No hay acceso a datos ajenos: ADR-000 no se toca.
 
 ## Competencia
 

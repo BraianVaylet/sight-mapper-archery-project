@@ -20,7 +20,7 @@
 | F3   | Campo             | 6      | 20     | bloques 3 y 6 |
 | F4   | Offline-first     | 6      | 28     | bloque 2      |
 | F5   | Monetizacion      | epica  | —      | en pausa      |
-| F6   | Diferenciacion    | 13     | 61     | bloques 4 a 7 |
+| F6   | Diferenciacion    | 12     | 56     | bloques 4 a 7 |
 | F7   | Salida al mercado | epica  | —      | en pausa      |
 
 Hecho fuera de tareas (2026-10-29): analisis, spec v1.0, documentos funcional y tecnico,
@@ -688,7 +688,7 @@ La app pasa a ser **libre y gratuita para arqueros amigos**. Este plan sale del 
 | 3 · Entrega a amigos | Ya la pueden usar | F3-01, F3-02, F1-48, F0-20, F1-22 | 6 + 6 |
 | 4 · En centimetros | Corregir desde el impacto y saber cuanto se le erra | F6-01..F6-06 | 26 |
 | 5 · Recalibrar | Un cambio de equipo cuesta 1 o 2 tiros | F6-07..F6-10 | 20 |
-| 6 · Dia a dia | Rondas, tarjeta de bolsillo, recurvo, angulo, compartir | F3-03..F3-06, F6-11 | 21 |
+| 6 · Dia a dia | Rondas, tarjeta de bolsillo, recurvo, angulo | F3-03..F3-06 | 16 |
 | 7 · Con datos reales | Mejor calculo con pocas marcas; tape imprimible | F6-12, F6-13, F2-01, F2-02 | 20 |
 
 ```mermaid
@@ -706,7 +706,7 @@ sin señal (F4-06) · juntar sets reales de amigos (F6-12).
 
 **En pausa, sin fecha:** F5 (cobro y landing), F7 (salvo restore probado, que va en F0-20), F3-C (viento
 y clima), F6-A (semilla balistica), F6-B (condiciones), F2-D y F2-E (editor y diseños guardados del
-tape). **Cancelada:** F6-F (Statistics).
+tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 
 ## Bloque 1 · Base sana
 
@@ -714,10 +714,10 @@ tape). **Cancelada:** F6-F (Statistics).
 
 - **Modulo:** docs · **Puntos:** 3 · **Depende de:** aprobacion de este plan
 - **Descripcion:** spec §1 y §2 (libre y gratuita; las metricas quedan como "se mide, sin meta"),
-  §4.1 (sin botones de viento, clima ni Statistics), §4.2, §15 (orden por bloques; la regla de corte
+  §4.1 (sin botones de viento, clima ni Statistics), §4.2 (sale compartir), §15 (orden por bloques; la regla de corte
   pasa a ser: "el bloque 4 no arranca sin que el 3 este en uso"), §16 y §17 (se cierra Merchant of
   Record). TECNICO §8 deja de prometer `StaleWhileRevalidate`. `CLAUDE.md` (Estado). Anotar los
-  ids nuevos: RF-X-09, RF-X-10, RF-CAL-10..13, RF-MRK-05, RF-STP-07, RN-CAL-07 y RN-CAL-08.
+  ids nuevos: RF-X-09, RF-X-10, RF-CAL-10..13, RF-MRK-05, RN-CAL-07 y RN-CAL-08.
 - **Criterios:**
   - `spec-reviewer` sin hallazgos.
   - Given la spec, When busco cobro, landing o metas de activacion, Then figuran en pausa.
@@ -1119,16 +1119,6 @@ Tareas independientes entre si: el orden lo deciden los amigos.
   `d · cos(angulo)` erra mas de 3 cm, se corrige la formula en SIGHT-MATH §11; sin sensor o sin
   permiso, queda la carga a mano.
 
-### [ ] F6-11 · Pasarle un setup a un amigo
-
-- **Modulo:** schemas, pwa, i18n · **Puntos:** 5 · **Depende de:** F1-22
-- **Descripcion:** RF-STP-07; cubre F6-E. "Compartir" arma un link y un QR con arco, mira, flechas y
-  marcas **dentro del link** (despues del `#`, no llega al servidor). Quien lo abre ve el contenido y
-  puede guardar una **copia propia**, con ids nuevos. No viajan nombre, email, notas ni historial.
-- **Criterios:** Zod valida lo que llega antes de mostrarlo; un link roto o de otra version lo dice; 20
-  marcas entran en un QR legible; el generador de QR se carga aparte del JS inicial.
-- **Errores nuevos:** `SM-STP-422-005` `errors.setup.invalidShareLink`
-
 ## Bloque 7 · Con datos reales
 
 ### [ ] F6-12 · Juntar sets reales
@@ -1209,7 +1199,7 @@ Tareas independientes entre si: el orden lo deciden los amigos.
 - **F6-B** Motor de condiciones aprendido. — en pausa
 - **F6-C** Comparar sets de flechas superpuestos. — en pausa
 - **F6-D** Historial de cambios de marcas. → F6-01
-- **F6-E** Compartir con coach (lectura). → F6-11, como copia
+- **F6-E** Compartir con coach (lectura). — cancelada
 - **F6-F** Statistics (definir alcance sin caer en scoring, fuera de alcance). — cancelada
 
 ### F7 — Salida al mercado (en pausa; el restore probado va en F0-20)
