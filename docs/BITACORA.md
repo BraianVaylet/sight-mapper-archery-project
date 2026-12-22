@@ -18,6 +18,34 @@
 
 ---
 
+## 2026-12-22 — El plan pasa a uso libre: primero el campo sin señal, despues hablar en centimetros
+
+**Tareas:** crea F1-43..F1-48, F2-01/02, F3-01..06, F4-01..06 y F6-01..13 · **Commit/PR:** rama
+`docs/field-plan` · **Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- Analisis del producto con la app libre y gratuita para arqueros amigos. Plan en siete bloques en
+  `docs/ACTION-PLAN.md` ("Mejoras para uso libre") y diseño con evidencia y formulas en
+  `docs/superpowers/specs/2026-12-22-mejoras-uso-libre-design.md`.
+
+### Decisiones (propuestas: faltan la aprobacion del autor y los ADR 014 a 017)
+
+- Lo offline (F4) pasa adelante de todo. F5 y F7 quedan en pausa; Statistics se cancela.
+- La tolerancia del Doctor pasa a cm **junto con** la curva fisica (F6-06), no antes: en simulacion,
+  hacerlo con la parabola actual baja de 85% a 45% la deteccion de errores de 24 cm.
+- El modelo de calculo no se toca hasta tener 8 sets reales (F6-12, F6-13).
+
+### Verificado
+
+- Sin señal: Playwright contra el build de produccion de `main` (`edc24fb`), 360 px.
+- Doctor, margen y recalibrado: simulacion contra el dominio compilado. El simulador comparte la forma
+  con la curva propuesta: la favorece.
+
+### Pendiente / deuda
+
+- La spec todavia no refleja el rumbo nuevo: es F1-43, la primera tarea.
+
 ## 2026-11-23 — La mira tiene escala horizontal y cada setup guarda su deriva de base
 
 **Tareas:** F1-42 (F3-D adelantada) · **Commit/PR:** PR #8 (`feat/windage`) · **Tarjeta:** sin tablero (F0-04)

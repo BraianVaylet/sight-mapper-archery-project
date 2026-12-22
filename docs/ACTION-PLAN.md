@@ -2,6 +2,7 @@
 
 > Backlog ordenado por fases. Se detallan en tareas **F0 y F1** (la fase en curso y la siguiente);
 > el resto son epicas que se desglosan al terminar la fase anterior (spec §15, regla de corte).
+> [+] Desde el 2026-12-22 manda el orden por bloques de "Mejoras para uso libre".
 >
 > Formato de tarea: `### [ ] Fx-NN · Titulo` — `[ ]` sin iniciar · `[~]` en proceso · `[x]` hecha ·
 > `[!]` bloqueada · `[-]` cancelada. Puntos en Fibonacci (1 punto ≈ medio dia de trabajo enfocado).
@@ -14,13 +15,13 @@
 | Fase | Nombre            | Tareas | Puntos | Estado        |
 | ---- | ----------------- | ------ | ------ | ------------- |
 | F0   | Fundaciones       | 21     | 80     | casi: todo hecho salvo 15 y 19 (casi) y 04 y 20 (bloqueadas) |
-| F1   | MVP — Calculator  | 33     | 119    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion) |
-| F2   | MAKER             | epica  | —      | —             |
-| F3   | Campo             | epica  | —      | —             |
-| F4   | Offline-first     | epica  | —      | —             |
-| F5   | Monetizacion      | epica  | —      | —             |
-| F6   | Diferenciacion    | epica  | —      | —             |
-| F7   | Salida al mercado | epica  | —      | —             |
+| F1   | MVP — Calculator  | 48     | 159    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43..F1-48 sin iniciar |
+| F2   | MAKER             | 2      | 10     | bloque 7      |
+| F3   | Campo             | 6      | 20     | bloques 3 y 6 |
+| F4   | Offline-first     | 6      | 28     | bloque 2      |
+| F5   | Monetizacion      | epica  | —      | en pausa      |
+| F6   | Diferenciacion    | 13     | 61     | bloques 4 a 7 |
+| F7   | Salida al mercado | epica  | —      | en pausa      |
 
 Hecho fuera de tareas (2026-10-29): analisis, spec v1.0, documentos funcional y tecnico,
 arquitectura, dominio, diccionario, errores, UX-UI, ADRs 000–011, este plan, bitacora y `CLAUDE.md`
@@ -299,6 +300,8 @@ API y PWA esqueleto con login real en staging. **Sin features de negocio todavia
   - Given un merge a `main`, Then staging se despliega solo y `/ready` responde 200.
   - Given prod, Then solo se despliega por promocion manual.
 - **Errores nuevos:** — · **Datos:** clusters
+- [~] **Ajuste 2026-12-22 (uso libre):** un solo entorno en `*.up.railway.app`, sin dominio propio; ver bloque 3
+  en "Mejoras para uso libre".
 - **Estado:** la parte del repo esta lista y sin probar en Railway: `railway.json` de cada servicio, `Dockerfile` y `Caddyfile` de la PWA (headers de seguridad, CSP con test) y `.dockerignore`. Falta lo de afuera: dominio, proyecto Railway, clusters Atlas, Google OAuth y monitor de uptime.
 
 ### [x] F0-21 · Fixtures de datos reales del autor
@@ -660,38 +663,540 @@ tomadas con el autor en la sesion del 2026-11-17, no re-litigar.
   bahiense), canal de feedback.
 - **Criterios:** metricas de activacion medidas a los 14 dias; issues de feedback triados en este
   plan.
+- [~] **Ajuste 2026-12-22 (uso libre):** depende de los bloques 1 y 2 y de F0-20; prueba con 3 a 5 amigos, sin
+  meta de activacion. Ver bloque 3 en "Mejoras para uso libre".
 - **Estado:** hecho lo que no necesita infraestructura: `scripts/metrics.mjs` (metricas agregadas, con tests contra un mongod real) y `docs/runbooks/release-mvp.md` (promocion, restore probado, metricas, prueba con arqueros). Canal de feedback decidido: issues de GitHub, con la plantilla `.github/ISSUE_TEMPLATE/archer-feedback.yml`. Falta todo lo que depende de F0-20 (staging, prod, Atlas) y la prueba con arqueros.
+
+---
+
+# Mejoras para uso libre (2026-12-22)
+
+La app pasa a ser **libre y gratuita para arqueros amigos**. Este plan sale del analisis del
+2026-12-22; evidencia, formulas y alternativas en
+[superpowers/specs/2026-12-22-mejoras-uso-libre-design.md](superpowers/specs/2026-12-22-mejoras-uso-libre-design.md)
+("el diseño").
+
+- Las tareas conservan el id de su fase (F3, F4, F6…), pero se ejecutan **por bloque**, en este orden.
+- Cada bloque es una rama y un PR, y se puede usar solo. Al empezarlo se escribe su plan paso a paso
+  en `docs/superpowers/plans/`.
+- La spec cambia primero: F1-43 fija el rumbo, y cada tarea actualiza sus RF y RN en su primer commit.
+
+| Bloque | Que gana el arquero | Tareas | Puntos |
+| ------ | ------------------- | ------ | ------ |
+| 1 · Base sana | El Doctor deja de acusar marcas buenas | F1-43..F1-47 | 12 |
+| 2 · Sin señal | La app abre y guarda en el campo, siempre | F4-01..F4-06 | 28 |
+| 3 · Entrega a amigos | Ya la pueden usar | F3-01, F3-02, F1-48, F0-20, F1-22 | 6 + 6 |
+| 4 · En centimetros | Corregir desde el impacto y saber cuanto se le erra | F6-01..F6-06 | 26 |
+| 5 · Recalibrar | Un cambio de equipo cuesta 1 o 2 tiros | F6-07..F6-10 | 20 |
+| 6 · Dia a dia | Rondas, tarjeta de bolsillo, recurvo, angulo, compartir | F3-03..F3-06, F6-11 | 21 |
+| 7 · Con datos reales | Mejor calculo con pocas marcas; tape imprimible | F6-12, F6-13, F2-01, F2-02 | 20 |
+
+```mermaid
+flowchart LR
+  A[F1-43 Spec] --> B1[Bloque 1 Base sana] --> B2[Bloque 2 Sin señal] --> B3[Bloque 3 Entrega]
+  B3 --> B4[Bloque 4 En centimetros] --> B5[Bloque 5 Recalibrar]
+  B3 --> B6[Bloque 6 Dia a dia]
+  B3 -. sets reales de amigos .-> B7[Bloque 7 Con datos reales]
+  B4 --> B7
+```
+
+**Lo que necesita al autor:** aprobar este plan · cuentas de Railway y Atlas, y decidir si hay dominio
+para los emails (F0-20) · medir su distancia peep–pin (F6-03) · probar en su telefono, en el campo y
+sin señal (F4-06) · juntar sets reales de amigos (F6-12).
+
+**En pausa, sin fecha:** F5 (cobro y landing), F7 (salvo restore probado, que va en F0-20), F3-C (viento
+y clima), F6-A (semilla balistica), F6-B (condiciones), F2-D y F2-E (editor y diseños guardados del
+tape). **Cancelada:** F6-F (Statistics).
+
+## Bloque 1 · Base sana
+
+### [ ] F1-43 · Rumbo nuevo en la spec y el roadmap
+
+- **Modulo:** docs · **Puntos:** 3 · **Depende de:** aprobacion de este plan
+- **Descripcion:** spec §1 y §2 (libre y gratuita; las metricas quedan como "se mide, sin meta"),
+  §4.1 (sin botones de viento, clima ni Statistics), §4.2, §15 (orden por bloques; la regla de corte
+  pasa a ser: "el bloque 4 no arranca sin que el 3 este en uso"), §16 y §17 (se cierra Merchant of
+  Record). TECNICO §8 deja de prometer `StaleWhileRevalidate`. `CLAUDE.md` (Estado). Anotar los
+  ids nuevos: RF-X-09, RF-X-10, RF-CAL-10..13, RF-MRK-05, RF-STP-07, RN-CAL-07 y RN-CAL-08.
+- **Criterios:**
+  - `spec-reviewer` sin hallazgos.
+  - Given la spec, When busco cobro, landing o metas de activacion, Then figuran en pausa.
+
+### [ ] F1-44 · Dependencias al dia y PR #9 cerrado
+
+- **Modulo:** repo · **Puntos:** 3 · **Depende de:** —
+- **Descripcion:** subir `mongoose` ≥ 8.24.10, `vite` ≥ 8.3.7, `hono` ≥ 4.13.16,
+  `@hono/node-server` ≥ 2.1.6, `parse5` ≥ 8.1.1, `terser` ≥ 5.51.3 y `semver` ≥ 7.8.6. El
+  `mongodb` 6.20.0 que trae `better-auth` tiene un aviso critico que pide ≥ 7.8.0: subir el
+  adaptador si ya lo admite; si no, ≥ 6.22.0 y dejar escrito si el codigo vulnerable es alcanzable.
+  Actualizar la rama del PR #9 con `main` y diagnosticar el E2E que fallo ("Distancias" no aparece
+  en 5 s en `phone-360`) antes de reintentarlo.
+- **Criterios:**
+  - `pnpm audit --prod --audit-level=high` sale 0, o cada excepcion tiene su motivo en la bitacora.
+  - Los tests de API contra Mongo real y el E2E pasan con las versiones nuevas.
+  - PR #9 mergeado con la CI en verde; Ajustes muestra `0.2.0`.
+
+### [ ] F1-45 · El Doctor no acusa marcas cercanas correctas
+
+- **Modulo:** domain, docs · **Puntos:** 3 · **Depende de:** F1-43
+- **Descripcion:** RN-CAL-07 y SIGHT-MATH §7. En `diagnose()`:
+  - el par consecutivo `(a, b)` se juzga solo si `a·b ≥ 400` (`DOCTOR_PARALLAX_M = 20`, al cuadrado);
+  - leerse igual cuenta como error solo si las distancias difieren en 10 m o mas;
+  - las marcas a menos de 15 m (`DOCTOR_NEAR_M`) no entran al leave-one-out ni cuentan para las 5.
+
+  La pantalla del Doctor dice que marcas no juzga y por que. Se agrega el simulador con semilla fija
+  en `packages/domain/test/sim.ts`, que reusan F6-04, F6-06, F6-09 y F6-13.
+- **Criterios:**
+  - Given marcas perfectas a 5/10/20/30/40/50 m, 6,1/18/30/40/50 m o 5 a 50 cada 5 m, Then `ok`.
+  - Given 1000 arcos simulados de 150 a 350 fps, escala de 1 mm, Then menos de 1% de pares acusados.
+  - Given una escala `down` con la lectura de 40 m menor que la de 30 m, Then sigue `inconsistent`.
+  - Los fixtures reales no cambian de resultado.
+
+### [ ] F1-46 · Fuera los botones de lo que no existe
+
+- **Modulo:** pwa, i18n, docs · **Puntos:** 1 · **Depende de:** F1-43
+- **Descripcion:** sacar "Viento · Clima" de la barra de la mira y "Statistics" del menu, con sus
+  claves de catalogo y casos de E2E. RF-X-07 pasa a: lo que no existe no se muestra.
+- **Criterios:** ningun control deshabilitado con "Proximamente"; la barra queda pareja en 360 px;
+  axe sin violaciones; capturas nuevas.
+
+### [ ] F1-47 · Marcas en la papelera siguen a la escala
+
+- **Modulo:** api (calculator) · **Puntos:** 2 · **Depende de:** —
+- **Descripcion:** hoy un cambio de escala con `keepReadings` reescala solo las marcas vivas: al
+  restaurar una borrada vuelve con la posicion vieja. `scalePositions` incluye las de la papelera
+  (las vivas siguen siendo las unicas que cuentan para el rango). Corregir de paso el comentario de
+  `EXPORT_SCHEMA_VERSION` 3: la deriva es del setup.
+- **Criterios:** Given una marca de lectura 4,2 borrada, When cambio `unitSizeMm` conservando lecturas
+  y la restauro, Then vuelve a leer 4,2. Si quedo fuera de escala, restaurar da `SM-MARK-422-001`.
+  Test de aislamiento.
+
+## Bloque 2 · Sin señal
+
+### [ ] F4-01 · Las marcas quedan en el telefono
+
+- **Modulo:** client, pwa · **Puntos:** 5 · **Depende de:** F1-43
+- **Descripcion:** **ADR-014** (cache de Query en IndexedDB y cola propia; reemplaza el cache del
+  service worker de TECNICO §8). `apps/pwa/src/app/offline/persist.ts` con
+  `@tanstack/react-query-persist-client` sobre `idb-keyval`:
+  - se guardan sesion, perfil, setups, marcas, arcos, miras y flechas; nada mas;
+  - una entrada por arquero (`sm-cache:<userId>`), 30 dias, con `CACHE_VERSION` numerica que se sube
+    cuando cambia un schema (no con cada version de la app: actualizar no puede dejar sin datos);
+  - `navigator.storage.persist()` despues de guardar la primera marca;
+  - cerrar sesion borra todo; si entra otro arquero, tambien.
+
+  Si IndexedDB no esta disponible, la app anda como hoy.
+- **Criterios:**
+  - Given un setup ya visto, When cierro la app y la abro sin señal, Then veo regla, tabla,
+    intermedias, Doctor y listado imprimible.
+  - Given que cierro sesion, Then no queda ningun dato mio en IndexedDB.
+  - Given dos arqueros en el mismo telefono, Then ninguno ve datos del otro.
+  - JS inicial ≤ 180 KB gzip (hoy ~171).
+- **Errores nuevos:** `SM-NET-507-001` `errors.net.localStorageFailed`
+
+### [ ] F4-02 · Abrir sin señal y no tapar lo que ya se ve
+
+- **Modulo:** pwa · **Puntos:** 5 · **Depende de:** F4-01
+- **Descripcion:** RF-X-09. El guard de `_app.tsx` espera la rehidratacion, entra con la sesion
+  guardada y la revalida en segundo plano: un error `SM-NET-*` no saca a nadie; un 401 o una sesion
+  `null` si. En todas las pantallas que hoy miran `isError` primero (mira, intermedias, Doctor,
+  imprimir, Home, papelera, perfil y equipo) el error ocupa la pantalla **solo si no hay datos**; si
+  hay, se muestra un aviso "Sin conexion · datos de hace 2 h". Lo que no se puede hacer sin señal
+  (equipo y setups) lo dice antes de llenar el formulario.
+- **Criterios:**
+  - Given sesion guardada y sin señal, When abro la app, Then estoy en mi mira en menos de 1 s.
+  - Given señal sin datos, When falla la actualizacion, Then sigo viendo mis marcas y el aviso.
+  - Given una sesion vencida, When vuelve la señal, Then voy a login y al entrar vuelvo a esa pantalla.
+
+### [ ] F4-03 · Cola de marcas pendientes
+
+- **Modulo:** client, pwa · **Puntos:** 8 · **Depende de:** F4-01
+- **Descripcion:** RF-X-10; cubre F4-A y F4-B. `packages/client/src/outbox/`: logica pura (encolar,
+  fundir, tomar la siguiente, resolver) separada del almacenamiento.
+
+  ```ts
+  type OutboxOp = {
+    opId: string; // tambien es la Idempotency-Key
+    userId: string;
+    kind: 'mark.create' | 'mark.update' | 'mark.delete' | 'mark.restore' | 'setup.windage';
+    entityId: string;
+    body: unknown;
+    baseVersion: number | null;
+    createdAt: string;
+    status: 'pending' | 'sending' | 'blocked';
+    error?: { code: string; messageKey: string; params: Record<string, unknown> };
+  };
+  ```
+
+  - **Toda** escritura de marcas y deriva pasa por la cola, con o sin señal: un solo camino.
+    `useMarkActions` conserva su interfaz.
+  - Se funden: crear + editar = crear; editar + editar = editar; crear + borrar = nada.
+  - Se envia en orden, de a una, al encolar, al abrir la app, con `online` y al volver a primer plano
+    (iOS no tiene Background Sync).
+  - Red, 5xx y 429: queda pendiente y reintenta. 401: espera el login. Otro 4xx: `blocked`.
+  - La `Idempotency-Key` vence a las 24 h: un `SM-CORE-409-002` con el mismo id, o un 412 cuya copia del
+    servidor ya es igual a la enviada, cuentan como **aplicadas**.
+  - `measuredAt` es la hora en que se anoto, no la de envio.
+- **Criterios:**
+  - Given modo avion, When guardo una marca, cierro la app y la abro con señal, Then esta en el
+    servidor una sola vez.
+  - Given que el envio se corto despues de que el servidor guardo, When reintenta, Then no se duplica.
+  - Given una marca creada y editada sin señal, Then sale un solo `POST` con el ultimo valor.
+  - Given dos pestañas abiertas, Then cada operacion se envia una vez (Web Locks).
+  - `fast-check`: cualquier secuencia fundida deja el mismo resultado que sin fundir.
+
+### [ ] F4-04 · Pendientes y conflictos a la vista
+
+- **Modulo:** pwa, i18n · **Puntos:** 5 · **Depende de:** F4-03
+- **Descripcion:** cubre F4-C y F4-D. Cada marca sin enviar lleva su señal (icono y texto, no solo
+  color) y la cabecera dice "2 marcas sin enviar". Lo `blocked` se resuelve en una hoja:
+  - 412: "En el telefono 4,2 · en el servidor 4,3", y se elige una;
+  - distancia repetida: reemplazar o descartar la mia;
+  - fuera de escala u otro: editar o descartar.
+
+  Cerrar sesion con pendientes pregunta antes: enviar o perderlas.
+- **Criterios:** nada se descarta sin que el arquero lo elija; `aria-live` anuncia el cambio de
+  estado; ES/EN, dark y light, 360/768/1440.
+
+### [ ] F4-05 · Version minima del cliente
+
+- **Modulo:** api (account), pwa · **Puntos:** 2 · **Depende de:** F4-03
+- **Descripcion:** lo que ADR-003 pide y no existe. `GET /api/v1/me` devuelve `minClientVersion`
+  (constante de la API); si la app es menor, avisa "Actualiza para enviar tus marcas", frena la cola y
+  deja leer. Con cola hace falta: un cliente viejo puede traer marcas de hace semanas.
+- **Criterios:** Given `minClientVersion` mayor que mi version, Then leo todo, nada se envia y nada se
+  pierde; al actualizar, la cola sale sola.
+
+### [ ] F4-06 · E2E sin señal y prueba en el campo
+
+- **Modulo:** e2e, docs · **Puntos:** 3 · **Depende de:** F4-02, F4-04, F4-05
+- **Descripcion:** `apps/pwa/e2e/offline.spec.ts` con los tres casos que fallaron en el analisis: reabrir
+  sin señal, guardar y cerrar, señal sin datos. El autor prueba en Android y en iPhone instalada: modo
+  avion, una noche entera y vuelta.
+- **Criterios:** los tres casos en la CI; el resultado de la prueba manual en la bitacora, con modelo y
+  version del sistema.
+
+## Bloque 3 · Entrega a amigos
+
+### [ ] F3-01 · Distancia rapida en la pantalla de la mira
+
+- **Modulo:** pwa, i18n · **Puntos:** 3 · **Depende de:** F1-46
+- **Descripcion:** la lectura grande acepta cualquier distancia: −5, −1, +1, +5 y teclado numerico, en
+  m o yd. Usa `queryDistance()`; lo estimado se ve estimado. Las marcas de la tabla siguen siendo un
+  toque. Intermedias queda para la tabla completa y la curva.
+- **Criterios:** Given marcas a 40 y 50 m, When pido 47 desde la mira, Then veo `≈` y la lectura en 3
+  toques o menos, sin cambiar de pantalla; botones ≥ 48 px; sin marcas suficientes, dice cuantas
+  faltan (`SM-CALC-422-001/-002`).
+
+### [ ] F3-02 · Pantalla siempre encendida
+
+- **Modulo:** pwa · **Puntos:** 1 · **Depende de:** —
+- **Descripcion:** interruptor "Mantener pantalla encendida" en la mira, con Wake Lock API; se vuelve
+  a pedir al volver a primer plano. Preferencia del telefono, no del perfil. Sin soporte, no aparece.
+- **Criterios:** se libera al salir de la mira; tests con `navigator.wakeLock` falso.
+
+### [ ] F1-48 · Comentarios sin cuenta de GitHub
+
+- **Modulo:** api (account), pwa, i18n · **Puntos:** 2 · **Depende de:** F1-43
+- **Descripcion:** "Enviar un comentario" en el menu: `POST /api/v1/feedback` `{ id, message ≤ 1000,
+  appVersion }`, guardado en la coleccion `feedback` con el `userId` de la sesion y borrado con la
+  cuenta. `scripts/feedback.mjs` los lista. Sin email del autor en el codigo: el repo es publico.
+- **Criterios:** 5 por dia y arquero (`SM-CORE-429-001`); aislamiento; entra en el export; aparece en la
+  lista del script.
+
+### F0-20 y F1-22, ajustadas
+
+- **F0-20:** un solo entorno, en `*.up.railway.app`, sin comprar dominio (la PWA ya hace de proxy
+  de la API en el mismo origen). Atlas gratis (M0) no trae backups: `mongodump` programado y **un
+  restore probado** antes de invitar a nadie. Google puede esperar.
+- **F1-22:** depende de los bloques 1 y 2 y de F0-20. Prueba con 3 a 5 amigos durante dos semanas; lo
+  que reporten entra a este plan antes del bloque 4.
+
+## Bloque 4 · En centimetros
+
+### [ ] F6-01 · Cada marca recuerda sus valores anteriores
+
+- **Modulo:** schemas, api (calculator), pwa · **Puntos:** 3 · **Depende de:** F4-03
+- **Descripcion:** RF-MRK-05; cubre F6-D. Va primero porque corregir pisa marcas. `marks.revisions`:
+  hasta 20 `{ distanceM, scaleValueMm, measuredAt, replacedAt }`. Se agrega una al cambiar distancia o
+  lectura, y al reemplazar una marca se heredan las de la anterior. La hoja de la marca muestra
+  "Antes: 4,2 · 12 oct" con "Volver a este valor". Export `schemaVersion` 4.
+- **Criterios:** Given 4,2 → 4,4 → 4,3, Then veo los dos anteriores con su fecha; volver a uno agrega
+  otra revision; un cambio de escala tambien las reescala; aislamiento.
+- **Datos:** `marks.revisions` (las marcas sin el campo se leen como `[]`)
+
+### [ ] F6-02 · Dominio: del impacto a la mira
+
+- **Modulo:** domain · **Puntos:** 3 · **Depende de:** F1-43
+- **Descripcion:** **ADR-015** (la app habla en cm: geometria, correccion, margen y Doctor;
+  reemplaza a ADR-013 en la unidad). `packages/domain/src/impact/impact.ts`:
+
+  ```ts
+  /** Cuanto mover la mira para corregir `offsetMm` en el blanco. */
+  impactToScaleMm(offsetMm: number, distanceM: number, sightRadiusMm: number): number;
+  /** Cuanto se corre el impacto si la mira se mueve `deltaMm`. */
+  scaleToImpactMm(deltaMm: number, distanceM: number, sightRadiusMm: number): number;
+  /** Lectura corregida. `offsetMm` positivo = arriba (vertical) o derecha (horizontal). */
+  correctReading(input: {
+    scaleValueMm: number;
+    offsetMm: number;
+    distanceM: number;
+    sightRadiusMm: number;
+    direction: 'down' | 'up' | 'right' | 'left';
+  }): number;
+  ```
+
+- **Criterios:**
+  - Given 80 mm abajo a 50 m con `R` = 850, Then la mira se mueve 1,36 mm: suma en `down`, resta en `up`.
+  - Given 50 mm a la derecha a 30 m, Then suma en `right`, resta en `left`.
+  - `fast-check`: ida y vuelta sin perdida; corregir 0 no cambia nada. `domain-reviewer`.
+
+### [ ] F6-03 · Corregir por impacto
+
+- **Modulo:** pwa, i18n · **Puntos:** 5 · **Depende de:** F6-01, F6-02, F3-01
+- **Descripcion:** RF-CAL-10. Boton "Corregir" en el lugar que dejo Viento · Clima. El arquero
+  toca donde pego el **centro del grupo** (arriba/abajo, izquierda/derecha, en cm o in) y ve "Baja la
+  mira 1,4 mm · nueva lectura 4,3". Guarda la marca de esa distancia, y la deriva si corrigio al
+  costado.
+  - Vale sobre una marca medida o sobre una estimada: la estimada pasa a ser marca medida, porque el
+    arquero tiro con ella. Se guarda al quantum de la mira.
+  - La primera vez pide la distancia peep–pin, con un dibujo de como medirla, y la guarda en el
+    arco. "No lo se" usa 850 mm y muestra "aproximado".
+  - Pide 3 flechas o mas: con una sola se corrige el error del tiro, no el de la mira.
+- **Criterios:**
+  - Given 50 m en 4,2 (escala en cm, `down`) y 8 cm abajo, Then propone 4,3 y la anterior queda en
+    las revisiones.
+  - Given correccion menor que medio quantum, Then dice que no hace falta mover nada.
+  - Given resultado fuera de escala, Then `SM-CALC-422-005` y no se guarda.
+  - Given mira sin `unitSizeMm`, Then pide el tamaño de la unidad y explica por que.
+  - Funciona sin señal; E2E en metrico e imperial.
+- **Errores nuevos:** `SM-CALC-422-006` `errors.calc.needPhysicalScale`
+
+### [ ] F6-04 · Dominio: margen de una estimacion
+
+- **Modulo:** domain · **Puntos:** 5 · **Depende de:** F1-45, F6-02
+- **Descripcion:** RN-CAL-08. `model/physical.ts` (curva fisica del diseño, **no** reemplaza al
+  modelo) y `model/margin.ts`:
+
+  ```ts
+  type Geometry = { sightRadiusMm: number; peepHeightMm: number };
+  fitPhysicalCurve(marks: readonly MarkPoint[], geometry: Geometry): (distanceM: number) => number;
+  /** Medio ancho, en mm de mira, donde deberia caer 8 de cada 10 veces. */
+  estimateMarginMm(marks: readonly MarkPoint[], distanceM: number, geometry: Geometry): number | null;
+  /** La distancia que, tirada, mas baja el peor margen entre `from` y `to`. */
+  nextBestDistance(input: {
+    marks: readonly MarkPoint[];
+    from: number;
+    to: number;
+    candidatesM: readonly number[];
+    geometry: Geometry;
+  }): { distanceM: number; beforeCm: number; afterCm: number } | null;
+  ```
+
+  `MARK_SIGMA_MM = 0.7`; sin datos del arco, `R` = 865 y `H` = 110.
+- **Criterios:**
+  - En el simulador, 700 arcos por caso (20/60, 20/40/60, 18/25/30 y 20 a 60 cada 10): el valor real cae
+    dentro del margen **80% de las veces o mas** en cada distancia probada.
+  - Con 18/25/30 y rango 18 a 50, sugiere 45 m o mas.
+  - `markAt()` no cambia ningun resultado. `domain-reviewer`.
+
+### [ ] F6-05 · El margen y la proxima distancia en pantalla
+
+- **Modulo:** pwa, i18n · **Puntos:** 5 · **Depende de:** F6-03, F6-04
+- **Descripcion:** RF-CAL-11 y RF-CAL-12. Toda lectura estimada muestra "± 4 cm" en la mira y en
+  Intermedias; la curva dibuja la banda. Si el margen pasa de 30 cm, en lugar del numero dice "Falta
+  informacion: tira a 50 m". Una linea sugiere la proxima distancia, por ejemplo: "Tira a 60 m: bajas
+  de ± 18 a ± 6 cm". Texto de ayuda: es el error de la **mira**, no el de tu grupo.
+- **Criterios:** lo medido no lleva margen; el listado imprimible tampoco; en imperial, en pulgadas;
+  banda y texto legibles al sol, dark y light.
+
+### [ ] F6-06 · Doctor en centimetros
+
+- **Modulo:** domain, schemas, api (account), pwa, i18n · **Puntos:** 5 · **Depende de:** F6-04
+- **Descripcion:** RN-CAL-06 nueva. El leave-one-out compara cada marca con la **curva fisica**
+  ajustada sin ella, en cm sobre el blanco. Tolerancia por defecto **10 cm**, ×2,5 en los extremos,
+  nunca menos de un quantum; el arquero la cambia de 5 a 30 cm de a 1. `doctorToleranceCm` reemplaza a
+  `doctorToleranceMm` en el perfil. Con curva fisica las marcas cercanas vuelven a juzgarse: se
+  retira `DOCTOR_NEAR_M` (la regla de pares de F1-45 queda). Sin escala fisica, solo monotonia.
+- **Criterios:**
+  - Los dos sets reales dan `ok` (peor desvio: 7,3 y 7,7 cm).
+  - Simulador, 5 marcas, escala de 1 mm: 2% o menos de falsas alarmas; nombra la marca correcta en 65% o
+    mas de los errores de 12 cm y en 95% o mas de los de 16 cm.
+  - El aviso dice "a 40 m estas 14 cm arriba de lo que indican las otras".
+- **Datos:** migracion idempotente del perfil (la tolerancia en mm no se convierte: vuelve al default)
+
+## Bloque 5 · Recalibrar
+
+### [ ] F6-07 · Calibraciones: ADR, spec y datos
+
+- **Modulo:** docs · **Puntos:** 2 · **Depende de:** F1-22, F6-06
+- **Descripcion:** **ADR-016**. Una **calibracion** es el conjunto de marcas de un (setup, set de
+  flechas) entre dos cambios de equipo. Hay una activa por par; una nueva puede apoyarse en otra como
+  **referencia**. RN-MRK-04 pasa a ser unica por calibracion. Se decide con lo que dijeron los amigos
+  en F1-22: si nadie recalibra, el bloque se achica.
+- **Criterios:** spec, DOMINIO, DICCIONARIO, indices y `docs/errors.md` al dia; `spec-reviewer`.
+
+### [ ] F6-08 · Calibraciones en la API
+
+- **Modulo:** schemas, api (calculator), client · **Puntos:** 8 · **Depende de:** F6-07
+- **Descripcion:** coleccion `calibrations` `{ id, userId, setupId, arrowSetId, reason, baseId | null,
+  startedAt, active }` y `marks.calibrationId`. `reason`: `initial` | `string` | `peep` | `sight` |
+  `arrows` | `other`.
+  - `POST /api/v1/setups/:id/calibrations` crea y activa; `GET` de la misma ruta lista;
+    `POST /api/v1/calibrations/:id/activate` vuelve a una anterior.
+  - `baseId` puede ser de otro set de flechas **del mismo setup**.
+  - `GET /setups/:id/marks` sigue devolviendo las de la activa: la app vieja no se rompe.
+  - Cambio de escala, papelera, purga y baja de cuenta incluyen a todas las calibraciones. Export
+    `schemaVersion` 5.
+- **Criterios:** migracion idempotente que crea una calibracion `initial` por par, probada contra Mongo
+  real; una sola activa por par aun con pedidos a la vez; aislamiento, tambien en `baseId`; OpenAPI.
+- **Errores nuevos:** `SM-MARK-422-003` `errors.calibration.invalidBase`
+
+### [ ] F6-09 · Dominio: apoyarse en la calibracion anterior
+
+- **Modulo:** domain · **Puntos:** 5 · **Depende de:** F6-04, F6-07
+- **Descripcion:** `createMarkModel(marks, { reference? })`, con `reference` = marcas de la calibracion
+  base. `m'(d) = α + β · m_ref(d)` mas la interpolacion de los desvios. Un tiro (o varios a menos de 15 m
+  entre si) fija solo `α`; con mas se ajustan los dos, con `β` entre 0,6 y 1,6. Desde 5 marcas nuevas, la
+  referencia no se usa. El margen se calcula sobre este modelo.
+- **Criterios:**
+  - `fast-check`: pasa **exacto** por cada marca nueva (RN-CAL-01) y, sin referencia, da lo mismo que hoy.
+  - Simulador, a 50 m: con algo movido, 1 tiro a 40 m deja un error mediano ≤ 4 cm; con flechas
+    nuevas, 2 tiros (20 y 60) ≤ 4 cm.
+  - `domain-reviewer`.
+
+### [ ] F6-10 · "Cambie algo": recalibrar en el campo
+
+- **Modulo:** pwa, i18n · **Puntos:** 5 · **Depende de:** F6-05, F6-08, F6-09
+- **Descripcion:** RF-CAL-13. "Cambie algo" en la mira: que cambio, y la app dice a que distancia
+  tirar primero. Se carga con "Corregir" (F6-03) y la tabla entera se actualiza como estimada, con su
+  margen. Un set de flechas nuevo ofrece arrancar desde otro del mismo setup. "Calibraciones
+  anteriores" lista las viejas, con fecha y motivo, y deja volver. La cola suma
+  `calibration.create`.
+- **Criterios:**
+  - Given 5 marcas y cuerda nueva, When tiro a 40 m y corrijo, Then veo las 5 distancias estimadas en
+    menos de 1 minuto desde que abro la app, y las viejas intactas en el historial.
+  - Funciona entero sin señal; E2E.
+
+## Bloque 6 · Dia a dia
+
+Tareas independientes entre si: el orden lo deciden los amigos.
+
+### [ ] F3-03 · Distancias de una ronda en un toque
+
+- **Modulo:** domain, pwa, i18n · **Puntos:** 3 · **Depende de:** F1-22
+- **Descripcion:** cubre F3-B. Listas en `packages/domain/src/rounds.ts`: WA 70 y 50, sala 18 y 25,
+  campo WA (10 a 60 m), 3D (5 a 45 m) y NFAA Field y Hunter en yardas. Se eligen en Intermedias, en el
+  listado y en la tarjeta. Cada lista cita su reglamento y version.
+- **Criterios:** distancias verificadas contra el reglamento vigente antes de cargarlas; una lista
+  propia ("mis distancias") por setup, guardada en el telefono.
+
+### [ ] F3-04 · Tarjeta de bolsillo para competir
+
+- **Modulo:** pwa, i18n · **Puntos:** 3 · **Depende de:** F3-03
+- **Descripcion:** formato nuevo del imprimible: 85 × 55 mm, dos columnas, letra ≥ 10 pt, con linea de
+  corte. **Una lectura por distancia**, sin margen, sin angulos y sin notas (WA Libro 4, 19.1.5 y
+  19.6.2). Aviso: "Confirma con tu juez: el telefono no se usa en la linea".
+- **Criterios:** mide 85 × 55 mm (± 1) impresa al 100% desde Chrome y Safari; entran 14 distancias; lo
+  estimado conserva `≈`.
+
+### [ ] F3-05 · Recurvo con mira
+
+- **Modulo:** types, schemas, api (equipment), pwa, i18n · **Puntos:** 5 · **Depende de:** F6-04
+- **Descripcion:** cubre F3-E. `bowType: recurve`, sin let-off, leva ni peep; suma largo de palas y
+  potencia en los dedos. `sightRadiusMm` pasa a llamarse "ojo a mira" en recurvo. Revisar los valores
+  por defecto de la geometria para recurvo.
+- **Criterios:** un arco compuesto existente no cambia; el simulador con 150 a 210 fps cumple los
+  criterios de F1-45, F6-04 y F6-06; `SM-BOW-422-001` queda para tipos desconocidos.
+
+### [ ] F3-06 · Corte por angulo
+
+- **Modulo:** domain, pwa, i18n · **Puntos:** 5 · **Depende de:** F3-01, F6-04
+- **Descripcion:** cubre F3-A. Angulo a mano o con el inclinometro del telefono (en iOS el permiso se
+  pide al tocar). Muestra "50 m a −20° = tira como 47 m" y la lectura. Rotulado "Entrenamiento y caza:
+  no permitido en competencia WA".
+- **Criterios:** 0° no cambia nada; el dominio se compara con el simulador a ± 30° hasta 50 m y, si
+  `d · cos(angulo)` erra mas de 3 cm, se corrige la formula en SIGHT-MATH §11; sin sensor o sin
+  permiso, queda la carga a mano.
+
+### [ ] F6-11 · Pasarle un setup a un amigo
+
+- **Modulo:** schemas, pwa, i18n · **Puntos:** 5 · **Depende de:** F1-22
+- **Descripcion:** RF-STP-07; cubre F6-E. "Compartir" arma un link y un QR con arco, mira, flechas y
+  marcas **dentro del link** (despues del `#`, no llega al servidor). Quien lo abre ve el contenido y
+  puede guardar una **copia propia**, con ids nuevos. No viajan nombre, email, notas ni historial.
+- **Criterios:** Zod valida lo que llega antes de mostrarlo; un link roto o de otra version lo dice; 20
+  marcas entran en un QR legible; el generador de QR se carga aparte del JS inicial.
+- **Errores nuevos:** `SM-STP-422-005` `errors.setup.invalidShareLink`
+
+## Bloque 7 · Con datos reales
+
+### [ ] F6-12 · Juntar sets reales
+
+- **Modulo:** domain (fixtures), scripts · **Puntos:** 2 · **Depende de:** F1-22
+- **Descripcion:** `scripts/export-to-fixture.mjs` convierte el export que un amigo **decide mandar** en
+  un fixture anonimo: distancias, posiciones, escala y geometria. Nada de nombres, ids ni fechas. No se
+  leen datos de la base.
+- **Criterios:** 8 sets o mas, de 5 marcas o mas, de 4 arqueros distintos; un test falla si un fixture trae
+  otro campo.
+
+### [ ] F6-13 · Decidir el modelo con forma fisica
+
+- **Modulo:** domain, docs · **Puntos:** 8 · **Depende de:** F6-04, F6-12
+- **Descripcion:** **ADR-017**, solo si los datos lo sostienen. Candidato: curva fisica mas PCHIP de los
+  desvios, exacto en cada marca. Habria que revisar RN-CAL-02 (monotonia) y el escalonado (con 2 marcas
+  podria extrapolar).
+- **Criterios:** se adopta si, sacando una marca por vez en los sets **reales**, el error mediano en cm baja
+  20% o mas y ningun set empeora mas de 2 cm. Si no, se documenta y queda el modelo actual. En los
+  dos casos se recalibran la tolerancia del Doctor y el margen.
+
+### [ ] F2-01 · Tape: geometria
+
+- **Modulo:** domain · **Puntos:** 5 · **Depende de:** F1-22
+- **Descripcion:** cubre F2-A. `domain/maker`: posiciones de cada linea y numero de un tape a escala real,
+  desde el modelo y la escala de la mira. ADR-011 pasa a Aceptada. Necesita escala fisica
+  (`SM-CALC-422-006`).
+- **Criterios:** las posiciones coinciden con `markAt()` a 0,01 mm; las etiquetas no se pisan.
+
+### [ ] F2-02 · Tape: PDF a escala y calibracion de impresora
+
+- **Modulo:** pwa · **Puntos:** 5 · **Depende de:** F2-01
+- **Descripcion:** cubre F2-B y F2-C. PDF generado en el telefono o la PC, con barra de control de 100 mm. El
+  arquero mide la barra impresa, carga lo que dio y el factor queda guardado en ese dispositivo.
+- **Criterios:** barra de 100 mm ± 0,3 despues de calibrar, en dos impresoras; el generador de PDF se carga
+  aparte del JS inicial.
 
 ---
 
 # Fases siguientes (epicas)
 
-Se desglosan en tareas al cerrar la fase anterior.
+~~Se desglosan en tareas al cerrar la fase anterior.~~ [~] 2026-12-22: lo que se hace esta en tareas en
+"Mejoras para uso libre"; aca queda el origen de cada una y lo que esta en pausa.
 
 ### F2 — MAKER
 
-- **F2-A** Geometria del tape en `domain/maker` (ADR-011 pasa a Aceptada).
-- **F2-B** PDF en el cliente a escala real con barra de 100 mm.
-- **F2-C** Calibracion de impresora por usuario.
-- **F2-D** Editor de forma y tamaño (desktop) sin alterar la escala.
-- **F2-E** Modulo `maker` en la API (diseños guardados, factor de impresora).
+- **F2-A** Geometria del tape en `domain/maker` (ADR-011 pasa a Aceptada). → F2-01
+- **F2-B** PDF en el cliente a escala real con barra de 100 mm. → F2-02
+- **F2-C** Calibracion de impresora por usuario. → F2-02
+- **F2-D** Editor de forma y tamaño (desktop) sin alterar la escala. — en pausa
+- **F2-E** Modulo `maker` en la API (diseños guardados, factor de impresora). — en pausa
 
 ### F3 — Campo
 
-- **F3-A** Corte por angulo con inclinometro (permisos iOS) y entrada manual.
-- **F3-B** Presets de rondas: WA 70/50, sala 18/25, NFAA Field/Hunter, 3D.
-- **F3-C** Wind / Weather: correccion manual por sesion (vertical y deriva).
+- **F3-A** Corte por angulo con inclinometro (permisos iOS) y entrada manual. → F3-06
+- **F3-B** Presets de rondas: WA 70/50, sala 18/25, NFAA Field/Hunter, 3D. → F3-03
+- **F3-C** Wind / Weather: correccion manual por sesion (vertical y deriva). — en pausa
 - **F3-D** ~~Deriva por marca.~~ Adelantada a F1-42.
-- **F3-E** Recurvo (`bowType: recurve`, campos propios).
+- **F3-E** Recurvo (`bowType: recurve`, campos propios). → F3-05
 
 ### F4 — Offline-first
 
-- **F4-A** Cola de mutaciones persistida (IndexedDB) en `client`.
-- **F4-B** Sincronizacion y reintentos con la idempotencia existente.
-- **F4-C** Resolucion de conflictos 412 en la UI.
-- **F4-D** Estado de sincronizacion visible (el "Synced 2 min ago" del diseño).
+- **F4-A** Cola de mutaciones persistida (IndexedDB) en `client`. → F4-03
+- **F4-B** Sincronizacion y reintentos con la idempotencia existente. → F4-03
+- **F4-C** Resolucion de conflictos 412 en la UI. → F4-04
+- **F4-D** Estado de sincronizacion visible (el "Synced 2 min ago" del diseño). → F4-04
 
-### F5 — Monetizacion y landing
+### F5 — Monetizacion y landing (en pausa: la app es libre y gratuita)
 
 - **F5-A** Entitlements: catalogo de planes, middleware, estado `locked` de miras.
 - **F5-B** Pasarelas detras de adaptador (decidir Merchant of Record).
@@ -700,14 +1205,14 @@ Se desglosan en tareas al cerrar la fase anterior.
 
 ### F6 — Diferenciacion
 
-- **F6-A** Semilla balistica (RK4 + busqueda binaria), `origin: seeded`.
-- **F6-B** Motor de condiciones aprendido.
-- **F6-C** Comparar sets de flechas superpuestos.
-- **F6-D** Historial de cambios de marcas.
-- **F6-E** Compartir con coach (lectura).
-- **F6-F** Statistics (definir alcance sin caer en scoring, fuera de alcance).
+- **F6-A** Semilla balistica (RK4 + busqueda binaria), `origin: seeded`. — en pausa
+- **F6-B** Motor de condiciones aprendido. — en pausa
+- **F6-C** Comparar sets de flechas superpuestos. — en pausa
+- **F6-D** Historial de cambios de marcas. → F6-01
+- **F6-E** Compartir con coach (lectura). → F6-11, como copia
+- **F6-F** Statistics (definir alcance sin caer en scoring, fuera de alcance). — cancelada
 
-### F7 — Salida al mercado
+### F7 — Salida al mercado (en pausa; el restore probado va en F0-20)
 
 - **F7-A** Landing auditada y SEO. **F7-B** Legales. **F7-C** Sentry y analytics cookieless.
   **F7-D** Backups con restore probado. **F7-E** Lanzamiento: CBA y liga bahiense, luego
