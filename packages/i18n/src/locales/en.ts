@@ -425,6 +425,11 @@ export const en: Messages = {
     windageOutOfScale: 'The windage must be between {{min}} and {{max}}.',
     windageNoScale: 'This sight has no horizontal scale: add it to record windage.',
     windageEditSight: 'Edit the sight',
+    offScaleTitle: 'Off the scale of your sight',
+    offScaleMarks:
+      'The scale goes from {{min}} to {{max}} and does not reach: {{distances}}. Correct those readings or widen the scale.',
+    offScaleWindage:
+      'The windage does not fit the horizontal scale, which goes from {{min}} to {{max}}. Correct it or widen that scale.',
     doctorNeeds: '{{have}}/{{need}}',
     readout: 'Reading at {{distance}}',
     readoutPick: 'Pick a distance in the table.',

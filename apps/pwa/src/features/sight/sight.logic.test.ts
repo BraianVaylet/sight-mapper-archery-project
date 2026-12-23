@@ -5,6 +5,7 @@ import {
   analyse,
   distanceIn,
   doctorProgress,
+  isOffScale,
   readDistance,
   readReading,
   readingOf,
@@ -147,6 +148,19 @@ describe('the tiers of the marks (SPEC 7.5)', () => {
     const bad = analyse([mark(20, 0.3), mark(30, 1.0), mark(40, 0.9)], CM);
     expect(bad.inconsistentIds.size).toBe(2);
     expect(bad.doctor?.status).toBe('inconsistent');
+  });
+});
+
+describe('isOffScale (RN-STP-06)', () => {
+  it('takes both ends of the scale as inside, and anything past them as outside', () => {
+    expect(isOffScale(0, CM)).toBe(false);
+    expect(isOffScale(100, CM)).toBe(false);
+    expect(isOffScale(101, CM)).toBe(true);
+    expect(isOffScale(-1, CM)).toBe(true);
+  });
+
+  it('forgives the rounding of a rescale on the very end', () => {
+    expect(isOffScale(100 + 1e-9, CM)).toBe(false);
   });
 });
 

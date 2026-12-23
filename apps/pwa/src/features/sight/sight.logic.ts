@@ -56,6 +56,18 @@ export const readingOf = (valueMm: number, scale: SightScale): number =>
 export const showReading = (valueMm: number, scale: SightScale, separator: DecimalSeparator) =>
   formatReading(readingOf(valueMm, scale), scale, separator);
 
+/** Rescaling multiplies by a factor: a mark on the very end must not fall off by a rounding error. */
+const SCALE_END_SLACK_MM = 1e-6;
+
+/**
+ * A saved position the sight can no longer reach. Only a setup back from the trash has one, when
+ * its sight lost range meanwhile (RN-STP-06): it comes back whole and the screen says so.
+ */
+export function isOffScale(valueMm: number, scale: SightScale): boolean {
+  const { minMm, maxMm } = scaleBoundsMm(scale);
+  return valueMm < minMm - SCALE_END_SLACK_MM || valueMm > maxMm + SCALE_END_SLACK_MM;
+}
+
 /** A distance typed in the archer's unit to metres; `null` when it is not a number. */
 export function readDistance(text: string, system: UnitSystem): number | null {
   const typed = parseDecimal(text);

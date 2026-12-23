@@ -322,6 +322,9 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RN-STP-05** Quitar de un setup un set de flechas que tiene marcas se bloquea (409).
 - **RN-STP-06** Borrar un setup hace soft delete del setup y de sus marcas en una transaccion. Se
   restaura dentro de 30 dias; despues, el job de purga lo elimina.
+  [+] (F1-49) Vuelve entero aunque su mira haya achicado el rango mientras tanto: no se rechaza ni se
+  pierde ninguna marca. Mientras quede una marca o la deriva fuera de la escala, la pantalla de la
+  mira lo avisa, dice cuales y lleva a editar la mira. Una marca restaurada sola sigue RN-SGT-04.
 - **RN-STP-07** Acceso rapido: a lo sumo uno por arquero. Si su setup se borra, se limpia.
 - [+] **RN-STP-08** `setup.windageMm` es la deriva de base del setup: una sola, para todas las
   distancias y sets de flechas (`null` = sin anotar). Si viene, la mira tiene que tener

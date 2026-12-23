@@ -427,6 +427,11 @@ export const es = {
     windageOutOfScale: 'La deriva debe estar entre {{min}} y {{max}}.',
     windageNoScale: 'Esta mira no tiene escala horizontal: cargala para anotar la deriva.',
     windageEditSight: 'Editar la mira',
+    offScaleTitle: 'Fuera de la escala de tu mira',
+    offScaleMarks:
+      'La escala va de {{min}} a {{max}} y no llega a: {{distances}}. Corregí esas lecturas o ampliá la escala.',
+    offScaleWindage:
+      'La deriva no entra en la escala horizontal, que va de {{min}} a {{max}}. Corregila o ampliá esa escala.',
     doctorNeeds: '{{have}}/{{need}}',
     readout: 'Lectura a {{distance}}',
     readoutPick: 'Elegí una distancia en la tabla.',

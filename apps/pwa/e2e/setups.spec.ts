@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { signUpAndVerify } from './helpers.js';
+import { axeFindings, overflow } from './audits.js';
+import { buildSetupWithMarks, signUpAndVerify } from './helpers.js';
 
 // The critical path of the product so far, on the real stack: equipment, a setup, the Home, the trash.
 test('load a bow, a sight and arrows, build a setup, star it, trash it and bring it back', async ({
@@ -81,4 +82,54 @@ test('load a bow, a sight and arrows, build a setup, star it, trash it and bring
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Caza' })).toBeVisible();
+});
+
+// RN-STP-06 (F1-49): the sight loses range while the setup is in the trash. It comes back whole, and
+// the sight screen names what no longer fits.
+test('a setup restored after its sight shrank says which marks are off the scale', async ({
+  page,
+}, info) => {
+  test.setTimeout(90_000);
+  await signUpAndVerify(page);
+  await buildSetupWithMarks(page, [
+    ['20', '0,3'],
+    ['60', '9'],
+  ]);
+  await page.reload(); // what the server kept, not the optimistic row
+  await expect(page.getByRole('button', { name: 'Elegir la marca de 60 m' })).toBeVisible();
+
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Editar' }).click();
+  await page.getByRole('button', { name: 'Mandar a la papelera' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click();
+  await expect(page.getByText('Todavía no tenés setups')).toBeVisible();
+
+  await page.goto('/sights');
+  await page.getByRole('link', { name: 'Editar mira' }).click();
+  await page.getByLabel('Máximo', { exact: true }).fill('8');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('heading', { name: 'Ultraview' })).toBeVisible();
+
+  await page.goto('/trash');
+  await page.getByRole('button', { name: 'Restaurar' }).click();
+  await expect(page.getByText('La papelera está vacía.')).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Abrir' }).click({ timeout: 10_000 });
+
+  const notice = page.getByRole('status').filter({ hasText: 'Fuera de la escala de tu mira' });
+  await expect(notice).toContainText('va de 0,0 a 8,0 y no llega a: 60 m.');
+  await expect(page.getByRole('button', { name: 'Elegir la marca de 20 m' })).toBeVisible();
+  expect(await axeFindings(page)).toEqual([]);
+  expect(await overflow(page)).toBeNull();
+  await page.screenshot({ path: info.outputPath('off-scale.png') });
+
+  // Widening the scale again is enough for the notice to go.
+  await notice.getByRole('link', { name: 'Editar la mira' }).click();
+  await page.getByLabel('Máximo', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('heading', { name: 'Ultraview' })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Abrir' }).click({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'Elegir la marca de 60 m' })).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });

@@ -420,6 +420,46 @@ describe('The edit mark sheet (HU-MRK-03)', () => {
   });
 });
 
+describe('A setup back from the trash after its sight lost range (F1-49, RN-STP-06)', () => {
+  const TITLE = 'Fuera de la escala de tu mira';
+  const WINDAGE = { unit: 'mm', min: -10, max: 10, resolution: 0.5, direction: 'right' };
+
+  /** The scale ends at 1.0 cm: the marks at 30 and 40 m may not fit any more. */
+  const shrunk = (max: number, windageMm: number | null = null) =>
+    sightServer([mark(M20, 20, 0.3), mark(M30, 30, 1.8), mark(M40, 40, 2.6)], {
+      [`GET /api/v1/setups/${SETUP_ID}`]: () =>
+        json({
+          ...setup,
+          windageMm,
+          sight: { ...setup.sight, scale: { ...SCALE, max }, windageScale: WINDAGE },
+        }),
+    });
+
+  it('names the distances the scale no longer reaches and leads to the sight', async () => {
+    renderApp(`/setups/${SETUP_ID}`, shrunk(1).fetch);
+    const notice = (await screen.findByText(TITLE)).closest('[role="status"]') as HTMLElement;
+    expect(notice).toHaveTextContent('va de 0,0 a 1,0 y no llega a: 30 m, 40 m.');
+    expect(notice).not.toHaveTextContent('deriva');
+    expect(within(notice).getByRole('link', { name: 'Editar la mira' })).toHaveAttribute(
+      'href',
+      `/sights/${SIGHT_ID}`,
+    );
+  });
+
+  it('says it for the windage alone too', async () => {
+    renderApp(`/setups/${SETUP_ID}`, shrunk(10, 12).fetch);
+    const notice = (await screen.findByText(TITLE)).closest('[role="status"]') as HTMLElement;
+    expect(notice).toHaveTextContent('La deriva no entra en la escala horizontal');
+    expect(notice).not.toHaveTextContent('no llega a');
+  });
+
+  it('says nothing when everything fits, the end of the scale included', async () => {
+    renderApp(`/setups/${SETUP_ID}`, shrunk(2.6, 10).fetch);
+    await screen.findByRole('button', { name: 'Elegir la marca de 40 m' });
+    expect(screen.queryByText(TITLE)).toBeNull();
+  });
+});
+
 describe('The base windage of the setup (F1-42, RN-STP-08)', () => {
   /** mm, -10 to 10 in half millimetres: the horizontal scale of the sight. */
   const WINDAGE = { unit: 'mm', min: -10, max: 10, resolution: 0.5, direction: 'right' };

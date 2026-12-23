@@ -239,6 +239,8 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 - Given borro un setup con 12 marcas, Then desaparece del Home y aparece en la Papelera con "se
   elimina el <fecha +30 d>". When lo restauro, Then vuelven el setup y sus 12 marcas.
 - Given pasaron 30 dias, When intento restaurar, Then veo `SM-STP-410-001`.
+- Given achique la mira mientras el setup estaba en la papelera, When lo restauro, Then vuelve entero y
+  la pantalla de la mira avisa que distancias (o la deriva) quedaron fuera de la escala (F1-49).
 
 ### 3.4 Marcas y pantalla de la mira
 

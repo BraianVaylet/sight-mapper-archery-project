@@ -1,5 +1,5 @@
 import { isApiError } from '@sight-mapper/client';
-import { formatReading } from '@sight-mapper/domain';
+import { formatReading, type SightScale } from '@sight-mapper/domain';
 import { formatNumber } from '@sight-mapper/i18n';
 import type { CreateMark, Mark, SetupView } from '@sight-mapper/schemas';
 import {
@@ -42,6 +42,7 @@ import {
   distanceIn,
   formatDistance,
   doctorProgress,
+  isOffScale,
   readingOf,
   showReading,
   type Reading,
@@ -251,6 +252,14 @@ function SightView({
           },
         ];
 
+  const offScaleMarks = marks.filter((m) => isOffScale(m.scaleValueMm, scale));
+  const offScaleWindage =
+    windageScale !== null && setup.windageMm !== null && isOffScale(setup.windageMm, windageScale);
+  const endsOf = (of: SightScale) => ({
+    min: formatReading(of.min, of, separator),
+    max: formatReading(of.max, of, separator),
+  });
+
   // --- saving: the list takes the change first (RF-X-04) --------------------------------------
   const units = { system, locale, scale };
   // A windage off the horizontal scale names that scale's ends, not the vertical one's (F1-42).
@@ -413,6 +422,27 @@ function SightView({
               })}`}
         </p>
       </div>
+
+      {offScaleMarks.length > 0 || offScaleWindage ? (
+        <InfoAlert variant="warning" title={t('sight.offScaleTitle')}>
+          {offScaleMarks.length > 0 ? (
+            <p>
+              {t('sight.offScaleMarks', {
+                ...endsOf(scale),
+                distances: offScaleMarks.map((m) => showDistance(m.distanceM)).join(', '),
+              })}
+            </p>
+          ) : null}
+          {offScaleWindage ? <p>{t('sight.offScaleWindage', endsOf(windageScale))}</p> : null}
+          <Link
+            to="/sights/$id"
+            params={{ id: setup.sight.id }}
+            className="inline-flex min-h-12 items-center text-info underline underline-offset-[3px]"
+          >
+            {t('sight.windageEditSight')}
+          </Link>
+        </InfoAlert>
+      ) : null}
 
       {/* 768 and up: the reading on the left, the scale and the marks on the right (UX-UI §7). */}
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
