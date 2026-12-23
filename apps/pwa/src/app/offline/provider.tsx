@@ -1,5 +1,7 @@
-import type { OutboxOp, OutboxState } from '@sight-mapper/client';
+import { isOlder, useHttp, type OutboxOp, type OutboxState } from '@sight-mapper/client';
+import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { profileQuery } from '../../features/account/profile.js';
 import { useOnline } from './connection.js';
 import type { PhoneOutbox } from './outbox.js';
 import type { OfflineCache } from './persist.js';
@@ -9,12 +11,15 @@ type Phone = {
   offline: OfflineCache;
   /** What the archer did and the server has not confirmed. */
   outbox: PhoneOutbox;
+  /** Of the app on this phone, which may be older than the one published. */
+  version: string;
+  update: () => Promise<void>;
 };
 const PhoneContext = createContext<Phone | null>(null);
 
 /** What lives on the phone (ADR-014), injectable like the HTTP clients. */
-export function PhoneProvider({ offline, outbox, children }: Phone & { children: ReactNode }) {
-  return <PhoneContext.Provider value={{ offline, outbox }}>{children}</PhoneContext.Provider>;
+export function PhoneProvider({ children, ...phone }: Phone & { children: ReactNode }) {
+  return <PhoneContext.Provider value={phone}>{children}</PhoneContext.Provider>;
 }
 
 export function usePhone(): Phone {
@@ -26,6 +31,13 @@ export function usePhone(): Phone {
 export function useOutboxState(): OutboxState {
   const { outbox } = usePhone();
   return useSyncExternalStore(outbox.subscribe, outbox.state);
+}
+
+/** Too old for the API to take its marks (F4-05): everything reads, nothing is sent. */
+export function useOutdated(): boolean {
+  const { version } = usePhone();
+  const minimum = useQuery(profileQuery(useHttp())).data?.minClientVersion;
+  return minimum !== undefined && isOlder(version, minimum);
 }
 
 export type Unsent = {

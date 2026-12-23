@@ -249,6 +249,7 @@ function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
   let marks = [...start];
   let signal = true;
   let session: unknown = ANA;
+  let minClientVersion = '0.1.0';
   const sent: { method: string; body: Partial<Mark> }[] = [];
   const write = async (request: Request) => {
     const text = await request.clone().text();
@@ -259,6 +260,7 @@ function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
   const idOf = (request: Request) => new URL(request.url).pathname.split('/')[4] ?? '';
   const api = fakeApi({
     ...online,
+    'GET /api/v1/me': () => json({ ...PROFILE, minClientVersion }),
     'GET /api/auth/get-session': () => json(session),
     'POST /api/auth/sign-out': () => {
       session = null;
@@ -294,6 +296,7 @@ function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
     fetch,
     sent,
     marks: () => marks,
+    requireVersion: (version: string) => (minClientVersion = version),
     /** Another device wrote this. */
     elsewhere: (change: (before: Mark[]) => Mark[]) => (marks = change(marks)),
     setSignal(on: boolean) {
@@ -304,8 +307,12 @@ function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
   };
 }
 
-async function openSight(server: ReturnType<typeof rangeServer>, store: ReturnType<typeof phone>) {
-  const view = renderApp(`/setups/${SETUP_ID}`, server.fetch, store);
+async function openSight(
+  server: ReturnType<typeof rangeServer>,
+  store: ReturnType<typeof phone>,
+  installed?: Parameters<typeof renderApp>[3],
+) {
+  const view = renderApp(`/setups/${SETUP_ID}`, server.fetch, store, installed);
   await screen.findByRole('table');
   return view;
 }
@@ -473,5 +480,52 @@ describe('signing out with marks not sent', () => {
     await screen.findByRole('heading', { name: 'Iniciar sesión' });
     expect(server.marks()).toHaveLength(2);
     expect([...store.data.keys()]).toEqual([]);
+  });
+});
+
+describe('an app too old to send (F4-05)', () => {
+  it('reads and saves everything, sends nothing, and the marks leave after updating', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const store = phone();
+    // The copy on the phone still has the minimum of the last time there was signal.
+    const before = await openSight(server, store, { version: '0.1.0' });
+    await waitFor(() => expect(before.app.queryClient.isFetching()).toBe(0));
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    await before.app.offline.flush();
+    before.unmount();
+    const copy = store.data.get(`sm-cache:${ANA.user.id}`) as { queries: { updatedAt: number }[] };
+    for (const query of copy.queries) query.updatedAt -= HOUR;
+
+    server.requireVersion('0.2.0');
+    server.setSignal(true);
+    const update = vi.fn(() => Promise.resolve());
+    const old = await openSight(server, store, { version: '0.1.0', update });
+    expect(await screen.findByText(/Actualiza la app .* Cambios sin enviar: 1/)).toBeVisible();
+    await act(() => old.app.outbox.flush());
+    expect(server.sent).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Enviar ahora' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Elegir la marca de 25 m' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Actualizar' }));
+    expect(update).toHaveBeenCalledOnce();
+    old.unmount();
+
+    await openSight(server, store, { version: '0.2.0' });
+    await waitFor(() => expect(server.sent).toHaveLength(1));
+    expect(server.sent[0]).toMatchObject({ method: 'POST', body: { distanceM: 25 } });
+    expect(screen.queryByText(/Actualiza la app/)).toBeNull();
+  });
+
+  it('does not offer to send before signing out what cannot be sent', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    server.requireVersion('0.2.0');
+    await openSight(server, phone(), { version: '0.1.0' });
+    await screen.findByText('Actualiza la app para enviar tus marcas.');
+    await addMark(user, '25', '2,6');
+    await user.click(screen.getByRole('button', { name: 'Abrir el menú' }));
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    expect(await screen.findByRole('button', { name: 'Enviar y cerrar sesión' })).toBeDisabled();
   });
 });

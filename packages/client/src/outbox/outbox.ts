@@ -40,7 +40,7 @@ export type OutboxOptions = {
   lock?: Lock;
   isOnline?: () => boolean;
   /** `false` holds everything on the phone: this version of the app is too old to send. */
-  canSend?: () => boolean;
+  canSend?: () => boolean | Promise<boolean>;
   /** The server took an op. Awaited before the op leaves the queue, so nothing blinks. */
   onApplied?: (op: OutboxOp, copy: ServerCopy | undefined) => Promise<void> | void;
   /** The server refused an op, often because it knows something this phone does not. */
@@ -125,18 +125,16 @@ export function createOutbox({
   /** Sends one op. `false`: there is nothing more to do for now. */
   async function step(userId: string): Promise<boolean> {
     await sync(userId);
-    if (nextToSend(state.ops) === undefined || owner !== userId || !isOnline() || !canSend())
-      return false;
+    if (nextToSend(state.ops) === undefined || owner !== userId || !isOnline()) return false;
 
-    let signedIn: string | null;
     try {
-      signedIn = await currentUserId();
+      // The cookie decides whose marks these become: it has to be the one who wrote them.
+      if ((await currentUserId()) !== userId || owner !== userId) return false;
+      if (!(await canSend())) return false;
     } catch {
       later(undefined);
       return false;
     }
-    // The cookie decides whose marks these become: it has to be the one who wrote them.
-    if (signedIn !== userId || owner !== userId) return false;
 
     // Read again under the lock: the archer may have folded or deleted it meanwhile.
     let sending: OutboxOp | undefined;

@@ -221,7 +221,9 @@ Content-Type: application/json
   - `registerType: 'prompt'` → `UpdatePrompt` "Hay una version nueva · Actualizar".
 - Version visible: ~~`VITE_APP_VERSION` en login y Perfil~~ [~] `__APP_VERSION__`, el `version` del `package.json` raiz, en Ajustes
   (fuera de produccion, con `+<sha corto>`; RF-X-03). `GET /api/v1/me` devuelve
-  `minClientVersion`; si la PWA es menor, fuerza actualizar.
+  `minClientVersion` (`MIN_CLIENT_VERSION` en el modulo `account`); ~~si la PWA es menor, fuerza
+  actualizar~~ [~] si la PWA es menor, avisa, frena la cola de marcas y deja leer (F4-05). La cola
+  pregunta el minimo al servidor antes de salir, no a la copia del telefono.
 - **Acceso rapido:** al **abrir la app** (la primera pantalla tras la sesion, tambien despues de entrar),
   si cae en `/` y `profile.quickAccess` existe, el router redirige a `/setups/:id?arrowSet=`. Volver al
   Home despues, o entrar por un link a otra pantalla, no redirige. Sin perfil en 2,5 s la app abre en el Home.

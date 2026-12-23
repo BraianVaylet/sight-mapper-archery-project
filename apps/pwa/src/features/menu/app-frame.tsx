@@ -13,8 +13,9 @@ import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-route
 import { useState } from 'react';
 import { useClients } from '../../app/clients.js';
 import { useI18n } from '../../app/i18n.js';
+import { useOnline } from '../../app/offline/connection.js';
 import { OfflineNotice } from '../../app/offline/offline-notice.js';
-import { useOutboxState, usePhone } from '../../app/offline/provider.js';
+import { useOutboxState, useOutdated, usePhone } from '../../app/offline/provider.js';
 import { useUi } from '../../app/ui-store.js';
 import { useMediaQuery, WIDE_QUERY } from '../../app/use-media-query.js';
 import { arrowSetHooks } from '../equipment/arrow-sets.js';
@@ -44,6 +45,8 @@ export function AppFrame() {
   const client = useQueryClient();
   const { offline, outbox } = usePhone();
   const unsentCount = new Set(useOutboxState().ops.map((op) => op.entityId)).size;
+  const online = useOnline();
+  const outdated = useOutdated();
   const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const open = useUi((state) => state.menuOpen);
@@ -75,6 +78,7 @@ export function AppFrame() {
   const leave = () => {
     if (outbox.state().ops.length === 0) return logout.mutate();
     setOpen(false);
+    send.reset();
     setLeaving(true);
   };
   const send = useMutation({
@@ -222,9 +226,15 @@ export function AppFrame() {
             {logout.isError ? (
               <InfoAlert variant="danger">{t('menu.logoutError')}</InfoAlert>
             ) : null}
+            {send.isSuccess && unsentCount > 0 ? (
+              <InfoAlert variant="warning">{t('unsent.notAllSent')}</InfoAlert>
+            ) : null}
             <div className="flex flex-wrap gap-3">
               <Button
-                disabled={send.isPending || logout.isPending || unsentCount === 0}
+                disabled={
+                  // Not offered as if it worked: with no signal, or too old, nothing leaves.
+                  send.isPending || logout.isPending || unsentCount === 0 || !online || outdated
+                }
                 onClick={() => send.mutate()}
               >
                 {t('unsent.sendAndLogout')}

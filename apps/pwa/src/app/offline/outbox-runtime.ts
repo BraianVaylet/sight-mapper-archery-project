@@ -4,11 +4,13 @@ import {
   createOutbox,
   type Outbox,
   type OutboxOp,
+  isOlder,
   type Page,
   type ServerCopy,
 } from '@sight-mapper/client';
 import type { Mark, SetupView } from '@sight-mapper/schemas';
 import { onlineManager, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { profileQuery } from '../../features/account/profile.js';
 import { sessionQuery } from '../../features/auth/session.js';
 import { setupHooks } from '../../features/setups/setups.js';
 import { marksKey } from '../../features/sight/marks-key.js';
@@ -16,10 +18,15 @@ import type { ApiClients } from '../api.js';
 import { nowIso } from '../device-time.js';
 import type { KeyValueStore } from './persist.js';
 
-type Options = { queryClient: QueryClient; clients: ApiClients; store: KeyValueStore | undefined };
+type Options = {
+  queryClient: QueryClient;
+  clients: ApiClients;
+  store: KeyValueStore | undefined;
+  version: string;
+};
 
 /** The queue joined to the rest of the app: who is signed in, and the copy the screens read. */
-export function buildOutbox({ queryClient, clients, store }: Options): Outbox {
+export function buildOutbox({ queryClient, clients, store, version }: Options): Outbox {
   /** Changes a cached answer without making it look newer than the rest of it is. */
   function patch<T>(key: QueryKey, change: (data: T) => T) {
     const state = queryClient.getQueryState<T>(key);
@@ -75,6 +82,14 @@ export function buildOutbox({ queryClient, clients, store }: Options): Outbox {
         retry: false,
       });
       return session?.user.id ?? null;
+    },
+    // Asked to the server, not to the copy: after weeks with no signal the copy knows the old minimum.
+    canSend: async () => {
+      const { minClientVersion } = await queryClient.fetchQuery({
+        ...profileQuery(clients.http),
+        retry: false,
+      });
+      return minClientVersion === undefined || !isOlder(version, minClientVersion);
     },
     onApplied,
     // What the server has now goes under the refused change: "keep the server's" shows it at once.

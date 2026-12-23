@@ -15,5 +15,6 @@ export type { Choice, MarkFields, NewOp, OpError, OutboxOp, Values } from './out
 export { createOutbox, OUTBOX_PREFIX } from './outbox/outbox.js';
 export type { Outbox, OutboxOptions, OutboxState } from './outbox/outbox.js';
 export type { ServerCopy } from './outbox/send.js';
+export { isOlder } from './version.js';
 export { browserLock, within } from './outbox/storage.js';
 export type { KeyValueStore, Lock } from './outbox/storage.js';

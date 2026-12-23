@@ -15,6 +15,7 @@ import {
 } from './offline/persist.js';
 import { PhoneProvider } from './offline/provider.js';
 import { Splash } from './route-error.js';
+import { updateApp } from './update-app.js';
 
 export type App = {
   queryClient: QueryClient;
@@ -22,6 +23,8 @@ export type App = {
   router: AppRouter;
   offline: OfflineCache;
   outbox: PhoneOutbox;
+  version: string;
+  update: () => Promise<void>;
 };
 
 type AppOptions = {
@@ -33,6 +36,9 @@ type AppOptions = {
   channel?: SessionChannel | undefined;
   /** Another tab signed out or in as someone else. */
   onOwnerChangedElsewhere?: () => void;
+  version?: string;
+  /** Takes the newest version of the app and loads it. */
+  update?: () => Promise<void>;
 };
 
 /**
@@ -46,6 +52,8 @@ export function createApp({
   store,
   channel,
   onOwnerChangedElsewhere,
+  version = __APP_VERSION__,
+  update = updateApp,
 }: AppOptions = {}): App {
   const queryClient = new QueryClient({
     ...queryClientConfig,
@@ -76,13 +84,13 @@ export function createApp({
   });
   const outbox = createPhoneOutbox(async () => {
     const { buildOutbox } = await import('./offline/outbox-runtime.js');
-    return buildOutbox({ queryClient, clients, store });
+    return buildOutbox({ queryClient, clients, store, version });
   });
   const router = createAppRouter(
     { queryClient, clients, offline, outbox, boot: { pending: true } },
     history,
   );
-  return { queryClient, clients, router, offline, outbox };
+  return { queryClient, clients, router, offline, outbox, version, update };
 }
 
 /**
@@ -99,7 +107,12 @@ export function AppRoot({ app }: { app: App }) {
     <QueryClientProvider client={app.queryClient}>
       <ClientProvider http={app.clients.http}>
         <ClientsProvider clients={app.clients}>
-          <PhoneProvider offline={app.offline} outbox={app.outbox}>
+          <PhoneProvider
+            offline={app.offline}
+            outbox={app.outbox}
+            version={app.version}
+            update={app.update}
+          >
             <I18nProvider>
               <RouterProvider router={app.router} />
               <InitialSplash router={app.router} />

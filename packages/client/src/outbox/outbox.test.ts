@@ -534,3 +534,16 @@ it('sends nothing while the app is too old, and everything stays', async () => {
   expect(server.calls).toEqual([]);
   expect(outbox.state().ops).toHaveLength(1);
 });
+
+it('tries again later when nobody can say whether the app is too old', async () => {
+  vi.useFakeTimers();
+  const server = fakeServer();
+  const canSend = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  canSend.mockResolvedValue(true);
+  const outbox = await start(server, { canSend });
+  await outbox.add(create('a'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(outbox.state().ops).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(outbox.state().ops).toEqual([]);
+});
