@@ -5,6 +5,7 @@ import {
   diagnose,
   formatReading,
   fromCanonical,
+  MAX_DISTANCE_M,
   mmToReading,
   parseDecimal,
   parseImperial,
@@ -73,6 +74,33 @@ export function readDistance(text: string, system: UnitSystem): number | null {
   const typed = parseDecimal(text);
   if (typed === null) return null;
   return toCanonical('distance', typed, system === 'metric' ? 'm' : 'yd');
+}
+
+export type AskedDistance =
+  | { readonly ok: true; readonly distanceM: number }
+  | { readonly ok: false; readonly error: 'required' | 'number' | 'range' };
+
+/** A distance the archer asks a reading for: the same limits as a mark (RN-MRK-01). */
+export function askedDistance(text: string, system: UnitSystem): AskedDistance {
+  if (text.trim() === '') return { ok: false, error: 'required' };
+  const distanceM = readDistance(text, system);
+  if (distanceM === null) return { ok: false, error: 'number' };
+  if (distanceM <= 0 || distanceM > MAX_DISTANCE_M) return { ok: false, error: 'range' };
+  return { ok: true, distanceM };
+}
+
+/**
+ * The next whole distance, in the archer's unit (F3-01): 40 m and +5 is 45, 18,29 m and +1 is 19.
+ * It goes through the same conversion as a typed distance, so it lands on a stored mark exactly
+ * and never on an estimate beside it. It stays between 1 and the farthest an archer can shoot.
+ */
+export function stepDistance(distanceM: number, delta: number, system: UnitSystem): number {
+  const unit = system === 'metric' ? 'm' : 'yd';
+  // Distances are kept to the millimetre, so 2 yd come back as 2,0002: whole when it shows as whole.
+  const here = Number(distanceIn(distanceM, system).toFixed(2));
+  const whole = delta > 0 ? Math.floor(here) : Math.ceil(here);
+  const farthest = Math.floor(distanceIn(MAX_DISTANCE_M, system));
+  return toCanonical('distance', Math.min(Math.max(whole + delta, 1), farthest), unit);
 }
 
 /** A reading typed on the sight to a position in mm; `in` scales accept fractions (`3 1/4`). */

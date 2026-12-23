@@ -30,10 +30,12 @@ import { QuickAccessToggle } from '../account/quick-access-toggle.js';
 import { componentName } from '../equipment/names.js';
 import { useSetupName } from '../setups/home-screen.js';
 import { calcFailureText } from './calc-failure.js';
+import { KeepAwakeToggle } from './keep-awake.js';
 import { useMarkActions } from './marks.js';
 import type { MarkFormValues } from './mark-form.logic.js';
 import { MarkSheet } from './mark-sheet.js';
 import { WindageSheet } from './windage-sheet.js';
+import { QuickDistance } from './quick-distance.js';
 import { Ruler, type RulerMark } from './ruler.js';
 import { useSightData } from './sight-data.js';
 import { WithSetup } from './with-setup.js';
@@ -465,6 +467,17 @@ function SightView({
             }
           />
 
+          {selectedM === undefined || marks.length === 0 ? null : (
+            <QuickDistance
+              // Another arrow set starts clean: nothing half typed for the one before.
+              key={arrowId}
+              distanceM={selectedM}
+              system={system}
+              unit={unit}
+              onChange={(d) => go({ d })}
+            />
+          )}
+
           {analysis.tier === 'none' && marks.length > 0 ? (
             <InfoAlert variant="info">
               {t('sight.needs', { need: 2, count: marks.length })}
@@ -472,6 +485,7 @@ function SightView({
           ) : null}
 
           <QuickAccessToggle setupId={setup.id} arrowSetId={arrowId} />
+          <KeepAwakeToggle />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

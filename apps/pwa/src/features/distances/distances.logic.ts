@@ -2,8 +2,8 @@ import { DomainError, gridDistances, toCanonical } from '@sight-mapper/domain';
 import type { Mark } from '@sight-mapper/schemas';
 import type { UnitSystem } from '@sight-mapper/types';
 import {
+  askedDistance,
   distanceIn,
-  readDistance,
   type Reading,
   type SightAnalysis,
 } from '../sight/sight.logic.js';
@@ -15,8 +15,6 @@ export const DEFAULT_STEP: Step = 5;
 
 /** A table longer than this is not a table anyone reads: the range asks to be narrowed. */
 export const MAX_ROWS = 200;
-/** The farthest an archer can shoot (RN-MRK-01), in metres. */
-const MAX_DISTANCE_M = 300;
 
 const unitOf = (system: UnitSystem) => (system === 'metric' ? 'm' : 'yd');
 export const toMetres = (distance: number, system: UnitSystem): number =>
@@ -88,11 +86,8 @@ export type FreeQuery =
 
 /** "Get reading": one distance typed by the archer, asked of the model. Nothing is stored. */
 export function freeQuery(analysis: SightAnalysis, text: string, system: UnitSystem): FreeQuery {
-  if (text.trim() === '') return { ok: false, error: 'required' };
-  const distanceM = readDistance(text, system);
-  if (distanceM === null) return { ok: false, error: 'number' };
-  if (distanceM <= 0 || distanceM > MAX_DISTANCE_M) return { ok: false, error: 'range' };
-  return { ok: true, distanceM, reading: analysis.readingAt(distanceM) };
+  const asked = askedDistance(text, system);
+  return asked.ok ? { ...asked, reading: analysis.readingAt(asked.distanceM) } : asked;
 }
 
 // --- the curve ---------------------------------------------------------------------------------

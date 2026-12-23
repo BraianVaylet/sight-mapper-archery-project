@@ -3,6 +3,7 @@ import type { Mark } from '@sight-mapper/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   analyse,
+  askedDistance,
   distanceIn,
   doctorProgress,
   isOffScale,
@@ -10,6 +11,7 @@ import {
   readReading,
   readingOf,
   showReading,
+  stepDistance,
   toScale,
 } from './sight.logic.js';
 
@@ -64,6 +66,47 @@ describe('reading what the archer types', () => {
   it('shows metres as they are and yards converted back: 45.72 m is 50 yd', () => {
     expect(distanceIn(40, 'metric')).toBe(40);
     expect(distanceIn(45.72, 'imperial')).toBe(50);
+  });
+});
+
+describe('stepping the distance (F3-01)', () => {
+  it('moves in whole metres', () => {
+    expect(stepDistance(40, 5, 'metric')).toBe(45);
+    expect(stepDistance(40, -1, 'metric')).toBe(39);
+  });
+
+  it('lands exactly on a mark measured in yards, whatever the distance', () => {
+    const markAt = (yards: number) => readDistance(String(yards), 'imperial') ?? Number.NaN;
+    for (let yards = 1; yards < 328; yards++) {
+      expect(stepDistance(markAt(yards), 1, 'imperial')).toBe(markAt(yards + 1));
+      expect(stepDistance(markAt(yards + 1), -1, 'imperial')).toBe(markAt(yards));
+      if (yards <= 323) {
+        expect(stepDistance(markAt(yards), 5, 'imperial')).toBe(markAt(yards + 5));
+        expect(stepDistance(markAt(yards + 5), -5, 'imperial')).toBe(markAt(yards));
+      }
+    }
+  });
+
+  it('goes to a whole distance from one that is not', () => {
+    expect(stepDistance(18.29, 1, 'metric')).toBe(19);
+    expect(stepDistance(18.29, -1, 'metric')).toBe(18);
+    expect(stepDistance(18.29, 5, 'metric')).toBe(23);
+  });
+
+  it('stays between 1 and the farthest an archer can shoot', () => {
+    expect(stepDistance(3, -5, 'metric')).toBe(1);
+    expect(stepDistance(298, 5, 'metric')).toBe(300);
+    expect(stepDistance(299, 5, 'imperial')).toBe(readDistance('328', 'imperial'));
+  });
+});
+
+describe('asking for a distance', () => {
+  it('takes what a mark takes, and says what is wrong otherwise', () => {
+    expect(askedDistance('45,5', 'metric')).toEqual({ ok: true, distanceM: 45.5 });
+    expect(askedDistance(' ', 'metric')).toEqual({ ok: false, error: 'required' });
+    expect(askedDistance('lejos', 'metric')).toEqual({ ok: false, error: 'number' });
+    expect(askedDistance('0', 'metric')).toEqual({ ok: false, error: 'range' });
+    expect(askedDistance('329', 'imperial')).toEqual({ ok: false, error: 'range' });
   });
 });
 

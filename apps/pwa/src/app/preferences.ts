@@ -7,6 +7,7 @@ export type ThemePreference = (typeof THEMES)[number];
 
 const THEME_KEY = 'sm.theme';
 const LOCALE_KEY = 'sm.locale';
+const KEEP_AWAKE_KEY = 'sm.keepAwake';
 
 /** Storage can be missing or throw (private window, blocked site data): never break the app. */
 function read(key: string): string | null {
@@ -41,6 +42,9 @@ export function initialLocale(): Locale {
   return detectLocale(typeof navigator === 'undefined' ? [] : navigator.languages);
 }
 
+/** Whether the sight screen keeps the phone on (RF-X-11). Off until the archer asks: it costs battery. */
+export const initialKeepAwake = (): boolean => read(KEEP_AWAKE_KEY) === '1';
+
 /** Applies the preference to the page: `system` removes the attribute so the media query decides. */
 export function applyTheme(theme: ThemePreference, root: HTMLElement = document.documentElement) {
   if (theme === 'system') root.removeAttribute('data-theme');
@@ -50,14 +54,18 @@ export function applyTheme(theme: ThemePreference, root: HTMLElement = document.
 type PreferencesState = {
   theme: ThemePreference;
   locale: Locale;
+  /** Of this phone, not of the archer: it never goes to the profile. */
+  keepAwake: boolean;
   setTheme: (theme: ThemePreference) => void;
   setLocale: (locale: Locale) => void;
+  setKeepAwake: (keepAwake: boolean) => void;
 };
 
 /** Ephemeral UI state (ARQUITECTURA §5.1). Once there is a profile, it syncs from `profile.locale`. */
 export const usePreferences = create<PreferencesState>((set) => ({
   theme: initialTheme(),
   locale: initialLocale(),
+  keepAwake: initialKeepAwake(),
   setTheme: (theme) => {
     write(THEME_KEY, theme);
     applyTheme(theme);
@@ -66,5 +74,9 @@ export const usePreferences = create<PreferencesState>((set) => ({
   setLocale: (locale) => {
     write(LOCALE_KEY, locale);
     set({ locale });
+  },
+  setKeepAwake: (keepAwake) => {
+    write(KEEP_AWAKE_KEY, keepAwake ? '1' : '0');
+    set({ keepAwake });
   },
 }));
