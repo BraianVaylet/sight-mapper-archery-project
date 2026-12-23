@@ -140,7 +140,7 @@ export function createMarkRepositories(connection: DbConnection): MarkRepositori
             const row = await Marks.findOneAndUpdate(
               { _id: id, userId, deletedAt: { $ne: null } },
               { $set: { deletedAt: null, updatedAt: toDate(now) }, $inc: { version: 1 } },
-              { new: true, withDeleted: true },
+              { returnDocument: 'after', withDeleted: true },
             ).lean<Row>();
             if (row === null) throw new AppError('SM-CORE-404-002', { resource: 'mark' });
             return toMark(row);
@@ -197,15 +197,19 @@ export function createMarkRepositories(connection: DbConnection): MarkRepositori
         async scalePositions(setupIds, factor, now) {
           if (setupIds.length === 0) return;
           // One pipeline update: every position times the factor, rounded to a millionth of a mm.
-          await Marks.updateMany({ userId, setupId: { $in: [...setupIds] } }, [
-            {
-              $set: {
-                scaleValueMm: { $round: [{ $multiply: ['$scaleValueMm', factor] }, 6] },
-                updatedAt: toDate(now),
-                version: { $add: ['$version', 1] },
+          await Marks.updateMany(
+            { userId, setupId: { $in: [...setupIds] } },
+            [
+              {
+                $set: {
+                  scaleValueMm: { $round: [{ $multiply: ['$scaleValueMm', factor] }, 6] },
+                  updatedAt: toDate(now),
+                  version: { $add: ['$version', 1] },
+                },
               },
-            },
-          ]);
+            ],
+            { updatePipeline: true },
+          ).setOptions({ withDeleted: true });
         },
       };
     },

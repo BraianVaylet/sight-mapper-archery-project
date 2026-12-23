@@ -124,7 +124,7 @@ export function ActionBar({
     >
       {notice ? <div className="absolute inset-x-4 bottom-full mb-2">{notice}</div> : null}
       <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pt-3 pb-3">
-        <div role="group" aria-label={toolsLabel} className="grid grid-cols-4 gap-2">
+        <div role="group" aria-label={toolsLabel} className="grid grid-cols-3 gap-2">
           {tools}
         </div>
         {primary}
@@ -155,12 +155,13 @@ export const ACTION_TOOL_CLASS =
 export type ActionToolProps = {
   icon: ReactNode;
   label: string;
-  /** Why it is not available yet ("3/5", "Próximamente"). The tool is then disabled. */
+  /** What it still needs ("3/5"). */
   badge?: string | undefined;
 };
 
 /**
- * A tool that is not available (yet): visible, announced as disabled and going nowhere (RF-X-07).
+ * A tool that needs more marks first: visible, announced as disabled and going nowhere. Only for
+ * tools that exist: what is not built is not shown (RF-X-07).
  * Available tools are links built by the app with `ACTION_TOOL_CLASS`.
  */
 export function ActionToolUnavailable({ icon, label, badge }: ActionToolProps) {

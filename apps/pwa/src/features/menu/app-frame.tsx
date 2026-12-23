@@ -95,7 +95,6 @@ export function AppFrame() {
             onSelect={go('/doctor')}
             current={current('/doctor')}
           />
-          <NavItem icon={<Icon name="stats" />} label={t('menu.stats')} badge={t('menu.soon')} />
         </NavGroup>
         <NavGroup index="02" label={t('menu.groupAccount')}>
           <NavItem

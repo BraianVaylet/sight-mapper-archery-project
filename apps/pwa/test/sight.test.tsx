@@ -188,14 +188,12 @@ describe('The sight screen (HU-MRK-04, HU-CAL-01)', () => {
     expect(app.router.state.location.search).toMatchObject({ d: 40 });
   });
 
-  it('says which tools are not there yet and what the Doctor still needs', async () => {
+  it('shows only tools that exist, and what the Doctor still needs (RF-X-07)', async () => {
     renderApp(`/setups/${SETUP_ID}`, sightServer(THREE).fetch);
     await screen.findByRole('table');
     const tools = screen.getByRole('group', { name: 'Herramientas' });
-    expect(within(tools).getByText('Viento').closest('button')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(tools.children).toHaveLength(3);
+    expect(within(tools).queryByText(/Viento|Clima|Pronto/)).toBeNull();
     expect(within(tools).getByText('3/5')).toBeInTheDocument();
     expect(within(tools).getByRole('link', { name: 'Imprimir' })).toBeInTheDocument();
   });
@@ -223,6 +221,69 @@ describe('The new mark sheet (HU-MRK-01)', () => {
       arrowSetId: ARROW_ID,
     });
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
+  });
+
+  it('leaves the archer where they went when the save is answered late (F1-44)', async () => {
+    const user = userEvent.setup();
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const server = sightServer(THREE);
+    const { app } = renderApp(`/setups/${SETUP_ID}`, async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method === 'POST') await slow;
+      return server.fetch(request);
+    });
+    await user.click(await screen.findByRole('button', { name: '+ Agregar marca' }));
+    await user.type(screen.getByLabelText('Distancia'), '50');
+    await user.type(screen.getByLabelText('Lectura'), '2,6');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('button', { name: 'Elegir la marca de 50 m' });
+
+    await user.click(screen.getByRole('link', { name: 'Intermedias' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Distancias' })).toBeVisible();
+    answer();
+    await waitFor(() => expect(server.marks()).toHaveLength(4));
+    // The answer is in: give what it triggers (the refetches, then the selection) its turn.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(app.router.state.location.pathname).toBe(`/setups/${SETUP_ID}/distances`);
+  });
+
+  it('does not pick a distance on the arrow set the archer moved to meanwhile', async () => {
+    const user = userEvent.setup();
+    const OTHER_ID = '01927e5a-0000-7000-8000-0000000000d2';
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const server = sightServer(THREE, {
+      [`GET /api/v1/setups/${SETUP_ID}`]: () =>
+        json({
+          ...setup,
+          arrowSetIds: [ARROW_ID, OTHER_ID],
+          arrowSets: [...setup.arrowSets, { id: OTHER_ID, status: 'active', name: 'Pierce 400' }],
+        }),
+    });
+    const { app } = renderApp(`/setups/${SETUP_ID}`, async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method === 'POST') await slow;
+      return server.fetch(request);
+    });
+    await user.click(await screen.findByRole('button', { name: '+ Agregar marca' }));
+    await user.type(screen.getByLabelText('Distancia'), '50');
+    await user.type(screen.getByLabelText('Lectura'), '2,6');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('button', { name: 'Elegir la marca de 50 m' });
+
+    await user.selectOptions(screen.getByLabelText('Set de flechas'), OTHER_ID);
+    await waitFor(() =>
+      expect(app.router.state.location.search).toMatchObject({ arrowSet: OTHER_ID }),
+    );
+    answer();
+    await waitFor(() => expect(server.marks()).toHaveLength(4));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(app.router.state.location.search).toEqual({ arrowSet: OTHER_ID });
   });
 
   it('tells the archer what is wrong before asking the server', async () => {

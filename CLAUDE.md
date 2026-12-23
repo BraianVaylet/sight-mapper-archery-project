@@ -12,7 +12,12 @@ codigo de ahi.
 
 ## Estado
 
-Al 2026-11-18 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
+Al 2026-12-23 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
+
+- **Rumbo:** libre y gratuita para arqueros amigos. Se trabaja **por bloques** (ACTION-PLAN,
+  "Mejoras para uso libre"): 1 base sana, 2 sin señal, 3 entrega a amigos, 4 en centimetros,
+  5 recalibrar, 6 dia a dia, 7 con datos reales. El 4 no arranca sin que el 3 este en uso. Cobro,
+  landing, lanzamiento, viento y clima: en pausa. Compartir setups y Statistics: cancelados.
 
 - **Fase 0:** hecha salvo F0-15 casi (auth: falta probar Google) y F0-04 y F0-20 **bloqueadas**
   (tablero; Railway, Atlas, dominio y Google OAuth).
@@ -26,6 +31,8 @@ Al 2026-11-18 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
 - **F1-42 (deriva de base por setup, F3-D adelantada):** PR #8 (`feat/windage`) — escala
   horizontal en la mira, una deriva por setup (`setup.windageMm`), segunda regla, export
   `schemaVersion` 3. F1-22 depende de ella.
+- **Bloque 1 (F1-43..F1-47):** hecho en `feat/solid-base`. Falta actualizar y mergear el PR #9
+  (F1-44) cuando el bloque este en `main`. Sigue el bloque 2.
 - **F1-22 (release):** metricas, runbook y canal de feedback listos; falta todo lo que necesita
   produccion (F0-20), incluida la migracion `20261117000000-profile-units.js`.
 - El Mark Doctor esta calibrado con solo 2 sets reales: recalibrar con mas (cambia solo el default).
@@ -39,7 +46,7 @@ Un `CLAUDE.md` por app y por el dominio tiene las reglas locales.
 
 TypeScript `strict` · React 19 + TanStack (Router/Query/Form/Table) · Tailwind v4 · Zustand ·
 Nuqs · Motion · catalogos i18n tipados propios · fuentes propias Chakra Petch + IBM Plex (woff2,
-precache) · `vite-plugin-pwa` · Hono · Better Auth · Mongoose 8 + MongoDB Atlas
+precache) · `vite-plugin-pwa` · Hono · Better Auth · Mongoose 9 + MongoDB Atlas
 (replica set) · Zod 4 · Temporal · Pino · Resend · Vitest + fast-check + Testing Library + MSW +
 mongodb-memory-server + Playwright · pnpm + Turborepo · Railway.
 

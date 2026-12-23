@@ -19,7 +19,8 @@
    la mira (`50 m → 4.5`).
 3. **Medido ≠ estimado, siempre.** Punto lleno + linea solida vs rombo + linea punteada + `≈`.
 4. **Instantaneo.** Optimista + deshacer. Nunca un spinner bloqueando la carga de una marca.
-5. **No prometer lo que no hay.** Lo futuro se ve deshabilitado con "Proximamente" (RF-X-07).
+5. **No prometer lo que no hay.** ~~Lo futuro se ve deshabilitado con "Proximamente"~~ [~] Lo que no
+   existe no se muestra; lo que existe y todavia no se puede usar dice que le falta (RF-X-07).
 6. [+] **Retro decorativo, datos limpios.** La cuadricula y los rasgos retro nunca van debajo de un
    dato.
 7. [+] **La configuracion vive en Ajustes** (RF-ACC-04). [+] Excepcion: la tolerancia del Doctor,
@@ -126,7 +127,7 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 | Componente          | Donde aparece en el diseño                           | Notas                                              |
 | ------------------- | ---------------------------------------------------- | -------------------------------------------------- |
 | `AppHeader`         | Todas                                                | ~~Isotipo + titulo + subtitulo, Theme, Menu~~ [~] Logo o Volver + titulo + contexto + Menu (sin Theme). [+] Con sesion, logo + nombre son un link al Home (RF-X-08) |
-| `NavDrawer`         | Navigation drawer                                    | [~] Grupos "01 — Tiro" (Inicio, Arcos, Miras, Flechas, Estadisticas "Proximamente") y "02 — Cuenta" (**Ajustes**, Perfil, Papelera); pie con Cerrar sesion y "Synced …". [+] Entra desde la **derecha**; "Doctor" se suma al grupo 01 |
+| `NavDrawer`         | Navigation drawer                                    | [~] Grupos "01 — Tiro" (Inicio, Arcos, Miras, Flechas, ~~Estadisticas "Proximamente"~~) y "02 — Cuenta" (**Ajustes**, Perfil, Papelera); pie con Cerrar sesion y "Synced …". [+] Entra desde la **derecha**; "Doctor" se suma al grupo 01 |
 | `BackLink`          | Forms, pantalla de la mira                           | `‹ Home`                                           |
 | `SectionCard`       | Forms de equipo                                      | Encabezado versalitas + contador                   |
 | `Field` / `NumberField` | Forms                                            | Label, input, sufijo de unidad, ayuda, error       |
@@ -134,7 +135,7 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 | `Segmented`         | Cam type, pin type, unidades                         | Opciones grandes, una seleccionada en accent       |
 | `Select`            | New set, selector de flechas                         | Con "+ Cargar uno nuevo"                           |
 | `Button`            | primario (accent), secundario (outline), link        | ~~44 px~~ [~] 48 px min; `lg` 56 px; variantes `ghost` y `danger` |
-| `ToolButton`        | Wind / Weather / Doctor / Print                      | Icono + label; estado deshabilitado con badge. [~] Parte de `ActionBar` |
+| `ToolButton`        | ~~Wind / Weather~~ [~] Intermedias / Doctor / Print  | Icono + label; estado deshabilitado con badge. [~] Parte de `ActionBar` |
 | `SetupCard`         | Home                                                 | Arco (~~serif~~ [~] display), mira · pin (~~accent~~ [~] `mark`), flechas, fecha, favorito; [+] chapa "Acceso rapido" |
 | `Readout`           | Pantalla de la mira                                  | `50 m → 4.5` + badge de estado. [~] Pasa a `ReadingHud` (esquinas HUD) |
 | `StatusBadge`       | "Registered", "Calculated", "Suspect"                | Con icono, no solo color                           |
@@ -169,7 +170,7 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 
 - Base: la variante **Full marks** (lectura grande + selector de flechas + herramientas + regla con
   tabla al lado) para movil.
-- Herramientas: Wind y Weather deshabilitados con "Proximamente"; Doctor habilitado desde 5 marcas
+- Herramientas: ~~Wind y Weather deshabilitados con "Proximamente";~~ Doctor habilitado desde 5 marcas
   (antes, deshabilitado con `X/5`); Print habilitado desde 1 marca.
 - Leyenda obligatoria bajo la regla: `● Registered  ◇ Calculated`.
 - Direccion de la regla segun `scale.direction` de la mira (el diseño muestra ambas; es correcto
@@ -183,8 +184,8 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 - Agregar accion "Abrir siempre aca" (acceso rapido) en el menu de la pantalla.
 - Estado vacio: el de `UV slider — Empty state.png`, con el texto escalonado ("needs at least 2").
 - [~] Orden: cabecera → set de flechas → `ReadingHud` → regla + tabla + leyenda → `ActionBar` fija
-  (Intermedias, Doctor con `X/5` si falta, Imprimir; Viento y Clima juntos en una chapa
-  "Proximamente" (D-1); "Agregar marca"; tira de estado). Las reglas de habilitacion no cambian.
+  (Intermedias, Doctor con `X/5` si falta, Imprimir; ~~Viento y Clima juntos en una chapa
+  "Proximamente" (D-1)~~ [~] tres herramientas en partes iguales (F1-46); "Agregar marca"; tira de estado). Las reglas de habilitacion no cambian.
 
 ### 4.3 Intermedias (`Calculate distances — Curve.png`)
 

@@ -440,6 +440,14 @@ describe('DELETE and restore: "Deshacer"', () => {
     expect((await errorOf(back)).params).toMatchObject({ existingMarkId: second });
   });
 
+  it('is a 404 to undo a mark whose setup is in the trash: the setup comes back first', async () => {
+    const a = await archer();
+    const id = await record(a);
+    await remove(a, id);
+    await trashSetup(a);
+    expect((await call(a.user, 'POST', `/api/v1/marks/${id}/restore`)).status).toBe(404);
+  });
+
   it('is a 404 to undo a mark that is alive', async () => {
     const a = await archer();
     const id = await record(a);
@@ -729,6 +737,110 @@ describe('the windage of a setup (F1-42, RN-STP-08, RN-SGT-05)', () => {
     const a = await archer();
     await record(a);
     expect((await changeSight(a, { windageScale: WINDAGE })).status).toBe(200);
+  });
+});
+
+describe('the trash follows the scale (F1-47, RN-SGT-04)', () => {
+  /** The same ruler with bigger units: a reading of 1 was 10 mm and is now 20 mm. */
+  const DOUBLE = {
+    unit: 'custom',
+    unitSizeMm: 20,
+    min: 0,
+    max: 10,
+    resolution: 0.1,
+    direction: 'down',
+  };
+  const WINDAGE = { unit: 'mm', min: -10, max: 10, resolution: 0.5, direction: 'right' };
+  const changeSight = (a: Archer, body: Record<string, unknown>) =>
+    call(a.user, 'PATCH', `/api/v1/sights/${a.sightId}`, { body, headers: { 'if-match': '"1"' } });
+  const restore = (a: Archer, id: string) => call(a.user, 'POST', `/api/v1/marks/${id}/restore`);
+  const storedMark = async (id: string) =>
+    connection.db?.collection('marks').findOne({ _id: id as never });
+
+  it('keepReadings: a deleted mark that read 4.2 reads 4.2 when it comes back', async () => {
+    const a = await archer();
+    await record(a, { distanceM: 20, scaleValueMm: 10 });
+    const gone = await record(a, { distanceM: 40, scaleValueMm: 42 });
+    await remove(a, gone);
+    const changed = await changeSight(a, { scale: DOUBLE, scaleChangeStrategy: 'keepReadings' });
+    expect(changed.status).toBe(200);
+    expect((await restore(a, gone)).status).toBe(200);
+    expect((await list(a)).map((m) => m.scaleValueMm)).toEqual([20, 84]); // 84 / 20 = 4.2
+  });
+
+  it('keepPositions: a deleted mark stays where it was too', async () => {
+    const a = await archer();
+    await record(a, { distanceM: 20, scaleValueMm: 10 });
+    const gone = await record(a, { distanceM: 40, scaleValueMm: 42 });
+    await remove(a, gone);
+    await changeSight(a, { scale: DOUBLE, scaleChangeStrategy: 'keepPositions' });
+    expect((await restore(a, gone)).status).toBe(200);
+    expect((await list(a)).map((m) => m.scaleValueMm)).toEqual([10, 42]);
+  });
+
+  it('with only deleted marks nobody is asked, and the readings are kept', async () => {
+    const a = await archer();
+    const gone = await record(a, { scaleValueMm: 42 });
+    await remove(a, gone);
+    expect((await changeSight(a, { scale: DOUBLE })).status).toBe(200);
+    expect((await restore(a, gone)).status).toBe(200);
+    expect((await list(a)).map((m) => m.scaleValueMm)).toEqual([84]);
+  });
+
+  it('a deleted setup comes back with its marks and its windage reading the same', async () => {
+    const a = await archer(CM, { windageScale: WINDAGE });
+    await record(a, { scaleValueMm: 42 });
+    const windage = await call(a.user, 'PATCH', `/api/v1/setups/${a.setupId}`, {
+      body: { windageMm: 4 },
+      headers: { 'if-match': '"1"' },
+    });
+    expect(windage.status).toBe(200);
+    const trashed = await call(a.user, 'DELETE', `/api/v1/setups/${a.setupId}`, {
+      headers: { 'if-match': '"2"' },
+    });
+    expect(trashed.status).toBe(204);
+
+    const changed = await changeSight(a, {
+      scale: DOUBLE,
+      windageScale: { unit: 'custom', unitSizeMm: 2, min: -10, max: 10, resolution: 0.5 },
+    });
+    expect(changed.status).toBe(200);
+
+    const back = await call(a.user, 'POST', `/api/v1/setups/${a.setupId}/restore`);
+    expect(back.status).toBe(200);
+    expect(await bodyOf(back)).toMatchObject({ windageMm: 8 });
+    expect((await list(a)).map((m) => m.scaleValueMm)).toEqual([84]);
+  });
+
+  it('a deleted mark does not stop a range change, but cannot come back off the scale (SM-MARK-422-001)', async () => {
+    const a = await archer();
+    await record(a, { distanceM: 20, scaleValueMm: 10 });
+    const gone = await record(a, { distanceM: 60, scaleValueMm: 90 });
+    await remove(a, gone);
+    expect((await changeSight(a, { scale: { ...CM, max: 5 } })).status).toBe(200);
+
+    const refused = await restore(a, gone);
+    expect(refused.status).toBe(422);
+    expect(await errorOf(refused)).toMatchObject({
+      code: 'SM-MARK-422-001',
+      params: { minMm: 0, maxMm: 50 },
+    });
+    expect((await storedMark(gone))?.['deletedAt']).toBeInstanceOf(Date);
+  });
+
+  it("never touches another archer's trash, even if it names the same sight", async () => {
+    const a = await archer();
+    const b = await archer();
+    const theirs = await record(b, { scaleValueMm: 42 });
+    await remove(b, theirs);
+    // Not possible through the API: written by hand so only the owner filter stands in the way.
+    await connection.db
+      ?.collection('setups')
+      .updateOne({ _id: b.setupId as never }, { $set: { sightId: a.sightId } });
+    await trashSetup(b);
+
+    expect((await changeSight(a, { scale: DOUBLE })).status).toBe(200);
+    expect((await storedMark(theirs))?.['scaleValueMm']).toBe(42);
   });
 });
 

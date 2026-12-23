@@ -292,7 +292,8 @@ describe('PATCH /sights/:id', () => {
     });
     expect(response.status).toBe(200);
     expect(await bodyOf(response)).toMatchObject({ scale: { unit: 'custom', unitSizeMm: 8 } });
-    expect(rescaled.filter((r) => r.sightId === id)).toEqual([]);
+    // Nobody is asked, but what is in the trash keeps its readings (RN-SGT-04).
+    expect(rescaled.filter((r) => r.sightId === id)).toMatchObject([{ strategy: 'keepReadings' }]);
   });
 
   describe('with marks on the sight (HU-SGT-02)', () => {

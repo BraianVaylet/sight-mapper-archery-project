@@ -57,7 +57,7 @@ const toSetup = (row: Row): Setup => ({
 
 const FIELD_OF = { bow: 'bowId', sight: 'sightId', arrowSet: 'arrowSetIds' } as const;
 
-/** The live setups among these that have a windage written down. */
+/** The setups among these that have a windage written down. */
 const withWindage = (userId: string, setupIds: readonly string[]) => ({
   userId,
   _id: { $in: [...setupIds] },
@@ -157,7 +157,7 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
           const row = await Setups.findOneAndUpdate(
             { _id: id, userId },
             { $set: { status, updatedAt: toDate(now) }, $inc: { version: 1 } },
-            { new: true },
+            { returnDocument: 'after' },
           ).lean<Row>();
           if (row === null) throw new AppError('SM-CORE-404-002', { resource: 'setup' });
           return toSetup(row);
@@ -193,7 +193,7 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
             const row = await Setups.findOneAndUpdate(
               { _id: id, userId, deletedAt: { $ne: null } },
               { $set: { deletedAt: null, updatedAt: toDate(now) }, $inc: { version: 1 } },
-              { new: true, withDeleted: true },
+              { returnDocument: 'after', withDeleted: true },
             ).lean<Row>();
             if (row === null) throw new AppError('SM-CORE-404-002', { resource: 'setup' });
             return toSetup(row);
@@ -207,8 +207,9 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
           }
         },
 
-        async idsUsing(kind, componentId) {
+        async idsUsing(kind, componentId, { withTrash = false } = {}) {
           const rows = await Setups.find({ userId, [FIELD_OF[kind]]: componentId })
+            .setOptions({ withDeleted: withTrash })
             .select('_id')
             .lean<{ _id: string }[]>();
           return rows.map((row) => row._id);
@@ -225,15 +226,19 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
         async scaleWindages(setupIds, factor, now) {
           if (setupIds.length === 0) return;
           // One pipeline update, like the marks: the windage times the factor, to a millionth of a mm.
-          await Setups.updateMany(withWindage(userId, setupIds), [
-            {
-              $set: {
-                windageMm: { $round: [{ $multiply: ['$windageMm', factor] }, 6] },
-                updatedAt: toDate(now),
-                version: { $add: ['$version', 1] },
+          await Setups.updateMany(
+            withWindage(userId, setupIds),
+            [
+              {
+                $set: {
+                  windageMm: { $round: [{ $multiply: ['$windageMm', factor] }, 6] },
+                  updatedAt: toDate(now),
+                  version: { $add: ['$version', 1] },
+                },
               },
-            },
-          ]);
+            ],
+            { updatePipeline: true },
+          ).setOptions({ withDeleted: true });
         },
       };
 

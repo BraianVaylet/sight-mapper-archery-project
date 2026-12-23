@@ -169,17 +169,6 @@ describe('NavItem', () => {
     expect(screen.getByText('0')).toBeVisible();
   });
 
-  it('a badged item is announced as disabled and never navigates (RF-X-07)', async () => {
-    const onSelect = vi.fn();
-    render(<NavItem label="Statistics" badge="Coming soon" onSelect={onSelect} count={9} />);
-    const item = screen.getByRole('button', { name: /Statistics/ });
-    expect(item).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('Coming soon')).toBeVisible();
-    expect(screen.queryByText('9')).toBeNull();
-    await userEvent.setup().click(item);
-    expect(onSelect).not.toHaveBeenCalled();
-  });
-
   it('marks the current page and keeps the 44 px target', () => {
     render(<NavItem label="Home" current />);
     const item = screen.getByRole('button', { name: 'Home' });

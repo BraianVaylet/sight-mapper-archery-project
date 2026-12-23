@@ -2,6 +2,7 @@ import {
   CALC_MIN_MARKS_DOCTOR,
   CALC_MIN_MARKS_INTERPOLATE,
   decimalsForQuantum,
+  DOCTOR_NEAR_M,
   formatReading,
 } from '@sight-mapper/domain';
 import { formatNumber } from '@sight-mapper/i18n';
@@ -67,7 +68,7 @@ function DoctorView({ setup, arrowSetId }: { setup: SetupView; arrowSetId: strin
     reading: row.reading,
     measured: true,
     label: showDistance(row.distanceM),
-    suspect: row.state !== 'ok',
+    suspect: row.state !== 'ok' && row.state !== 'unjudged',
   }));
 
   const badge = (state: DoctorRowState) =>
@@ -77,9 +78,16 @@ function DoctorView({ setup, arrowSetId }: { setup: SetupView; arrowSetId: strin
       <StatusBadge kind="suspect">{t('sight.suspect')}</StatusBadge>
     ) : state === 'secondary' ? (
       <StatusBadge kind="suspect">{t('doctor.statusOff')}</StatusBadge>
+    ) : state === 'unjudged' ? (
+      <span className="font-ui text-sm text-muted">{t('doctor.statusUnjudged')}</span>
     ) : (
       <StatusBadge kind="inconsistent">{t('sight.inconsistent')}</StatusBadge>
     );
+
+  const unjudged =
+    view.unjudgedM.length === 0
+      ? null
+      : t('doctor.unjudged', { list: view.unjudgedM.map(showDistance).join(', ') });
 
   const toTheMark = (distanceM: number) =>
     void navigate({
@@ -139,7 +147,9 @@ function DoctorView({ setup, arrowSetId }: { setup: SetupView; arrowSetId: strin
         </div>
       ) : view.status === 'insufficient' ? (
         <InfoAlert variant="info">
-          {t('doctor.needs', { need: CALC_MIN_MARKS_INTERPOLATE, count: marks.length })}
+          {unjudged === null
+            ? t('doctor.needs', { need: CALC_MIN_MARKS_INTERPOLATE, count: marks.length })
+            : `${unjudged} ${t('doctor.addFarther')}`}
         </InfoAlert>
       ) : (
         <>
@@ -197,9 +207,13 @@ function DoctorView({ setup, arrowSetId }: { setup: SetupView; arrowSetId: strin
                 )}
               </>
             )}
+            {unjudged === null ? null : <p className="font-ui text-sm text-muted">{unjudged}</p>}
             {view.level === 'full' ? null : (
               <p className="font-ui text-sm text-muted">
-                {t('doctor.limitedHint', { need: CALC_MIN_MARKS_DOCTOR })}
+                {t('doctor.limitedHint', {
+                  need: CALC_MIN_MARKS_DOCTOR,
+                  near: showDistance(DOCTOR_NEAR_M),
+                })}
               </p>
             )}
           </div>

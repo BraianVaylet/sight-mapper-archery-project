@@ -167,7 +167,7 @@ export function createComponentRepositories<E extends ComponentMeta, Patch exten
           const row = await Docs.findOneAndUpdate(
             { _id: id, userId },
             { $set: { status, updatedAt: toDate(now) }, $inc: { version: 1 } },
-            { new: true },
+            { returnDocument: 'after' },
           ).lean<Row>();
           if (row === null) throw new AppError('SM-CORE-404-002', { resource });
           return toEntity(row);

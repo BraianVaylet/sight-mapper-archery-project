@@ -134,7 +134,7 @@ export function createProfileRepositories(connection: DbConnection): ProfileRepo
               $set: { deletionRequestedAt: toDate(now), updatedAt: toDate(now) },
               $inc: { version: 1 },
             },
-            { new: true },
+            { returnDocument: 'after' },
           ).lean<Row>();
           return row === null ? null : toProfile(row);
         },
@@ -142,7 +142,7 @@ export function createProfileRepositories(connection: DbConnection): ProfileRepo
           const row = await Model.findOneAndUpdate(
             { userId, _id: id, deletionRequestedAt: { $ne: null } },
             { $set: { deletionRequestedAt: null, updatedAt: toDate(now) }, $inc: { version: 1 } },
-            { new: true },
+            { returnDocument: 'after' },
           ).lean<Row>();
           return row === null ? null : toProfile(row);
         },
