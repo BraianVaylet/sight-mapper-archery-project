@@ -18,6 +18,56 @@
 
 ---
 
+## 2026-12-23 — El Doctor deja de acusar marcas buenas, y la base queda sana
+
+**Tareas:** F1-43, F1-45, F1-46, F1-47; F1-44 salvo el PR #9 · **Commit/PR:** rama `feat/solid-base` ·
+**Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- **Spec (F1-43):** la app es libre y gratuita, se trabaja por bloques, y cobro, landing y metas quedan en
+  pausa. Las metricas se miden sin meta (tambien en el script y el runbook).
+- **Doctor (F1-45):** de cerca la mira cambia de sentido, porque el ojo queda por encima de la flecha, y
+  marcas correctas salian como inconsistentes. Ahora no las juzga, las nombra y dice por que.
+- **Botones (F1-46):** fuera Viento, Clima y Estadisticas. Lo que no existe no se muestra.
+- **Papelera (F1-47):** al cambiar la unidad de una mira, las marcas y setups borrados siguen la misma
+  eleccion que los vivos: si vuelven, leen lo mismo.
+- **Dependencias (F1-44):** Mongoose 9, driver de Mongo 7.9 y el resto; `pnpm audit --prod` paso de 2 avisos
+  criticos y 4 altos a ninguno.
+- **Guardado lento (F1-44):** si el servidor contestaba tarde un guardado, la app devolvia al arquero a la
+  mira aunque ya estuviera en otra pantalla. Aparecio buscando el E2E caido del PR #9, pero no era eso.
+- **E2E "Distances" (F1-44):** el mismo sintoma del PR #9 se repitio en local, y la traza mostro la causa:
+  Vite transforma cada pantalla en su primera visita, y con la maquina cargada los tres pedidos en cadena
+  pasaron los 5 s. Ahora el servidor de desarrollo las prepara al arrancar (`server.warmup`). La
+  traza de la CI del PR #9 ya no estaba: que sea la misma causa es probable, no confirmado.
+
+### Decisiones
+
+- Leerse igual es error desde 9 m, no 10: diez yardas son 9,144 m.
+- El boton del Doctor abre con 5 marcas en total, aunque algunas sean cercanas: la explicacion esta
+  adentro. Con la primera version quedaba bloqueado en `4/5` sin decir por que.
+- Mongoose 9 en vez de quedarse en 8: la 8 fija el driver con el aviso critico (ADR-009).
+- Los pasos de actualizacion con pipeline necesitan `updatePipeline: true` en Mongoose 9.
+
+### Verificado
+
+- Tres revisiones independientes de la rama (general, dominio y spec): sin fallas de aislamiento. Lo que
+  encontraron de este bloque esta corregido.
+- Doctor: 1000 arcos simulados por semilla (150 a 350 fps, paso 1 mm), entre 0 y 0,5 % con un par acusado.
+  Los dos sets reales dan lo mismo que antes. Es simulacion: no reemplaza sets reales.
+- axe y ancho de pagina en todas las pantallas a 360, 768 y 1440 px; capturas a 360 en claro y oscuro.
+- E2E completo a 360 y 1440: 49 pasan, 3 se saltean como antes. Lint, tipos, cobertura con sus umbrales,
+  build y formato en todos los paquetes.
+
+### Pendiente / deuda
+
+- **PR #9:** actualizarlo con `main` cuando este bloque este mergeado; antes, su CI falla por la auditoria.
+- **Restaurar un setup** cuya mira achico el rango puede traer marcas o deriva fuera de escala. Viene de
+  antes y la spec no dice que hacer: falta decidir entre rechazar y traer con aviso.
+- El Doctor ya no ve un error de pocos mm en la marca mas corta si esta entre 15 y 20 m, ni una lectura
+  copiada de la marca de al lado a 5 m (SIGHT-MATH §7).
+- Si un guardado falla cuando el arquero ya se fue de la pantalla, no se entera: lo cubre F4-03.
+
 ## 2026-12-22 — El plan pasa a uso libre: primero el campo sin señal, despues hablar en centimetros
 
 **Tareas:** crea F1-43..F1-48, F2-01/02, F3-01..06, F4-01..06, F6-01..10, F6-12 y F6-13 · **Commit/PR:** rama

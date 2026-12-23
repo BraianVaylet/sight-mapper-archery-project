@@ -15,7 +15,7 @@
 | Fase | Nombre            | Tareas | Puntos | Estado        |
 | ---- | ----------------- | ------ | ------ | ------------- |
 | F0   | Fundaciones       | 21     | 80     | casi: todo hecho salvo 15 y 19 (casi) y 04 y 20 (bloqueadas) |
-| F1   | MVP — Calculator  | 48     | 159    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43..F1-48 sin iniciar |
+| F1   | MVP — Calculator  | 48     | 159    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43, F1-45..F1-47 hechas; F1-44 espera el PR #9; F1-48 sin iniciar |
 | F2   | MAKER             | 2      | 10     | bloque 7      |
 | F3   | Campo             | 6      | 20     | bloques 3 y 6 |
 | F4   | Offline-first     | 6      | 28     | bloque 2      |
@@ -710,7 +710,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 
 ## Bloque 1 · Base sana
 
-### [ ] F1-43 · Rumbo nuevo en la spec y el roadmap
+### [x] F1-43 · Rumbo nuevo en la spec y el roadmap
 
 - **Modulo:** docs · **Puntos:** 3 · **Depende de:** aprobacion de este plan
 - **Descripcion:** spec §1 y §2 (libre y gratuita; las metricas quedan como "se mide, sin meta"),
@@ -722,7 +722,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - `spec-reviewer` sin hallazgos.
   - Given la spec, When busco cobro, landing o metas de activacion, Then figuran en pausa.
 
-### [ ] F1-44 · Dependencias al dia y PR #9 cerrado
+### [~] F1-44 · Dependencias al dia y PR #9 cerrado
 
 - **Modulo:** repo · **Puntos:** 3 · **Depende de:** —
 - **Descripcion:** subir `mongoose` ≥ 8.24.10, `vite` ≥ 8.3.7, `hono` ≥ 4.13.16,
@@ -736,7 +736,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - Los tests de API contra Mongo real y el E2E pasan con las versiones nuevas.
   - PR #9 mergeado con la CI en verde; Ajustes muestra `0.2.0`.
 
-### [ ] F1-45 · El Doctor no acusa marcas cercanas correctas
+### [x] F1-45 · El Doctor no acusa marcas cercanas correctas
 
 - **Modulo:** domain, docs · **Puntos:** 3 · **Depende de:** F1-43
 - **Descripcion:** RN-CAL-07 y SIGHT-MATH §7. En `diagnose()`:
@@ -753,7 +753,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - Given una escala `down` con la lectura de 40 m menor que la de 30 m, Then sigue `inconsistent`.
   - Los fixtures reales no cambian de resultado.
 
-### [ ] F1-46 · Fuera los botones de lo que no existe
+### [x] F1-46 · Fuera los botones de lo que no existe
 
 - **Modulo:** pwa, i18n, docs · **Puntos:** 1 · **Depende de:** F1-43
 - **Descripcion:** sacar "Viento · Clima" de la barra de la mira y "Statistics" del menu, con sus
@@ -761,7 +761,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Criterios:** ningun control deshabilitado con "Proximamente"; la barra queda pareja en 360 px;
   axe sin violaciones; capturas nuevas.
 
-### [ ] F1-47 · Marcas en la papelera siguen a la escala
+### [x] F1-47 · Marcas en la papelera siguen a la escala
 
 - **Modulo:** api (calculator) · **Puntos:** 2 · **Depende de:** —
 - **Descripcion:** hoy un cambio de escala con `keepReadings` reescala solo las marcas vivas: al
