@@ -18,6 +18,48 @@
 
 ---
 
+## 2026-12-23 — La app queda lista para darsela a amigos, salvo las cuentas
+
+**Tareas:** F3-01, F3-02, F1-48, F0-20 (parte del repo) (bloque 3) · **Commit/PR:** rama `feat/friends-delivery` · **Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- **Cualquier distancia** desde la pantalla de la mira: −5, −1, +1, +5 o escribirla, en metros o yardas.
+- **Mantener pantalla encendida**, apagado de entrada: gasta bateria.
+- **Enviar un comentario** desde el menu, sin cuenta de GitHub. Entra en el export y se borra con la cuenta.
+- **Copia nocturna de la base** a un bucket privado, 30 dias. El runbook se reescribio para un solo entorno.
+- **Dos errores que ya estaban** y encontro el E2E:
+  - Al editar una mira, un arco, unas flechas o un setup con la copia del telefono a la vista, si el servidor
+    contestaba mientras se escribia, el formulario se rearmaba y guardaba el valor viejo sin avisar. Ahora
+    espera la primera respuesta, o a que el servidor no conteste.
+  - "Guardar" en un setup nuevo, antes de que cargara el equipo, se quejaba de campos que se estaban por
+    completar solos. Ahora el boton espera.
+
+### Decisiones
+
+- Teclado del telefono y no uno propio: no pesa nada y es el que el arquero conoce.
+- La copia va a un bucket privado de Railway y no a artefactos de GitHub: el repositorio es publico.
+- La copia usa un usuario de solo lectura, falla si sale vacia y borra las viejas solo despues de guardar
+  y comprobar una nueva.
+- Sin dominio no hay emails: quien olvide la contraseña le pide el link al autor. El runbook lo dice antes de
+  invitar.
+
+### Verificado
+
+- E2E completo a 360 y 1440, con pruebas nuevas de la distancia rapida y del comentario.
+- `scripts/check-restore.mjs` contra un MongoDB real: da igual una copia entera, y nota una marca y un
+  indice que faltan.
+- El viaje entero de la copia (volcar, subir, restaurar, comparar, y romper cada paso) corre en CI: en la
+  computadora del autor no hay Docker.
+- Los reinicios que cortaban el E2E eran de Vite, que recargaba la pagina con cada traza que guardaba
+  Playwright. Ya no mira esa carpeta.
+
+### Pendiente / deuda
+
+- Del autor: cuentas, secretos, primer deploy, restaurar una copia real, y Android y iPhone (sin señal y
+  pantalla encendida).
+- Nadie avisa si la copia nocturna deja de correr: se mira una vez por semana (runbook §3).
+
 ## 2026-12-23 — La app abre y guarda marcas sin señal
 
 **Tareas:** F4-01 a F4-06 (bloque 2) · **Commit/PR:** rama `feat/offline` · **Tarjeta:** sin tablero (F0-04)

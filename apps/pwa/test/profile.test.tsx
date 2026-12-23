@@ -10,7 +10,7 @@ type Sent = { method: string; path: string; ifMatch: string | null; idempotencyK
 type Handler = (request: Request) => Response | Promise<Response>;
 
 const EXPORT = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   exportedAt: '2026-11-02T12:00:00Z',
   profile: {
     locale: 'es',
@@ -25,6 +25,7 @@ const EXPORT = {
   arrowSets: [],
   setups: [{ id: 's1', deletedAt: '2026-11-01T12:00:00Z' }],
   marks: [{ id: 'm1', distanceM: 30, scaleValueMm: 8 }],
+  feedback: [],
 };
 
 function server(

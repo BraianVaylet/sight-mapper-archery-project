@@ -209,11 +209,12 @@ describe('migrations', () => {
       '20261030000000-initial-indexes.js',
       '20261101000000-auth-indexes.js',
       '20261117000000-profile-units.js',
+      '20261223000000-feedback-indexes.js',
     ]);
     const second = await run(({ db, client }) => up(db, client));
     expect(second).toEqual([]);
     const applied = await run(({ db }) => status(db));
-    expect(applied.filter((m) => m.appliedAt !== 'PENDING')).toHaveLength(3);
+    expect(applied.filter((m) => m.appliedAt !== 'PENDING')).toHaveLength(4);
   });
 
   it('creates the indexes of the data dictionary', async () => {
@@ -235,6 +236,7 @@ describe('migrations', () => {
       expect.arrayContaining(['user_setup_arrow_distance_unique', 'user_arrow_set']),
     );
     expect(await names('profiles')).toContain('user_unique');
+    expect(await names('feedback')).toContain('user_created');
     expect(await names('idempotencyKeys')).toEqual(
       expect.arrayContaining(['user_key_unique', 'expires_ttl']),
     );
@@ -359,6 +361,9 @@ describe('migrations', () => {
   });
 
   it('reverts one migration at a time', async () => {
+    const feedbackFirst = await run(({ db, client }) => down(db, client));
+    expect(feedbackFirst).toEqual(['20261223000000-feedback-indexes.js']);
+
     const unitsFirst = await run(({ db, client }) => down(db, client));
     expect(unitsFirst).toEqual(['20261117000000-profile-units.js']);
 

@@ -69,6 +69,9 @@ export default defineConfig(({ mode }) => {
       // The screens are split by route, so Vite would transform each one on its first visit. On a busy
       // machine that took longer than the 5 s the E2E waits for a heading (F1-44).
       warmup: { clientFiles: ['./src/features/**/*-screen.tsx'] },
+      // The E2E writes its traces here while it runs, HTML included: to Vite that is a page that
+      // changed, and it reloads the screen another step is reading.
+      watch: { ignored: ['**/e2e-results/**', '**/playwright-report/**'] },
     },
     build: {
       sourcemap: true,

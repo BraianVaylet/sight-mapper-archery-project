@@ -38,6 +38,7 @@ export function createExportData(deps: ExportDeps) {
       arrowSets: (data['arrowSets'] ?? []) as AccountExport['arrowSets'],
       setups: (data['setups'] ?? []) as AccountExport['setups'],
       marks: (data['marks'] ?? []) as AccountExport['marks'],
+      feedback: (data['feedback'] ?? []) as AccountExport['feedback'],
     };
   };
 }

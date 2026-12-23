@@ -5,7 +5,7 @@ import {
   UNIT_SYSTEMS,
 } from '@sight-mapper/types';
 import { z } from 'zod';
-import { isoDateTime, uuidv7 } from './common.js';
+import { isoDateTime, text, uuidv7 } from './common.js';
 
 const unitSystem = z.enum(UNIT_SYSTEMS);
 
@@ -69,6 +69,24 @@ export type PutQuickAccess = z.infer<typeof putQuickAccess>;
 /** A requested deletion is carried out this many days later, and can be cancelled until then (RF-ACC-06). */
 export const DELETION_DAYS = 90;
 
+/** The version the app shows (RF-X-03): `0.2.0`, or `0.2.0+abc1234` when it is not production. */
+const appVersion = z.string().regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}(\+[0-9a-f]{7})?$/);
+
+/** Longest comment, and how many an archer can send in 24 hours (RF-ACC-08). */
+export const FEEDBACK = { maxLength: 1000, perDay: 5 } as const;
+
+/** `POST /feedback`: a comment for the author, with the version it was written on (F1-48). */
+export const createFeedback = z.object({
+  id: uuidv7,
+  message: text(1, FEEDBACK.maxLength),
+  appVersion,
+});
+export type CreateFeedback = z.infer<typeof createFeedback>;
+
+/** The comment is never read back in the app: the answer only says it arrived. */
+export const feedbackReceipt = z.object({ id: uuidv7 });
+export type FeedbackReceipt = z.infer<typeof feedbackReceipt>;
+
 export const profile = z.object({
   ...preferenceFields,
   /** A profile read from an API older than F1-40 has none: the default. */
@@ -93,8 +111,9 @@ export type Profile = z.infer<typeof profile>;
 /**
  * 2: the profile carries `units` instead of a single `unitSystem` (F1-37) and `doctorToleranceMm` (F1-40).
  * 3: sights carry `windageScale`, setups `windageMm` (F1-42).
+ * 4: `feedback`, the comments the archer sent (F1-48).
  */
-export const EXPORT_SCHEMA_VERSION = 3;
+export const EXPORT_SCHEMA_VERSION = 4;
 const exportedRows = z.array(z.record(z.string(), z.unknown()));
 export const accountExport = z.object({
   schemaVersion: z.literal(EXPORT_SCHEMA_VERSION),
@@ -109,5 +128,6 @@ export const accountExport = z.object({
   arrowSets: exportedRows,
   setups: exportedRows,
   marks: exportedRows,
+  feedback: exportedRows,
 });
 export type AccountExport = z.infer<typeof accountExport>;

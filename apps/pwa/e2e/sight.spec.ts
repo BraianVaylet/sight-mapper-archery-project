@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signUpAndVerify } from './helpers.js';
+import { buildSetupWithMarks, signUpAndVerify } from './helpers.js';
 
 // The core of the product on the real stack: measure marks, see the estimate between them, fix one.
 test('measure marks on the sight screen, read an estimate between them, replace and undo', async ({
@@ -132,4 +132,44 @@ test('measure marks on the sight screen, read an estimate between them, replace 
   await expect(page.getByText(/^Volvé a tirar \d+ m: se aparta/)).toBeVisible();
   await page.getByRole('button', { name: /^Ir a la marca de/ }).click();
   await expect(page.getByText('Marcas: 5 · 20–60 m')).toBeVisible();
+});
+
+// F3-01: the distance between two marks, without leaving the sight screen.
+test('ask for 47 m between marks at 40 and 50, in three taps, and step on to the next mark', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await signUpAndVerify(page);
+  await buildSetupWithMarks(page, [
+    ['40', '1,6'],
+    ['50', '2,6'],
+  ]);
+  const estimate = page.locator('p', { hasText: /^≈ \d/ });
+
+  // A tap selects what is there; two figures replace it, and the reading comes by itself.
+  await page.getByRole('textbox', { name: 'Ir a (m)' }).click();
+  await page.keyboard.press('4');
+  await page.keyboard.press('7');
+  await expect(page.getByText('Lectura a 47 m')).toBeVisible();
+  await expect(estimate).toBeVisible();
+  await expect(page).toHaveURL(/\/setups\/[^/]+\?.*d=47/);
+
+  // Quick taps are not lost, and 50 is the mark itself: measured, not an estimate.
+  const more = page.getByRole('button', { name: 'Sumar 1 m' });
+  for (let tap = 0; tap < 3; tap++) await more.click();
+  await expect(page.getByText('Lectura a 50 m')).toBeVisible();
+  await expect(estimate).toHaveCount(0);
+
+  // Past the measured range two marks are not enough: it says how many are.
+  await page.getByRole('button', { name: 'Sumar 5 m' }).click();
+  await expect(page.getByText(/hacen falta 3 marcas \(tenés 2\)/)).toBeVisible();
+  await expect(page.getByText('Marcas: 2 · 40–50 m')).toBeVisible();
+
+  for (const button of await page
+    .getByRole('group', { name: 'Otra distancia' })
+    .getByRole('button')
+    .all()) {
+    const box = await button.boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(48);
+  }
 });

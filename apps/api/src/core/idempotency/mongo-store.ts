@@ -20,7 +20,8 @@ const schema = new Schema(
     createdAt: { type: Date, required: true },
     expiresAt: { type: Date, required: true },
   },
-  { collection: 'idempotencyKeys', versionKey: false, timestamps: false },
+  // `minimize` would drop an empty `responseHeaders` (an answer with no ETag), and the replay needs it.
+  { collection: 'idempotencyKeys', versionKey: false, timestamps: false, minimize: false },
 );
 // Always scoped by user: one archer's key can never match another's (ADR-000).
 schema.plugin(isolationPlugin);

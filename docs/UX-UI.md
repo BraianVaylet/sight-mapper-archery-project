@@ -182,6 +182,10 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
   muestra un aviso con link a editar la mira. El formulario de mira suma el bloque "Escala
   horizontal", precargado con una copia de la vertical en una mira nueva.
 - Agregar accion "Abrir siempre aca" (acceso rapido) en el menu de la pantalla.
+- [+] Bajo la lectura grande, una fila **−5 · −1 · [distancia] · +1 · +5** (F3-01), de a enteros en la
+  unidad del arquero. El campo usa el teclado numerico del telefono. Un valor invalido avisa y deja la
+  lectura como estaba.
+- [+] Boton "Mantener pantalla encendida" junto al acceso rapido (F3-02), con `aria-pressed` y tilde.
 - Estado vacio: el de `UV slider — Empty state.png`, con el texto escalonado ("needs at least 2").
 - [~] Orden: cabecera → set de flechas → `ReadingHud` → regla + tabla + leyenda → `ActionBar` fija
   (Intermedias, Doctor con `X/5` si falta, Imprimir; ~~Viento y Clima juntos en una chapa

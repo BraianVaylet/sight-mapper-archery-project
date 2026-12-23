@@ -219,6 +219,16 @@ Derivados (no se guardan): `scaleMinMm`, `scaleMaxMm`, `travelMm`. [+] Igual par
 | `quickAccess`         | object\|null  | no   | `{ setupId, arrowSetId }` validos       |                               |
 | `deletionRequestedAt` | Date\|null    | no   | solo via `requestDeletion`              | Purga a los 90 dias           |
 
+### [+] 3.6.1 `feedback`
+
+| Campo        | Tipo   | Req. | Validacion                 | Nota                                        |
+| ------------ | ------ | ---- | -------------------------- | ------------------------------------------- |
+| `userId`     | string | si   |                            | De la sesion                                |
+| `message`    | string | si   | 1–1000, sin espacios sobrantes | Lo que escribio el arquero              |
+| `appVersion` | string | si   | `x.y.z` o `x.y.z+commit`   | Version de la app con la que se envio       |
+
+No se edita ni se borra suelto: se va con la cuenta. Hasta 5 por arquero cada 24 horas.
+
 ### 3.7 Infraestructura
 
 | Coleccion         | Campos                                                                                    | Nota                                  |
@@ -242,6 +252,7 @@ Derivados (no se guardan): `scaleMinMm`, `scaleMaxMm`, `travelMm`. [+] Igual par
 | `marks`     | `{ userId: 1, setupId: 1, arrowSetId: 1, distanceM: 1 }` unico parcial `deletedAt: {$type: 'null'}` | RN-MRK-04 y lectura |
 | `marks`     | `{ userId: 1, arrowSetId: 1 }`                                 | uso de componentes                        |
 | `profiles`  | `{ userId: 1 }` unico                                          |                                           |
+| `feedback`  | `{ userId: 1, createdAt: -1 }`                                 | limite de 24 h                            |
 | `idempotencyKeys` | `{ userId: 1, key: 1 }` unico · `{ expiresAt: 1 }` TTL   |                                           |
 
 Paginacion por cursor sobre `(updatedAt, _id)`: el cursor es opaco (base64url de ambos valores).

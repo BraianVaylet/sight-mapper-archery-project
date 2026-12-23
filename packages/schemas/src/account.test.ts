@@ -1,12 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { ID, NOW } from '../test/fixtures.js';
 import {
+  createFeedback,
   DEFAULT_UNITS,
   profile,
   putQuickAccess,
   quickAccess,
   updatePreferences,
 } from './account.js';
+
+describe('createFeedback (F1-48)', () => {
+  const comment = { id: ID.a, message: 'No abre', appVersion: '0.2.0' };
+
+  it('trims the message and takes from 1 to 1000 characters', () => {
+    expect(createFeedback.parse({ ...comment, message: '  No abre\n' }).message).toBe('No abre');
+    expect(createFeedback.safeParse({ ...comment, message: 'a'.repeat(1000) }).success).toBe(true);
+    expect(createFeedback.safeParse({ ...comment, message: 'a'.repeat(1001) }).success).toBe(false);
+    expect(createFeedback.safeParse({ ...comment, message: ' \n ' }).success).toBe(false);
+  });
+
+  it('takes the version of any build, with its commit or without', () => {
+    for (const appVersion of ['0.2.0', '12.0.3', '0.2.0+abc1234']) {
+      expect(createFeedback.safeParse({ ...comment, appVersion }).success, appVersion).toBe(true);
+    }
+    for (const appVersion of ['', 'dev', '0.2', '0.2.0+', '0.2.0+<script>']) {
+      expect(createFeedback.safeParse({ ...comment, appVersion }).success, appVersion).toBe(false);
+    }
+  });
+});
 
 describe('updatePreferences', () => {
   it('takes any subset of the three preferences', () => {

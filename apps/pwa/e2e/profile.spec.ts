@@ -9,6 +9,12 @@ test('download my data as a real file, ask for the deletion and cancel it', asyn
   const archer = await signUpAndVerify(page);
   await buildSetupWithMarks(page, [['30', '0,8']]);
 
+  // A comment for the author (F1-48), from the menu's own screen: it is part of "my data" too.
+  await page.goto('/feedback');
+  await page.getByRole('textbox', { name: 'Tu comentario' }).fill('Falta el modo zurdo');
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await expect(page.getByText('Llegó tu comentario. ¡Gracias!')).toBeVisible();
+
   await page.goto('/profile');
   await expect(page.getByRole('heading', { name: 'Cuenta', level: 1 })).toBeVisible();
   await expect(page.getByText(archer.username)).toBeVisible();
@@ -28,11 +34,13 @@ test('download my data as a real file, ask for the deletion and cancel it', asyn
     arrowSets: unknown[];
     setups: { name?: string }[];
     marks: { distanceM: number; scaleValueMm: number }[];
+    feedback: { message: string }[];
   };
-  expect(data.schemaVersion).toBe(3);
+  expect(data.schemaVersion).toBe(4);
   expect(data.bows.map((b) => b.model)).toEqual(['Alpha']);
   expect(data.setups.map((s) => s.name)).toEqual(['Caza']);
   expect(data.marks).toMatchObject([{ distanceM: 30, scaleValueMm: 8 }]);
+  expect(data.feedback.map((f) => f.message)).toEqual(['Falta el modo zurdo']);
   expect(JSON.stringify(data)).not.toContain('"userId"');
   await expect(page.getByText(/^Listo: se descargó sight-mapper-/)).toBeVisible();
 

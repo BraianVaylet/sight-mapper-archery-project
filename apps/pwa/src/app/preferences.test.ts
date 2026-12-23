@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyTheme, initialLocale, initialTheme, usePreferences } from './preferences.js';
+import {
+  applyTheme,
+  initialKeepAwake,
+  initialLocale,
+  initialTheme,
+  usePreferences,
+} from './preferences.js';
 
 afterEach(() => {
   localStorage.clear();
@@ -41,6 +47,16 @@ describe('locale', () => {
     expect(initialLocale()).toBe('en');
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
     expect(initialLocale()).toBe('es');
+  });
+});
+
+describe('keeping the screen on (RF-X-11)', () => {
+  it('starts off and is remembered on this phone', () => {
+    expect(initialKeepAwake()).toBe(false);
+    usePreferences.getState().setKeepAwake(true);
+    expect(initialKeepAwake()).toBe(true);
+    usePreferences.getState().setKeepAwake(false);
+    expect(initialKeepAwake()).toBe(false);
   });
 });
 

@@ -169,6 +169,14 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
   explicacion de por que no es inmediata, y un boton "Cancelar la baja".
 - Given pasaron 90 dias, Then el job `purgeDeletedAccounts` elimina todos mis datos y mi identidad.
 
+[+] **HU-ACC-07 — Enviar un comentario** (RF-ACC-08)
+
+- Given estoy en el menu, When toco "Enviar un comentario", escribo y envio, Then veo que llego y el
+  campo queda vacio.
+- Given el envio falla o no hay señal, Then lo que escribi sigue ahi y veo por que no salio.
+- Given ya mande 5 en 24 horas, Then veo `SM-CORE-429-001` y cuando puedo volver a escribir.
+- When descargo mis datos, Then mis comentarios estan; When se ejecuta la baja, Then se borran.
+
 ### 3.2 Equipo
 
 **HU-BOW-01 — Cargar un arco** (RF-EQP-01)
@@ -321,6 +329,18 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 
 - Given marcas 20–60 m, When consulto 45 m, Then veo la lectura estimada como rombo en la regla y en
   la curva, y **ninguna marca registrada cambia**.
+- [+] Given marcas a 40 y 50 m, When escribo 47 bajo la lectura grande de la mira, Then veo `≈` y la
+  lectura en 3 toques o menos, sin cambiar de pantalla. Los botones −5, −1, +1 y +5 van de a enteros
+  en mi unidad (m o yd) y caen justo en mis marcas (F3-01).
+- [+] Given menos marcas de las que hacen falta, Then la lectura dice cuantas faltan
+  (`SM-CALC-422-001/-002`).
+
+[+] **HU-MRK-06 — Mantener la pantalla encendida** (RF-X-11)
+
+- Given activo "Mantener pantalla encendida" en la mira, Then el telefono no se apaga mientras estoy
+  ahi; al salir de esa pantalla vuelve a lo normal.
+- Given bloquee el telefono, When vuelvo a la app, Then sigue activo sin tocar nada.
+- Given un navegador que no lo permite, Then el control no aparece.
 
 **HU-CAL-04 — Mark Doctor** (RF-CAL-05, RF-CAL-06)
 

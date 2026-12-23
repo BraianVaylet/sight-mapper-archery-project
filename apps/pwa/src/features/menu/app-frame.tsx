@@ -26,7 +26,15 @@ import { signOut } from '../auth/auth-api.js';
 import { forgetSession } from '../auth/session.js';
 
 type Destination =
-  '/' | '/bows' | '/sights' | '/arrows' | '/doctor' | '/trash' | '/settings' | '/profile';
+  | '/'
+  | '/bows'
+  | '/sights'
+  | '/arrows'
+  | '/doctor'
+  | '/trash'
+  | '/settings'
+  | '/profile'
+  | '/feedback';
 
 /** The app icon itself: a navy tile, the same in both themes (UX-UI §3). */
 function Logo() {
@@ -150,6 +158,12 @@ export function AppFrame() {
             label={t('menu.trash')}
             onSelect={go('/trash')}
             current={current('/trash')}
+          />
+          <NavItem
+            icon={<Icon name="comment" />}
+            label={t('menu.feedback')}
+            onSelect={go('/feedback')}
+            current={current('/feedback')}
           />
         </NavGroup>
       </nav>

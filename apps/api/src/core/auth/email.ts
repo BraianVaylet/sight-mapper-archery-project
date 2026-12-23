@@ -99,8 +99,9 @@ export function createResendSender(options: ResendOptions): EmailSender {
 }
 
 /**
- * Local development without a mail account: the email is not sent, its text is logged so the
- * link can be opened by hand. Never wired outside `APP_ENV=local` (the links are credentials).
+ * Without a mail account the email is not sent: its text is logged so the link can be opened by
+ * hand. Locally, and in a deployment with email verification off (TECNICO §7), where only who runs
+ * it reads the log: the links are credentials.
  */
 export function createLogEmailSender(logger: Logger): EmailSender {
   return {

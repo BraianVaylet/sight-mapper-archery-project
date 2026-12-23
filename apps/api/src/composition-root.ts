@@ -5,10 +5,13 @@ import {
   createClearQuickAccessOfSetup,
   createEnsureProfile,
   createExportData,
+  createFeedbackExport,
+  createFeedbackRepositories,
   createProfileRepositories,
   createPurgeDeletedAccounts,
-  createPurgeProfile,
+  createPurgeAccountData,
   createRequestDeletion,
+  createSendFeedback,
   createSetQuickAccess,
   createUpdatePreferences,
   registerAccountRoutes,
@@ -151,7 +154,15 @@ export function createContainer(deps: ContainerDeps): Container {
     const exportData = createExportData({
       ensureProfile,
       clock,
-      sources: [createEquipmentExport(connection), createCalculatorExport(connection)],
+      sources: [
+        createEquipmentExport(connection),
+        createCalculatorExport(connection),
+        createFeedbackExport(connection),
+      ],
+    });
+    const sendFeedback = createSendFeedback({
+      feedback: createFeedbackRepositories(connection),
+      clock,
     });
 
     const marks = createMarkRepositories(connection);
@@ -179,6 +190,7 @@ export function createContainer(deps: ContainerDeps): Container {
         exportData,
         requestDeletion,
         cancelDeletion,
+        sendFeedback,
       });
       registerSetupRoutes(registry, {
         shared: createSetupUseCases({ setups, marks: setupMarks, clock, transact, bus }),
@@ -243,7 +255,7 @@ export function createContainer(deps: ContainerDeps): Container {
       await deleteAllOf(connection, 'idempotencyKeys', userId);
     });
     bus.on('AccountPurged', async ({ userId }) => {
-      await createPurgeProfile(connection)(userId);
+      await createPurgeAccountData(connection)(userId);
     });
     bus.on('UserRegistered', async ({ userId, locale }) => {
       await ensureProfile(userId, locale);

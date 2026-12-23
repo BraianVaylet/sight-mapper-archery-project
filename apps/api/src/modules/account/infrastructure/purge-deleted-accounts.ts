@@ -36,9 +36,13 @@ export function createPurgeDeletedAccounts(deps: { readonly bus: Pick<EventBus, 
   };
 }
 
-/** `AccountPurged`: the account removes its own profile, after every other module has finished. */
-export function createPurgeProfile(connection: DbConnection) {
+/**
+ * `AccountPurged`: the account removes what is its own, after every other module has finished. The
+ * profile is the very last: it is what makes the next run finish a purge that failed halfway.
+ */
+export function createPurgeAccountData(connection: DbConnection) {
   return async (userId: string) => {
+    await deleteAllOf(connection, 'feedback', userId);
     await deleteAllOf(connection, 'profiles', userId);
   };
 }

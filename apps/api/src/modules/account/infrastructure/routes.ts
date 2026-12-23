@@ -3,6 +3,9 @@ import { detectLocale } from '@sight-mapper/i18n';
 import {
   accountExport,
   type AccountExport,
+  createFeedback,
+  type CreateFeedback,
+  feedbackReceipt,
   profile,
   putQuickAccess,
   updatePreferences as updatePreferencesBody,
@@ -39,11 +42,17 @@ export type AccountRoutesDeps = {
     quickAccess: QuickAccess | null,
     expectedVersion: number,
   ) => Promise<Profile>;
+  readonly sendFeedback: (userId: string, input: CreateFeedback) => Promise<void>;
 };
 
 const json = <
   S extends
-    typeof profile | typeof updatePreferencesBody | typeof putQuickAccess | typeof accountExport,
+    | typeof profile
+    | typeof updatePreferencesBody
+    | typeof putQuickAccess
+    | typeof accountExport
+    | typeof createFeedback
+    | typeof feedbackReceipt,
 >(
   schema: S,
 ) => ({
@@ -193,6 +202,23 @@ export function registerAccountRoutes(registry: RouteRegistry, deps: AccountRout
       const updated = await deps.cancelDeletion(owner(c), browserLocale(c));
       setEtag(c, updated);
       return c.json(toWire(updated), 200);
+    },
+    { auth: 'session' },
+  );
+
+  registry.register(
+    createRoute({
+      method: 'post',
+      path: '/api/v1/feedback',
+      tags: ['account'],
+      summary: 'Send a comment to the author of the app: up to 5 in 24 hours',
+      request: { body: { required: true, content: json(createFeedback) } },
+      responses: { 201: { description: 'It arrived', content: json(feedbackReceipt) } },
+    }),
+    async (c) => {
+      const input = c.req.valid('json');
+      await deps.sendFeedback(owner(c), input);
+      return c.json({ id: input.id }, 201);
     },
     { auth: 'session' },
   );

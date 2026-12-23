@@ -96,8 +96,12 @@ async function seed(user: string, label: string) {
     scaleValueMm: 8,
     replace: false,
   });
+  await add(user, '/api/v1/feedback', { message: `${label} comment`, appVersion: '0.2.0' });
   return { bowId, sightId, arrowSetId, setupId, markId };
 }
+
+/** Where an archer has something stored: what the purge has to leave empty. */
+const COLLECTIONS = ['bows', 'sights', 'arrowSets', 'setups', 'marks', 'feedback', 'profiles'];
 
 const countOf = (collection: string, userId: string) =>
   connection.db?.collection(collection).countDocuments({ userId }) ?? Promise.resolve(0);
@@ -121,9 +125,10 @@ describe('GET /me/export (HU-ACC-05)', () => {
       arrowSets: Json[];
       setups: Json[];
       marks: Json[];
+      feedback: Json[];
     }>(response);
 
-    expect(data.schemaVersion).toBe(3);
+    expect(data.schemaVersion).toBe(4);
     expect(data.exportedAt).toBe('2026-11-02T12:00:00Z');
     expect(data.profile).toMatchObject({
       locale: 'es',
@@ -136,6 +141,7 @@ describe('GET /me/export (HU-ACC-05)', () => {
     expect(data.setups.map((r) => r['id'])).toEqual([s.setupId]);
     // Canonical: metres and millimetres, as stored.
     expect(data.marks[0]).toMatchObject({ id: s.markId, distanceM: 30, scaleValueMm: 8 });
+    expect(data.feedback[0]).toMatchObject({ message: 'Mine comment', appVersion: '0.2.0' });
   });
 
   it('includes what is archived, in the trash, or deleted by itself: all that is stored', async () => {
@@ -187,7 +193,7 @@ describe('GET /me/export (HU-ACC-05)', () => {
 
   it('is an empty, valid document for an archer with nothing', async () => {
     const data = await bodyOf<Json>(await call(newUser(), 'GET', '/api/v1/me/export'));
-    for (const key of ['bows', 'sights', 'arrowSets', 'setups', 'marks'])
+    for (const key of ['bows', 'sights', 'arrowSets', 'setups', 'marks', 'feedback'])
       expect(data[key]).toEqual([]);
   });
 
@@ -302,11 +308,11 @@ describe('the purge, 90 days later (purgeDeletedAccounts)', () => {
     advanceDays(1); // exactly 90 days
     const stats = await run();
     expect(stats['purged']).toBeGreaterThanOrEqual(1);
-    for (const collection of ['bows', 'sights', 'arrowSets', 'setups', 'marks', 'profiles']) {
+    for (const collection of COLLECTIONS) {
       expect(await countOf(collection, gone), collection).toBe(0);
     }
     // Another archer, who asked for nothing, keeps all of it.
-    for (const collection of ['bows', 'sights', 'arrowSets', 'setups', 'marks', 'profiles']) {
+    for (const collection of COLLECTIONS) {
       expect(await countOf(collection, stays), collection).toBe(1);
     }
     advanceDays(-90);
@@ -319,7 +325,7 @@ describe('the purge, 90 days later (purgeDeletedAccounts)', () => {
     await call(user, 'POST', '/api/v1/me/deletion-request');
     advanceDays(91);
     await run();
-    for (const collection of ['bows', 'sights', 'arrowSets', 'setups', 'marks', 'profiles']) {
+    for (const collection of COLLECTIONS) {
       expect(await countOf(collection, user), collection).toBe(0);
     }
     advanceDays(-91);

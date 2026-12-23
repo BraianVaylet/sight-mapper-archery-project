@@ -21,6 +21,7 @@ import { describeError } from '../../app/errors.js';
 import { profileQuery, useUnits } from '../account/profile.js';
 import { useI18n } from '../../app/i18n.js';
 import { NeedsSignal } from '../../app/offline/offline-notice.js';
+import { useSettling } from '../../app/use-settling.js';
 import { fieldError } from '../auth/form-utils.js';
 import { Ruler } from '../sight/ruler.js';
 import {
@@ -132,11 +133,12 @@ export function SightFormScreen({
 }) {
   const { t, translate } = useI18n();
   const detail = sightHooks.useDetail(id);
+  const settling = useSettling(detail);
   const profile = useQuery(profileQuery(useHttp()));
 
   // A new sight waits for the profile too: its scale starts on the unit of the sight section, and
   // a unit that flips under the archer's fingers is worse than a short skeleton.
-  if ((id !== undefined && detail.isPending) || (id === undefined && profile.isPending)) {
+  if ((id !== undefined && settling) || (id === undefined && profile.isPending)) {
     return (
       <div aria-busy="true" className="flex flex-col gap-3">
         <Skeleton className="h-8 w-1/2" />
