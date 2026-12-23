@@ -21,6 +21,11 @@ export const en: Messages = {
     skipToContent: 'Skip to content',
     splash: 'Getting your sight ready…',
     offlineReady: 'Ready to use offline.',
+    offline: {
+      since: 'Offline · data from {{ago}}',
+      failedSince: 'We could not refresh · data from {{ago}}',
+      needsSignal: 'Offline: this only saves with a signal.',
+    },
     update: {
       message: 'A new version is available',
       action: 'Update',

@@ -41,6 +41,18 @@ export function formatDateTime(iso: string, locale: Locale, timeZone?: string): 
   }).format(epochMs);
 }
 
+/** How long ago an instant was: `hace 2 h`. Never "0 min": the archer reads it as "right now". */
+export function formatAgo(thenMs: number, nowMs: number, locale: Locale): string {
+  const minutes = Math.max(1, Math.round((nowMs - thenMs) / 60_000));
+  const [value, unit] =
+    minutes < 60
+      ? ([minutes, 'minute'] as const)
+      : minutes < 24 * 60
+        ? ([Math.round(minutes / 60), 'hour'] as const)
+        : ([Math.round(minutes / (24 * 60)), 'day'] as const);
+  return new Intl.RelativeTimeFormat(locale, { style: 'short' }).format(-value, unit);
+}
+
 export function formatDate(iso: string, locale: Locale, timeZone?: string): string {
   const epochMs = Date.parse(iso);
   if (Number.isNaN(epochMs)) return iso;

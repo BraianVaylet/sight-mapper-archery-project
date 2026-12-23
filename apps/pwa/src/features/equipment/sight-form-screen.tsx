@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react';
 import { describeError } from '../../app/errors.js';
 import { profileQuery, useUnits } from '../account/profile.js';
 import { useI18n } from '../../app/i18n.js';
+import { NeedsSignal } from '../../app/offline/offline-notice.js';
 import { fieldError } from '../auth/form-utils.js';
 import { Ruler } from '../sight/ruler.js';
 import {
@@ -143,7 +144,7 @@ export function SightFormScreen({
       </div>
     );
   }
-  if (id !== undefined && detail.isError) {
+  if (id !== undefined && detail.isLoadingError) {
     return (
       <ErrorState
         title={t('app.routeError.title')}
@@ -264,6 +265,7 @@ function SightForm({
       <h1 className="font-display text-3xl font-bold">
         {sight === undefined ? t('sights.list.new') : t('sights.form.editTitle')}
       </h1>
+      <NeedsSignal />
 
       {failure === null || strategyError ? null : (
         <InfoAlert variant="danger">

@@ -20,7 +20,7 @@ export function TrashScreen() {
         <div aria-busy="true" className="flex flex-col gap-3">
           <Skeleton className="h-20 w-full" />
         </div>
-      ) : trash.isError ? (
+      ) : trash.isLoadingError ? (
         <ErrorState
           title={t('setups.trash.loadError')}
           description={describeError(translate, trash.error).text}

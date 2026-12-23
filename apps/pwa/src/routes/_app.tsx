@@ -1,13 +1,18 @@
+import type { Profile } from '@sight-mapper/schemas';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { ProfileSync } from '../features/account/profile-sync.js';
-import { profileQuery } from '../features/account/profile.js';
+import { profileKey, profileQuery } from '../features/account/profile.js';
+import { SessionWatch } from '../features/auth/session-watch.js';
 import { sessionQuery } from '../features/auth/session.js';
 import { AppFrame } from '../features/menu/app-frame.js';
 
 /** How long the first screen waits for the profile to know whether there is a quick access. */
 const BOOT_WAIT_MS = 2500;
 
-/** Everything behind the session. The guard asks the server; the API still decides every call. */
+/**
+ * Everything behind the session. The guard takes the one on the phone or asks the server, and
+ * `SessionWatch` checks it behind the screen; the API still decides every call.
+ */
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context, location, preload }) => {
     const session = await context.queryClient.ensureQueryData(
@@ -24,16 +29,20 @@ export const Route = createFileRoute('/_app')({
     // Opening the app on the Home: if there is a quick access, go straight to that sight (HU-STP-03).
     // Without the profile the Home is a perfectly good place to be: no retries and a short wait,
     // the archer must not sit on the splash because the network is slow (SPEC: < 3 s on 4G).
+    // The one on the phone opens at once, with signal or without it.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const gaveUp = new Promise<null>((resolve) => {
       timer = setTimeout(() => resolve(null), BOOT_WAIT_MS);
     });
-    const me = await Promise.race([
-      context.queryClient
-        .fetchQuery({ ...profileQuery(context.clients.http), retry: false })
-        .catch(() => null),
-      gaveUp,
-    ]).finally(() => clearTimeout(timer));
+    const known = context.queryClient.getQueryData<Profile>(profileKey);
+    const me =
+      known ??
+      (await Promise.race([
+        context.queryClient
+          .fetchQuery({ ...profileQuery(context.clients.http), retry: false })
+          .catch(() => null),
+        gaveUp,
+      ]).finally(() => clearTimeout(timer)));
     if (me?.quickAccess != null) {
       throw redirect({
         to: '/setups/$setupId',
@@ -45,6 +54,7 @@ export const Route = createFileRoute('/_app')({
   },
   component: () => (
     <>
+      <SessionWatch />
       <ProfileSync />
       <AppFrame />
     </>

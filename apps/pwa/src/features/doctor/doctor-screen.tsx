@@ -134,7 +134,7 @@ function DoctorView({ setup, arrowSetId }: { setup: SetupView; arrowSetId: strin
 
       <p className="font-ui text-base text-muted">{t('doctor.intro')}</p>
 
-      {marksQuery.isError ? (
+      {marksQuery.isLoadingError ? (
         <ErrorState
           title={t('sight.marksLoadError')}
           description={describeError(translate, marksQuery.error).text}

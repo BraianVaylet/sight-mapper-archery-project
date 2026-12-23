@@ -55,7 +55,7 @@ export function SightsScreen() {
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <ErrorState
           title={t('sights.list.loadError')}
           description={describeError(translate, list.error).text}

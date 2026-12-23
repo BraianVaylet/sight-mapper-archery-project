@@ -23,6 +23,11 @@ export const es = {
     skipToContent: 'Ir al contenido',
     splash: 'Preparando tu mira…',
     offlineReady: 'Lista para usar sin conexión.',
+    offline: {
+      since: 'Sin conexión · datos de {{ago}}',
+      failedSince: 'No pudimos actualizar · datos de {{ago}}',
+      needsSignal: 'Sin conexión: esto se guarda solo con señal.',
+    },
     update: {
       message: 'Hay una versión nueva',
       action: 'Actualizar',

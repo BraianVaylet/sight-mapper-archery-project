@@ -87,7 +87,7 @@ export function SightScreen({ setupId, arrowSetId, distanceM }: SightScreenProps
       </div>
     );
   }
-  if (detail.isError) {
+  if (detail.isLoadingError) {
     return (
       <ErrorState
         title={t('sight.loadError')}
@@ -516,7 +516,7 @@ function SightView({
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {marksQuery.isError ? (
+          {marksQuery.isLoadingError ? (
             <ErrorState
               title={t('sight.marksLoadError')}
               description={explain(marksQuery.error)}

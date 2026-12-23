@@ -17,6 +17,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
+import { NeedsSignal } from '../../app/offline/offline-notice.js';
 import { profileQuery } from '../account/profile.js';
 import { fieldError } from '../auth/form-utils.js';
 import {
@@ -57,7 +58,7 @@ export function BowFormScreen({
       </div>
     );
   }
-  if (id !== undefined && detail.isError) {
+  if (id !== undefined && detail.isLoadingError) {
     return (
       <ErrorState
         title={t('app.routeError.title')}
@@ -151,6 +152,7 @@ function BowForm({
       <h1 className="font-display text-3xl font-bold">
         {bow === undefined ? t('bows.list.new') : t('bows.form.editTitle')}
       </h1>
+      <NeedsSignal />
 
       {failure === null ? null : (
         <InfoAlert variant="danger">{describeError(translate, failure).text}</InfoAlert>

@@ -27,7 +27,7 @@ export function WithSetup({
       </div>
     );
   }
-  if (detail.isError) {
+  if (detail.isLoadingError) {
     return (
       <ErrorState
         title={t('sight.loadError')}

@@ -46,7 +46,7 @@ export function HomeScreen() {
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <ErrorState
           title={t('setups.home.loadError')}
           description={describeError(translate, list.error).text}

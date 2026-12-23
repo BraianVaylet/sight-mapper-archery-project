@@ -48,7 +48,7 @@ export function ArrowsScreen() {
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <ErrorState
           title={t('arrows.list.loadError')}
           description={describeError(translate, list.error).text}

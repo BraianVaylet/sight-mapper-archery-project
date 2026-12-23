@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useClients } from '../../app/clients.js';
 import { useI18n } from '../../app/i18n.js';
+import { OfflineNotice } from '../../app/offline/offline-notice.js';
 import { useOffline } from '../../app/offline/provider.js';
 import { useUi } from '../../app/ui-store.js';
 import { useMediaQuery, WIDE_QUERY } from '../../app/use-media-query.js';
@@ -180,6 +181,7 @@ export function AppFrame() {
         >
           {menu}
         </NavDrawer>
+        <OfflineNotice />
         <Outlet />
       </div>
       {wide ? (

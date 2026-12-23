@@ -126,7 +126,7 @@ export function createOfflineCache(
 
   client.getQueryCache().subscribe((event) => {
     if (owner === undefined || timer !== undefined) return;
-    if (event.type !== 'updated' || event.action.type !== 'success') return;
+    if (event.type !== 'updated' || !['success', 'setState'].includes(event.action.type)) return;
     if (isStored(event.query.queryKey)) timer = setTimeout(() => void write(), WRITE_DELAY_MS);
   });
 
