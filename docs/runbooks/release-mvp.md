@@ -47,13 +47,13 @@ MONGODB_URI='<usuario de solo lectura de prod>' node scripts/metrics.mjs --since
 
 - Solo conteos y porcentajes: ningun id, email ni lectura sale del script.
 - Usar un usuario de Atlas **de solo lectura**: el script no escribe, y asi no puede.
-- Metas: activacion a 7 dias ≥ 50 % de las altas; setups con 5 marcas ≥ 30 %. "Marcas re-medidas" es
+- [~] Sin metas mientras la app sea libre (spec §2): se miran para aprender. "Marcas re-medidas" es
   una aproximacion (cambios de lectura despues de guardar): el Doctor no guarda lo que señalo.
 - El tiempo de abrir la app a ver la marca (< 3 s en 4G) se mide en el campo, con un telefono.
 
 ## 5. Prueba con arqueros
 
-- 5–10 arqueros (CBA, liga bahiense), cada uno con su arco y su mira reales.
+- ~~5–10 arqueros (CBA, liga bahiense)~~ [~] 3–5 arqueros amigos (bloque 3), cada uno con su arco y su mira reales.
 - Les toca: crear la cuenta, seguir la guia, cargar sus marcas de una sesion, y usar la app en la
   siguiente salida al campo.
 - Preguntas despues de la salida: ¿la lectura que mostro era la que fijaste? ¿algo te freno? ¿que

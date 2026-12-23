@@ -109,7 +109,7 @@ pre-escritura bloquea patrones de secretos.
 | GET    | `/api/v1/me`                      | Perfil + preferencias + version app minima | —                       |
 | PATCH  | `/api/v1/me/preferences`          | `locale`, ~~`unitSystem`~~ [~] `units` (parcial: `marks`, `bow`, `arrows`, `sight`), `theme`, [+] `doctorToleranceMm` (`null` = default) | CORE-400 |
 | PUT    | `/api/v1/me/quick-access`         | `{ setupId, arrowSetId } \| null`    | ACC-422-001                   |
-| GET    | `/api/v1/me/export`               | JSON con todos los datos (`schemaVersion: 1`, con archivado y papelera, unidades canonicas, sin `userId`) | — |
+| GET    | `/api/v1/me/export`               | JSON con todos los datos (~~`schemaVersion: 1`~~ [~] 3, con archivado y papelera, unidades canonicas, sin `userId`) | — |
 | POST   | `/api/v1/me/deletion-request`     | Pide la baja                         | ACC-409-001                   |
 | DELETE | `/api/v1/me/deletion-request`     | Cancela la baja (**sin** `If-Match`: la salida de una baja debe funcionar aunque el perfil haya cambiado) | ACC-404-001 |
 
@@ -145,7 +145,7 @@ con marcas afuera → `SGT-409-002`.
 | POST   | `/api/v1/marks`                               | Alta; `replace: true` para reemplazar duplicada   | MARK-409-001, MARK-422-001/002       |
 | PATCH  | `/api/v1/marks/:id`                           | Edicion                                           | MARK-409-001, MARK-422-001           |
 | DELETE | `/api/v1/marks/:id`                           | Soft delete                                       |                                      |
-| POST   | `/api/v1/marks/:id/restore`                   | Deshacer (≤ 30 dias)                              | MARK-410-001                         |
+| POST   | `/api/v1/marks/:id/restore`                   | Deshacer (≤ 30 dias)                              | MARK-410-001, MARK-409-001, MARK-422-001 |
 
 Ejemplo `POST /api/v1/marks`:
 

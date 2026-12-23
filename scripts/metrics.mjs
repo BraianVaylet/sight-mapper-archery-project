@@ -18,11 +18,13 @@ const rate = (part, whole) => (whole === 0 ? null : Math.round((part / whole) * 
 /**
  * The metrics from plain rows (`Date` instants). Pure, so it is tested without a database.
  *
- * - **Activation** (meta ≥ 50%): archers who, within 7 days of signing up, have a setup and 2
+ * No targets while the app is free (spec §2).
+ *
+ * - **Activation**: archers who, within 7 days of signing up, have a setup and 2
  *   measured marks. Only archers who signed up at least 7 days ago count: the others have not had
  *   their 7 days yet.
- * - **Doctor reach** (meta ≥ 30%): live setups where some arrow set has 5 live measured marks.
- * - **Re-measured marks** (no target): live measured marks whose reading was changed after they
+ * - **Doctor reach**: live setups where some arrow set has 5 live measured marks.
+ * - **Re-measured marks**: live measured marks whose reading was changed after they
  *   were first saved. What the Doctor pointed at is never stored (ADR-001), so this is the closest
  *   the database can tell: a correction, whatever prompted it.
  */
@@ -67,13 +69,11 @@ export function computeMetrics({ profiles, setups, marks, now, since }) {
       cohort: cohort.length,
       activated: activated.length,
       ratePct: rate(activated.length, cohort.length),
-      targetPct: 50,
     },
     doctorReach: {
       setups: liveSetups.length,
       withFiveMarks: doctorReady.length,
       ratePct: rate(doctorReady.length, liveSetups.length),
-      targetPct: 30,
     },
     remeasured: {
       marks: liveMarks.length,
@@ -124,9 +124,9 @@ function summary(m) {
   const pct = (value) => (value === null ? '—' : `${String(value).replace('.', ',')} %`);
   return [
     `Metricas del MVP (spec §2) — ${m.generatedAt}${m.since ? `, altas desde ${m.since.slice(0, 10)}` : ''}`,
-    `- Activacion a 7 dias (setup + 2 marcas): ${m.activation.activated}/${m.activation.cohort} = ${pct(m.activation.ratePct)} (meta ≥ ${m.activation.targetPct} %)`,
-    `- Setups con 5 marcas (Doctor): ${m.doctorReach.withFiveMarks}/${m.doctorReach.setups} = ${pct(m.doctorReach.ratePct)} (meta ≥ ${m.doctorReach.targetPct} %)`,
-    `- Marcas re-medidas (aproximacion): ${m.remeasured.corrected}/${m.remeasured.marks} = ${pct(m.remeasured.ratePct)} (sin meta)`,
+    `- Activacion a 7 dias (setup + 2 marcas): ${m.activation.activated}/${m.activation.cohort} = ${pct(m.activation.ratePct)}`,
+    `- Setups con 5 marcas (Doctor): ${m.doctorReach.withFiveMarks}/${m.doctorReach.setups} = ${pct(m.doctorReach.ratePct)}`,
+    `- Marcas re-medidas (aproximacion): ${m.remeasured.corrected}/${m.remeasured.marks} = ${pct(m.remeasured.ratePct)}`,
     '- Tiempo de abrir a ver la marca (< 3 s en 4G): se mide en el campo, no sale de la base.',
   ].join('\n');
 }

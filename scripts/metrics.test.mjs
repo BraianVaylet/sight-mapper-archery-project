@@ -34,7 +34,7 @@ describe('the MVP metrics (spec §2)', () => {
       ],
       now: NOW,
     });
-    assert.deepEqual(m.activation, { cohort: 2, activated: 1, ratePct: 50, targetPct: 50 });
+    assert.deepEqual(m.activation, { cohort: 2, activated: 1, ratePct: 50 });
   });
 
   it('leaves out of the cohort an archer who has not had their 7 days yet', () => {
@@ -73,7 +73,7 @@ describe('the MVP metrics (spec §2)', () => {
       ],
       now: NOW,
     });
-    assert.deepEqual(m.doctorReach, { setups: 2, withFiveMarks: 1, ratePct: 50, targetPct: 30 });
+    assert.deepEqual(m.doctorReach, { setups: 2, withFiveMarks: 1, ratePct: 50 });
   });
 
   it('counts a live mark changed after it was saved as re-measured; seeded ones do not count', () => {
