@@ -210,8 +210,11 @@ Content-Type: application/json
 
 - **Service worker** con `vite-plugin-pwa`:
   - precache del shell (HTML, JS, CSS, fuentes, iconos);
-  - runtime `StaleWhileRevalidate` para `GET /api/v1/*` de lectura → con el cache poblado, la
-    pantalla de la mira se puede **consultar** sin señal (escritura offline: F4);
+  - ~~runtime `StaleWhileRevalidate` para `GET /api/v1/*` de lectura → con el cache poblado, la
+    pantalla de la mira se puede **consultar** sin señal (escritura offline: F4);~~ [~] nunca se
+    implemento: la API no pasa por el cache del service worker (hay un E2E que lo verifica). Hoy, sin
+    señal, la app no muestra las marcas. Lo resuelve el bloque 2 con los datos en el telefono,
+    separados por arquero (F4-01, ADR-014);
   - `registerType: 'prompt'` → `UpdatePrompt` "Hay una version nueva · Actualizar".
 - Version visible: ~~`VITE_APP_VERSION` en login y Perfil~~ [~] `__APP_VERSION__`, el `version` del `package.json` raiz, en Ajustes
   (fuera de produccion, con `+<sha corto>`; RF-X-03). `GET /api/v1/me` devuelve

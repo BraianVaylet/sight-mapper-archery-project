@@ -266,8 +266,8 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 
 **HU-MRK-04 — Pantalla de la mira** (RF-MRK-04, RF-CAL-07)
 
-- Then veo: nombre de la mira y del arco, resumen (`5 marks · 20–60 m`), herramientas (Wind y
-  Weather deshabilitados con "Proximamente", Doctor, Print), selector de set de flechas, lectura
+- Then veo: nombre de la mira y del arco, resumen (`5 marks · 20–60 m`), herramientas (~~Wind y
+  Weather deshabilitados con "Proximamente"~~ [~] Intermedias, Doctor, Print), selector de set de flechas, lectura
   grande de la distancia seleccionada, regla + tabla, "Calculate intermediate distances" y "+ Add
   sight mark".
 - Given 0 marcas, Then veo el estado vacio de `UV slider — Empty state.png` con la checklist "Set de
@@ -287,7 +287,7 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
   "Necesitas 3 marcas para estimar fuera de lo que tiraste" (`SM-CALC-422-002`).
 - Given 3 marcas, Then puedo ver distancias fuera del rango, marcadas `≈` y con aviso si se alejan
   mas de 25% del rango medido.
-- Given 5 marcas, Then el boton Doctor se habilita.
+- Given 5 marcas [+] de 15 m o mas (RN-CAL-07), Then el boton Doctor se habilita.
 
 **HU-CAL-02 — Intermedias** (RF-CAL-02, RF-CAL-04)
 
@@ -309,6 +309,9 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
   su magnitud en la escala de la mira y "Volve a tirar 40 m". No la cambia ni la borra.
 - Given 50 m tiene la mira mas arriba que 40 m (no monotono), Then ambas marcas muestran el aviso de
   inconsistencia desde las 2 marcas, sin esperar a 5.
+- [+] Given marcas correctas a 5, 10, 20, 30, 40 y 50 m, donde 10 m lee menos que 5 m, Then no se acusa
+  ninguna, y el Doctor dice que no juzga 5 ni 10 m y por que (RN-CAL-07).
+- [+] Given solo marcas a 5 y 10 m, Then el Doctor dice que no puede juzgarlas; no dice "son consistentes".
 
 **HU-CAL-05 — Listado imprimible** (RF-CAL-08)
 

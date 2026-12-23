@@ -12,7 +12,12 @@ codigo de ahi.
 
 ## Estado
 
-Al 2026-11-18 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
+Al 2026-12-23 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
+
+- **Rumbo:** libre y gratuita para arqueros amigos. Se trabaja **por bloques** (ACTION-PLAN,
+  "Mejoras para uso libre"): 1 base sana, 2 sin señal, 3 entrega a amigos, 4 en centimetros,
+  5 recalibrar, 6 dia a dia, 7 con datos reales. El 4 no arranca sin que el 3 este en uso. Cobro,
+  landing, lanzamiento, viento y clima: en pausa. Compartir setups y Statistics: cancelados.
 
 - **Fase 0:** hecha salvo F0-15 casi (auth: falta probar Google) y F0-04 y F0-20 **bloqueadas**
   (tablero; Railway, Atlas, dominio y Google OAuth).

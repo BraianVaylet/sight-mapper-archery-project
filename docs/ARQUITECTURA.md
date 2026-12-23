@@ -37,7 +37,7 @@ Decisiones estructurales:
 - **El calculo corre en el cliente.** `@sight-mapper/domain` es puro y lo importa la PWA: la curva,
   las intermedias y el Doctor responden al instante y siguen andando sin señal (base de F4). La API
   **valida y persiste**; no calcula. → [ADR-001](adr/001-empirical-first.md)
-- **Dos apps en el MVP.** La landing es F5. MAKER (F2) es una seccion de la PWA con layout desktop,
+- **Dos apps en el MVP.** La landing es F5 (en pausa). MAKER (F2) es una seccion de la PWA con layout desktop,
   no una app aparte.
 - **Monolito modular** en la API: un solo deploy, fronteras de modulo duras. →
   [ADR-002](adr/002-monorepo-modular-monolith.md)
@@ -226,5 +226,5 @@ flowchart LR
 | F2   | `packages/domain/src/maker/` (geometria del tape) + feature `maker/` en la PWA; modulo `maker` en la API para diseños y factor de impresora |
 | F3   | `bowType: recurve`; `angleCut` en dominio; permisos de sensores en la PWA                   |
 | F4   | Cola de mutaciones persistida (IndexedDB) en `client/`; el wire ya tiene ids de cliente, idempotencia y `version` |
-| F5   | Modulo `billing` + `entitlements` con middleware; webhooks fuera de `/api/v1`; `apps/landing` |
+| F5 (en pausa) | Modulo `billing` + `entitlements` con middleware; webhooks fuera de `/api/v1`; `apps/landing` |
 | F6   | Semilla balistica en `domain`; modulo `sharing`                                             |
