@@ -1,7 +1,6 @@
 import {
   CALC_MIN_MARKS_DOCTOR,
   CALC_MIN_MARKS_INTERPOLATE,
-  countsForDoctor,
   createMarkModel,
   diagnose,
   formatReading,
@@ -110,8 +109,6 @@ export type Reading =
 
 export type SightAnalysis = {
   readonly count: number;
-  /** How many are far enough to count for the five the full Doctor needs (RN-CAL-07). */
-  readonly doctorCount: number;
   /** How much the marks allow: none below 2, interpolation with 2, extrapolation from 3. */
   readonly tier: Tier;
   readonly doctor: DoctorReport | undefined;
@@ -159,7 +156,6 @@ export function analyse(
 
   return {
     count,
-    doctorCount: marks.filter((m) => countsForDoctor(m.distanceM)).length,
     tier: count < CALC_MIN_MARKS_INTERPOLATE ? 'none' : count === 2 ? 'interpolate' : 'extrapolate',
     doctor,
     suspectIds,
@@ -180,8 +176,8 @@ export function analyse(
 }
 
 /**
- * What the Doctor tool says about itself: ready from five marks that count (`doctorCount`), `N/5`
- * before (UX-UI §4.2).
+ * What the Doctor tool says about itself: ready from five marks, `N/5` before (UX-UI §4.2). Near ones
+ * count here too: the Doctor's own screen says which it cannot judge, and why (RN-CAL-07).
  */
 export const doctorProgress = (count: number) => ({
   ready: count >= CALC_MIN_MARKS_DOCTOR,

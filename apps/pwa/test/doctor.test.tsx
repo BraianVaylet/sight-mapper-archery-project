@@ -174,11 +174,11 @@ describe('Marks too near to judge (RN-CAL-07)', () => {
     expect(screen.queryByText('Tus marcas son consistentes')).toBeNull();
   });
 
-  it('does not count them for the five marks the tool needs', async () => {
+  it('opens from the sight screen with five marks, near ones included, and explains', async () => {
+    const user = userEvent.setup();
     open(server(NEAR), `/setups/${SETUP_ID}`);
-    await screen.findByRole('table');
-    const tool = screen.getByText('Doctor').closest('button');
-    expect(within(tool as HTMLElement).getByText('3/5')).toBeInTheDocument();
+    await user.click(await screen.findByRole('link', { name: 'Doctor' }));
+    expect(await screen.findByText(/^El Doctor no juzga 5 m, 10 m: tan cerca/)).toBeVisible();
   });
 });
 

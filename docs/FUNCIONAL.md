@@ -287,7 +287,8 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
   "Necesitas 3 marcas para estimar fuera de lo que tiraste" (`SM-CALC-422-002`).
 - Given 3 marcas, Then puedo ver distancias fuera del rango, marcadas `≈` y con aviso si se alejan
   mas de 25% del rango medido.
-- Given 5 marcas [+] de 15 m o mas (RN-CAL-07), Then el boton Doctor se habilita.
+- Given 5 marcas, Then el boton Doctor se habilita. [+] Si menos de 5 estan a 15 m o mas, la pantalla
+  dice que solo comprueba el sentido de las lecturas y cuales no juzga (RN-CAL-07).
 
 **HU-CAL-02 — Intermedias** (RF-CAL-02, RF-CAL-04)
 
@@ -303,7 +304,7 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 
 **HU-CAL-04 — Mark Doctor** (RF-CAL-05, RF-CAL-06)
 
-- Given 5+ marcas consistentes, Then el Doctor dice "Tus marcas son consistentes" y muestra el
+- Given 5+ marcas consistentes [+] a 15 m o mas, Then el Doctor dice "Tus marcas son consistentes" y muestra el
   residuo de cada una.
 - Given una marca a 40 m anotada 0.8 unidades fuera de la tendencia, Then el Doctor la señala con
   su magnitud en la escala de la mira y "Volve a tirar 40 m". No la cambia ni la borra.
@@ -349,7 +350,6 @@ Todos viven en los catalogos (`@sight-mapper/i18n`). Ejemplos de claves:
 | `calc.estimated`                       | Estimado                                                   | Calculated                                             |
 | `mark.registered`                      | Registrada                                                 | Registered                                             |
 | `doctor.suspect`                       | Volve a tirar {{distance}}: se aparta {{delta}} de la tendencia. | Re-shoot {{distance}}: it is {{delta}} off the trend. |
-| `common.comingSoon`                    | Proximamente                                               | Coming soon                                            |
 | `errors.mark.outOfScale`               | La lectura tiene que estar entre {{min}} y {{max}}.        | The reading must be between {{min}} and {{max}}.       |
 
 ## 5. Casos limite que el producto tiene que resolver
@@ -362,5 +362,5 @@ Todos viven en los catalogos (`@sight-mapper/i18n`). Ejemplos de claves:
 | La lectura calculada cae fuera de la escala            | "Fuera de escala", nunca recortada (RN-CAL-04)                   |
 | Cambia de mira pero conserva el arco                   | Es otro setup (otra calibracion)                                 |
 | Mueve la mira a otro arco                              | Nuevo setup arco B + mira; las marcas del setup A quedan intactas |
-| Sin conexion (MVP)                                     | Lectura de lo ya cargado en cache; escritura muestra `SM-NET-503-001` con reintento. Offline completo: F4 |
+| Sin conexion (MVP)                                     | ~~Lectura de lo ya cargado en cache~~ [~] no se ven las marcas (TECNICO §8); escritura muestra `SM-NET-503-001` con reintento. Lo resuelve el bloque 2 (F4) |
 | Dos dispositivos editan la misma marca                 | El segundo recibe 412 y decide (RN de concurrencia, ADR-006)     |

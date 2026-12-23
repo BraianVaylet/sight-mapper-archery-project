@@ -199,11 +199,14 @@ function SightView({
 
   /**
    * Selects a mark the server has just answered for. With a slow signal the archer may be on another
-   * screen by then (or on their way to it): the selection must not bring them back.
+   * screen by then (or on their way to it), or looking at another arrow set: the selection must not
+   * bring them back, nor pick a distance of the other set.
    */
   const selectSaved = (d: number) => {
     const here = router.buildLocation({ to: '/setups/$setupId', params: { setupId: setup.id } });
-    if (router.latestLocation.pathname === here.pathname) go({ d });
+    const { pathname, search } = router.latestLocation;
+    const shown = setup.arrowSets.find((a) => a.id === search.arrowSet) ?? setup.arrowSets[0];
+    if (pathname === here.pathname && shown?.id === arrowId) go({ d });
   };
 
   /** Table order with the arrow keys: the next or previous mark becomes the selection. */
@@ -352,7 +355,7 @@ function SightView({
 
   const existing = pending === null ? undefined : cachedMark(client, pending.existingId ?? '');
   const arrowOptions = setup.arrowSets.map((a) => ({ value: a.id, label: a.name }));
-  const progress = doctorProgress(analysis.doctorCount);
+  const progress = doctorProgress(analysis.count);
   const firstDistance = marks[0]?.distanceM;
   const lastDistance = marks[marks.length - 1]?.distanceM;
 

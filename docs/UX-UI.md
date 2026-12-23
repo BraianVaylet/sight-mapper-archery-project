@@ -171,7 +171,7 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 - Base: la variante **Full marks** (lectura grande + selector de flechas + herramientas + regla con
   tabla al lado) para movil.
 - Herramientas: ~~Wind y Weather deshabilitados con "Proximamente";~~ Doctor habilitado desde 5 marcas
-  [+] de 15 m o mas (antes, deshabilitado con `X/5`); Print habilitado desde 1 marca.
+  (antes, deshabilitado con `X/5`); Print habilitado desde 1 marca.
 - Leyenda obligatoria bajo la regla: `● Registered  ◇ Calculated`.
 - Direccion de la regla segun `scale.direction` de la mira (el diseño muestra ambas; es correcto
   que varie).

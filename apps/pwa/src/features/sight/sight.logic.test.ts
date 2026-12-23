@@ -150,18 +150,6 @@ describe('the tiers of the marks (SPEC 7.5)', () => {
   });
 });
 
-describe('the marks that count for the Doctor (RN-CAL-07)', () => {
-  it('are the ones from 15 m on: five marks with two nearer are 3 of 5', () => {
-    const near = analyse(
-      [mark(5, 2.7), mark(10, 2.0), mark(20, 2.1), mark(30, 2.5), mark(40, 3.0)],
-      CM,
-    );
-    expect(near.count).toBe(5);
-    expect(near.doctorCount).toBe(3);
-    expect(analyse(HUNTER, CM).doctorCount).toBe(5);
-  });
-});
-
 describe('doctorProgress', () => {
   it('is ready from five marks and counts toward them before', () => {
     expect(doctorProgress(2)).toEqual({ ready: false, have: 2, need: 5 });
