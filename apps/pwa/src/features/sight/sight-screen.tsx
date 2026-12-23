@@ -22,7 +22,7 @@ import {
   touchTarget,
 } from '@sight-mapper/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useState, type KeyboardEvent } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
@@ -163,6 +163,7 @@ function SightView({
   const { t, locale, translate } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
   const nameOf = useSetupName();
   const { system, separator, arrowId, marksQuery, marks, scale, windageScale, analysis } =
     useSightData(setup, arrowParam);
@@ -195,6 +196,15 @@ function SightView({
       search: (previous: Record<string, unknown>) => ({ ...previous, ...search }),
       replace: true,
     });
+
+  /**
+   * Selects a mark the server has just answered for. With a slow signal the archer may be on another
+   * screen by then (or on their way to it): the selection must not bring them back.
+   */
+  const selectSaved = (d: number) => {
+    const here = router.buildLocation({ to: '/setups/$setupId', params: { setupId: setup.id } });
+    if (router.latestLocation.pathname === here.pathname) go({ d });
+  };
 
   /** Table order with the arrow keys: the next or previous mark becomes the selection. */
   const onTableKey = (event: KeyboardEvent) => {
@@ -283,7 +293,7 @@ function SightView({
           input: { ...input, replace },
           idempotencyKey: actions.newIdempotencyKey(),
         });
-        go({ d: saved.distanceM });
+        selectSaved(saved.distanceM);
         remember(t('mark.saved'), () => actions.remove({ id: saved.id }));
       } else {
         const before = mark;
@@ -297,7 +307,7 @@ function SightView({
             ...(replace ? { replace: true } : {}),
           },
         });
-        go({ d: saved.distanceM });
+        selectSaved(saved.distanceM);
         remember(t('mark.updated'), () =>
           actions.update({
             id: saved.id,

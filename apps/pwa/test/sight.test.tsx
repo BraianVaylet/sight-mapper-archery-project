@@ -225,6 +225,33 @@ describe('The new mark sheet (HU-MRK-01)', () => {
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
 
+  it('leaves the archer where they went when the save is answered late (F1-44)', async () => {
+    const user = userEvent.setup();
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const server = sightServer(THREE);
+    const { app } = renderApp(`/setups/${SETUP_ID}`, async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method === 'POST') await slow;
+      return server.fetch(request);
+    });
+    await user.click(await screen.findByRole('button', { name: '+ Agregar marca' }));
+    await user.type(screen.getByLabelText('Distancia'), '50');
+    await user.type(screen.getByLabelText('Lectura'), '2,6');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('button', { name: 'Elegir la marca de 50 m' });
+
+    await user.click(screen.getByRole('link', { name: 'Intermedias' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Distancias' })).toBeVisible();
+    answer();
+    await waitFor(() => expect(server.marks()).toHaveLength(4));
+    // The answer is in: give what it triggers (the refetches, then the selection) its turn.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(app.router.state.location.pathname).toBe(`/setups/${SETUP_ID}/distances`);
+  });
+
   it('tells the archer what is wrong before asking the server', async () => {
     const user = userEvent.setup();
     const server = sightServer(THREE);
