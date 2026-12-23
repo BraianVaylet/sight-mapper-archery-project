@@ -72,7 +72,7 @@
 | `SM-CORE-413-001` | 413  | `errors.core.payloadTooLarge`      | `maxBytes`                | Body > 64 KB                                            |
 | `SM-CORE-415-001` | 415  | `errors.core.unsupportedMediaType` | —                         | No es `application/json`                                |
 | `SM-CORE-428-001` | 428  | `errors.core.preconditionRequired` | `header`                  | Falta `If-Match` o `Idempotency-Key`                    |
-| `SM-CORE-429-001` | 429  | `errors.core.rateLimited`          | `retryAfterS`             | Rate limit                                              |
+| `SM-CORE-429-001` | 429  | `errors.core.rateLimited`          | `retryAfterS`             | Rate limit. [+] Tambien 5 comentarios en 24 h (F1-48)   |
 | `SM-CORE-500-001` | 500  | `errors.core.unexpected`           | —                         | Cualquier error no tipado (se loguea con stack)         |
 | `SM-CORE-500-002` | 500  | `errors.core.isolationViolation`   | —                         | Query sin `userId` (bug; alerta inmediata)              |
 | `SM-CORE-503-001` | 503  | `errors.core.notReady`             | —                         | Mongo no responde                                       |

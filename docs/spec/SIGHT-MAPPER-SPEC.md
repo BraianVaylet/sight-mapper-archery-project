@@ -161,6 +161,8 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - [+] **RF-X-10** (F4-03, F4-04) Una marca o una deriva guardada sin señal queda **en
   cola** en el telefono, se ve como pendiente y se envia sola al volver la señal. Nunca parece
   guardada en el servidor si no lo esta.
+- [+] **RF-X-11** (F3-02) En la pantalla de la mira se puede **mantener la pantalla encendida**. Es
+  una preferencia del telefono, apagada por defecto; donde el navegador no lo permite, no aparece.
 
 ### 6.2 `account`
 
@@ -184,6 +186,9 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RF-ACC-06** Pedir la baja: se registra con fecha, se ejecuta a los **90 dias** y la pantalla
   explica por que no es inmediata. Se puede cancelar mientras tanto.
 - **RF-ACC-07** Cerrar sesion.
+- [+] **RF-ACC-08** (F1-48) Enviar un **comentario** al autor desde el menu, sin otra cuenta: hasta
+  1000 caracteres y 5 cada 24 horas. Se guarda con la version de la app, entra en la descarga de
+  datos (RF-ACC-05) y se borra con la cuenta (RF-ACC-06).
 
 ### 6.3 `equipment`
 
