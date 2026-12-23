@@ -1,5 +1,6 @@
 import { useHttp } from '@sight-mapper/client';
 import { nowIso } from '../../app/device-time.js';
+import { keepStorage } from '../../app/offline/browser.js';
 import { mark, type CreateMark, type Mark, type UpdateMark } from '@sight-mapper/schemas';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -101,6 +102,7 @@ export function useMarkActions(setupId: string, arrowSetId: string) {
     },
     onError: rollback,
     onSuccess: (saved, { input }) => {
+      keepStorage();
       // The server's copy replaces the guess: same id, or the existing mark that was replaced.
       const items = (listOf(client, key) ?? []).filter(
         (item) => item.id !== input.id && item.id !== saved.id,

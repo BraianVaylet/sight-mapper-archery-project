@@ -16,6 +16,7 @@ export const Route = createFileRoute('/_app')({
     if (session === null) {
       throw redirect({ to: '/sign-in', search: { redirect: location.href } });
     }
+    void context.offline.signedIn(session.user.id);
     // A preload (hovering a link) is not the archer arriving: it neither redirects nor spends the boot.
     if (preload || !context.boot.pending) return;
     context.boot.pending = false;

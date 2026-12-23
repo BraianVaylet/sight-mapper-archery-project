@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useClients } from '../../app/clients.js';
 import { useI18n } from '../../app/i18n.js';
+import { useOffline } from '../../app/offline/provider.js';
 import { useUi } from '../../app/ui-store.js';
 import { useMediaQuery, WIDE_QUERY } from '../../app/use-media-query.js';
 import { arrowSetHooks } from '../equipment/arrow-sets.js';
@@ -29,6 +30,7 @@ export function AppFrame() {
   const { t, locale } = useI18n();
   const { authHttp } = useClients();
   const client = useQueryClient();
+  const offline = useOffline();
   const navigate = useNavigate();
   const open = useUi((state) => state.menuOpen);
   const setOpen = useUi((state) => state.setMenuOpen);
@@ -44,6 +46,8 @@ export function AppFrame() {
     mutationFn: () => signOut(authHttp),
     onSuccess: async () => {
       setOpen(false);
+      // The phone first: closing the app halfway must not leave the archer's data on it.
+      await offline.signedOut();
       // The session goes first, so the sign-in guard sees nobody; the rest of the archer's data goes
       // once this frame is gone (clearing earlier would let its own queries fetch again).
       forgetSession(client);
