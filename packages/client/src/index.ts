@@ -12,3 +12,8 @@ export { applyToMarks, applyToSetup, fieldsOf, opsOfPair } from './outbox/overla
 export type { PendingMark } from './outbox/overlay.js';
 export { distanceTakenBy } from './outbox/queue.js';
 export type { Choice, MarkFields, NewOp, OpError, OutboxOp, Values } from './outbox/types.js';
+export { createOutbox, OUTBOX_PREFIX } from './outbox/outbox.js';
+export type { Outbox, OutboxOptions, OutboxState } from './outbox/outbox.js';
+export type { ServerCopy } from './outbox/send.js';
+export { browserLock, within } from './outbox/storage.js';
+export type { KeyValueStore, Lock } from './outbox/storage.js';
