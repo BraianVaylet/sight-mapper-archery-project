@@ -227,6 +227,8 @@ Content-Type: application/json
 - **Acceso rapido:** al **abrir la app** (la primera pantalla tras la sesion, tambien despues de entrar),
   si cae en `/` y `profile.quickAccess` existe, el router redirige a `/setups/:id?arrowSet=`. Volver al
   Home despues, o entrar por un link a otra pantalla, no redirige. Sin perfil en 2,5 s la app abre en el Home.
+  [+] Con una copia del perfil en el telefono espera al servidor 1 s como mucho y usa la copia; sin señal, al
+  instante (F4-02).
 - **Optimismo:** `useMutation` con `onMutate` (escribe en cache), `onError` (rollback + toast con
   `t(messageKey, params)`), `onSettled` (invalida). Toast con "Deshacer" llama al endpoint inverso
   (`restore` o `DELETE`).

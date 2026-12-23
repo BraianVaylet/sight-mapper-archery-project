@@ -18,6 +18,51 @@
 
 ---
 
+## 2026-12-23 — La app abre y guarda marcas sin señal
+
+**Tareas:** F4-01 a F4-06 (bloque 2) · **Commit/PR:** rama `feat/offline` · **Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- **Leer:** las marcas, los setups y el equipo ya abiertos quedan en el telefono, separados por arquero. La
+  app abre sin señal con la sesion guardada; un error de red no saca a nadie ni tapa lo que se ve.
+- **Guardar:** toda marca y toda deriva pasa por una cola en el telefono, con o sin señal. Sale en orden y una
+  sola vez, aunque se corte el envio o haya dos pestañas.
+- **Resolver:** si la marca cambio en otro dispositivo, se ven los dos valores y elige el arquero.
+- **Version minima:** `GET /me` trae `minClientVersion`; una app mas vieja lee, guarda y no envia hasta
+  actualizarse.
+
+### Decisiones
+
+- [ADR-014](adr/014-offline-cache-and-outbox.md): copia y cola separadas, unidas al leer.
+- Copia propia sobre `idb-keyval` en vez del plugin de TanStack: hacia falta una por arquero y un borrado
+  que gane a cualquier escritura tardia.
+- Reemplazar una marca es un solo cambio con su deshacer, no borrar y crear.
+- La cola pregunta la version minima al servidor antes de salir: despues de semanas sin señal, la copia solo
+  conoce la vieja.
+- Lo que sale del telefono se muestra al instante y siempre se vuelve a pedir. Para el acceso rapido se le
+  pregunta antes al servidor, 1 s como mucho.
+- La cola y la hoja de conflictos se cargan aparte, fuera de la primera descarga.
+
+### Verificado
+
+- E2E nuevo (`offline.spec.ts`) sobre el build de produccion, a 360 y 1440: reabrir sin señal y ver mira,
+  intermedias, Doctor e imprimir; guardar, cerrar y abrir con señal, una sola vez en el servidor; señal sin
+  datos; cerrar sesion deja IndexedDB vacio.
+- El E2E encontro tres fallas que los tests no veian: una marca recien enviada desaparecia al reabrir (salia
+  de la cola antes de estar en la copia), "sin enviar" no aparecia con señal sin datos, y al recargar la copia
+  se tomaba por nueva y no se le preguntaba al servidor. Corregidas, con test.
+- Contraste, axe y desbordes de los estados nuevos, dark y light, a 360, 768 y 1440.
+- Cola con `fast-check`: cualquier secuencia fundida deja lo mismo que sin fundir.
+
+### Pendiente / deuda
+
+- Prueba en Android y en iPhone con la app instalada: pasos en F4-06. Necesita produccion (F0-20).
+- La spec todavia dice "sin construir" en RF-X-09 y RF-X-10: el cambio espera la confirmacion del autor.
+- Solo esta en el telefono lo que ya se abrio con señal. Equipo y setups nuevos siguen pidiendo señal.
+
+---
+
 ## 2026-12-23 — Un setup restaurado avisa que marcas quedaron fuera de la escala
 
 **Tareas:** F1-49 · **Commit/PR:** rama `feat/off-scale-notice`, sobre `feat/solid-base` ·

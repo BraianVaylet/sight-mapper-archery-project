@@ -294,6 +294,8 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 - Given que cambie una marca a 4,2 y en otro dispositivo quedo en 4,3, When se envia, Then veo las dos y
   elijo una.
 - Given marcas sin enviar, When cierro sesion, Then me pregunta si enviarlas o perderlas.
+- Given una app mas vieja que la minima, Then leo y guardo todo, nada se envia y me pide actualizar; al
+  hacerlo, las marcas salen solas (F4-05).
 
 ### 3.5 Calculo
 
