@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const API_PORT = 3000;
 const PWA_PORT = 5173;
+/** `vite preview` of the production build: only it has a service worker (the E2E with no signal). */
+const BUILD_PORT = 4173;
 const DB_NAME = 'sightmapper_dev';
 
 const say = (message) => process.stdout.write(`${message}\n`);
@@ -101,7 +103,7 @@ async function main() {
     // Fresh and never printed or stored: sessions from a previous run are gone with the data.
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
     BETTER_AUTH_URL: `http://localhost:${API_PORT}`,
-    CORS_ORIGINS: `http://localhost:${PWA_PORT}`,
+    CORS_ORIGINS: `http://localhost:${PWA_PORT},http://localhost:${BUILD_PORT}`,
     LOG_LEVEL: 'info',
   };
 
