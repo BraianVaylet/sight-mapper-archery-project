@@ -229,6 +229,17 @@ Numeros siempre con `font-variant-numeric: tabular-nums` para que no bailen las 
 - Con la seccion mira en imperial, al lado de los mm va el equivalente en pulgadas con 3 decimales
   (0.5 mm ≈ 0.020 in). Bajo ~1.2 mm, aviso: "Puede señalar marcas bien medidas".
 
+### 4.8 [+] Sin señal (F4)
+
+- **Datos viejos:** "Sin conexión · datos de hace 2 h" arriba de la pantalla. El error ocupa la pantalla solo si
+  no hay nada para mostrar.
+- **Sin enviar:** guardar con buena señal no dice nada. Si no sale, la fila de la marca lleva icono y
+  "Sin enviar", y arriba "Cambios sin enviar: 1" con "Enviar ahora" cuando hay señal.
+- **Para resolver:** lo que el servidor rechazo abre una hoja con los dos valores, telefono y servidor, y un boton
+  por cada uno. Nada se descarta sin elegirlo.
+- **App vieja:** "Actualizá la app para enviar tus marcas" con el boton que la actualiza. Se lee y se guarda igual.
+- **Cerrar sesion con cambios sin enviar** pregunta: enviarlos o perderlos. Enviar no se ofrece si no puede salir.
+
 ## 5. La regla (componente estrella)
 
 - SVG con geometria de `@sight-mapper/domain/ruler` (ticks enteros, guarda de densidad,

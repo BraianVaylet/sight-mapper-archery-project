@@ -77,6 +77,14 @@ export const profile = z.object({
   deletionRequestedAt: isoDateTime.nullable(),
   /** When a requested deletion is carried out: `deletionRequestedAt` + `DELETION_DAYS`. */
   purgeAt: isoDateTime.nullish(),
+  /**
+   * The oldest app whose unsent marks are still taken (ADR-003, F4-05). Not a preference: it rides
+   * here because it is what the app asks on opening. An API older than F4-05 has none.
+   */
+  minClientVersion: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/)
+    .optional(),
   version: z.int().min(1),
 });
 export type Profile = z.infer<typeof profile>;

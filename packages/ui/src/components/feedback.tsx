@@ -187,6 +187,8 @@ export function StatusBadge({ kind, children }: StatusBadgeProps) {
       data-kind={kind}
       className={cx(
         'inline-flex items-center gap-1.5 rounded-sm border-[1.5px] px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase',
+        // "Inconsistent" in a wide fallback font would push a phone's table off the screen.
+        '[overflow-wrap:anywhere]',
         BADGE_STYLES[kind],
       )}
     >

@@ -6,6 +6,9 @@
 /** Now, as an ISO instant. Used for what the screen shows before the server answers. */
 export const nowIso = (): string => new Date().toISOString();
 
+/** Now, in milliseconds: for ages and expiries, never shown. */
+export const nowMs = (): number => Date.now();
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** An instant as the value of a `datetime-local` input, in the zone of the device. */

@@ -155,6 +155,7 @@ No son excepciones: el dominio devuelve resultados discriminados y la UI los tra
 | `SM-NET-503-001` | `errors.net.offline`       | Sin conexion (`navigator.onLine === false` o fetch fallo) |
 | `SM-NET-504-001` | `errors.net.timeout`       | Timeout de 10 s                                    |
 | `SM-NET-500-001` | `errors.net.badResponse`   | Respuesta no parseable o sin envelope              |
+| `SM-NET-507-001` | `errors.net.localStorageFailed` | El telefono no pudo guardar la cola (sin espacio o bloqueado): la marca se envia igual, pero se pierde si se cierra la app antes |
 
 ## 5. Manejo en el backend
 
@@ -195,6 +196,8 @@ export class AppError extends Error {
 3. **Mutaciones optimistas**: `onError` revierte el cache y muestra toast `t(messageKey, params)`.
 4. **Forms**: `issues` de `SM-CORE-400-001` se mapean a los campos por `path`; los 409/422 de negocio
    con `params` conocidos se muestran en el campo relacionado (ej. `SM-MARK-422-001` en "lectura").
+   [~] Las marcas y la deriva no: pasan por la cola (ADR-014). Red, 5xx y 429 quedan pendientes y
+   reintentan solos; un 4xx deja la operacion bloqueada, a la vista, hasta que el arquero decide.
 5. **Flujos guiados por codigo**:
 
    | Codigo             | Respuesta de la UI                                             |

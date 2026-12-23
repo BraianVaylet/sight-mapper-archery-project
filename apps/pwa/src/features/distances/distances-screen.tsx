@@ -220,7 +220,7 @@ function DistancesView({
         )}
       </div>
 
-      {marksQuery.isError ? (
+      {marksQuery.isLoadingError ? (
         <ErrorState
           title={t('sight.marksLoadError')}
           description={describeError(translate, marksQuery.error).text}

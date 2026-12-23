@@ -54,6 +54,8 @@ catalog:
   eslint-plugin-i18next: ^6.1.5
   globals: ^17.13.0
   hono: ^4.13.26
+  idb-keyval: ^6.3.0
+  fake-indexeddb: ^6.2.9
   migrate-mongo: ^14.0.7
   mongodb-memory-server: ^11.3.0
   mongoose: ~9.13.6

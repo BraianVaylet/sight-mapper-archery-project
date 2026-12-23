@@ -20,3 +20,4 @@
 | [011](011-maker-own-implementation.md)          | MAKER: implementacion propia, PDF en el cliente           | Propuesta  | 2026-10-29 |
 | [012](012-own-fonts-precached.md)               | Tipografia propia precacheada                             | Aceptada   | 2026-11-16 |
 | [013](013-doctor-tolerance-per-archer.md)       | Tolerancia del Doctor por arquero y unidades por seccion  | Aceptada   | 2026-11-17 |
+| [014](014-offline-cache-and-outbox.md)           | Sin señal: copia en el telefono y cola de lo no enviado    | Aceptada   | 2026-12-23 |

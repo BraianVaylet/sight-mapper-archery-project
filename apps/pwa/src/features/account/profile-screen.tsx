@@ -53,7 +53,7 @@ export function ProfileScreen() {
       </div>
     );
   }
-  if (profile.isError || session.isError) {
+  if (profile.isLoadingError || session.isLoadingError) {
     return (
       <ErrorState
         title={t('profile.loadError')}

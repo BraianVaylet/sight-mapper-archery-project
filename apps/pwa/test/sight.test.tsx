@@ -333,12 +333,14 @@ describe('The new mark sheet (HU-MRK-01)', () => {
     expect(screen.getAllByRole('button', { name: 'Elegir la marca de 30 m' })).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Reemplazar' }));
-    await waitFor(() =>
-      expect(server.sent.filter((s) => s.path === '/api/v1/marks')).toHaveLength(2),
-    );
-    expect(server.sent.at(-1)?.body).toMatchObject({ distanceM: 30, replace: true });
     expect(await screen.findByText('Marca guardada')).toBeInTheDocument();
-    expect(server.marks().find((m) => m.id === M30)?.scaleValueMm).toBe(9);
+    // The mark that is there takes the reading: asked on the phone, so the server hears it once.
+    await waitFor(() => expect(server.marks().find((m) => m.id === M30)?.scaleValueMm).toBe(9));
+    expect(server.sent.map((s) => s.method)).toEqual(['PATCH']);
+
+    await user.click(screen.getByRole('button', { name: 'Deshacer' }));
+    await waitFor(() => expect(server.marks().find((m) => m.id === M30)?.scaleValueMm).toBe(8));
+    expect(server.marks()).toHaveLength(3);
   });
 
   it('keeps the current mark when the archer does not want to replace it', async () => {
@@ -357,7 +359,7 @@ describe('The new mark sheet (HU-MRK-01)', () => {
     expect(server.marks().find((m) => m.id === M30)?.scaleValueMm).toBe(8);
   });
 
-  it('brings the sheet back with what was typed when the server refuses', async () => {
+  it('keeps the mark on the phone and asks what to do when the server refuses', async () => {
     const user = userEvent.setup();
     const server = sightServer(THREE, {
       'POST /api/v1/marks': () => errorEnvelope('SM-MARK-422-001', 'errors.mark.outOfScale', 422),
@@ -370,10 +372,19 @@ describe('The new mark sheet (HU-MRK-01)', () => {
     await user.type(screen.getByLabelText('Lectura'), '2,6');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(screen.getByLabelText('Distancia')).toHaveValue('50');
-    expect(screen.getByLabelText('Lectura')).toHaveValue('2,6');
-    expect(screen.queryByRole('button', { name: 'Elegir la marca de 50 m' })).toBeNull();
+    expect(await screen.findByText(/Cambios para resolver: 1/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Elegir la marca de 50 m' })).toBeVisible();
+    expect(screen.getByText('Para resolver')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Resolver' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Cambios para resolver' }));
+    expect(sheet.getByRole('heading', { name: 'Marca de 50 m' })).toBeVisible();
+    expect(sheet.getByText(/fuera de la escala/)).toBeVisible();
+    await user.click(sheet.getByRole('button', { name: 'Descartar lo mío' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Elegir la marca de 50 m' })).toBeNull(),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
@@ -560,6 +571,7 @@ describe('The base windage of the setup (F1-42, RN-STP-08)', () => {
     await user.click(await screen.findByRole('button', { name: 'Editar deriva' }));
     await user.type(screen.getByLabelText('Deriva'), '3');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await user.click(await screen.findByRole('button', { name: 'Resolver' }));
     expect(await screen.findByText(/\(-10,0–10,0\)/)).toBeInTheDocument();
   });
 

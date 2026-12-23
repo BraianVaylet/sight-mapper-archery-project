@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { ErrorEnvelope } from '@sight-mapper/types';
 import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import type { Connection } from 'mongoose';
@@ -6,6 +7,7 @@ import { createContainer } from '../src/composition-root.js';
 import { fixedClock } from '../src/core/clock/clock.js';
 import { connectMongo } from '../src/core/db/connection.js';
 import { createLogger } from '../src/core/logger/logger.js';
+import { MIN_CLIENT_VERSION } from '../src/modules/account/domain/profile.js';
 import { productionAttacks } from './attacks/index.js';
 import { fakeSession, testEnv } from './helpers/app.js';
 import { checkIsolation } from './helpers/isolation.js';
@@ -77,6 +79,7 @@ describe('GET /me', () => {
       quickAccess: null,
       deletionRequestedAt: null,
       purgeAt: null,
+      minClientVersion: '0.1.0',
       version: 1,
     });
   });
@@ -237,4 +240,13 @@ describe('isolation of the account routes (spec 13)', () => {
       await checkIsolation(container.app, container.registry.routes, productionAttacks),
     ).toEqual([]);
   });
+});
+
+it('never asks for an app newer than the one in this repository: nobody could update to it', async () => {
+  const { version } = JSON.parse(
+    await readFile(new URL('../../../package.json', import.meta.url), 'utf8'),
+  ) as { version: string };
+  const [published, minimum] = [version, MIN_CLIENT_VERSION].map((v) => v.split('.').map(Number));
+  const first = published?.findIndex((part, index) => part !== minimum?.[index]) ?? -1;
+  expect(first === -1 || (published?.[first] ?? 0) > (minimum?.[first] ?? 0)).toBe(true);
 });

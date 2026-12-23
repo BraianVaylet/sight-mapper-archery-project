@@ -31,8 +31,15 @@ export const queryClientConfig: QueryClientConfig = {
       retry: shouldRetry,
       retryDelay,
       staleTime: 30_000,
+      // What the archer has seen stays: it is what they get with no signal (ADR-014). Letting go of a
+      // setup because it left the screen would also take it out of the copy on the phone.
+      gcTime: Infinity,
+      // Try even when the browser says there is no signal: failing shows what there is and why,
+      // waiting would leave a skeleton forever. Then the reconnect has to be asked for by name.
+      networkMode: 'always',
+      refetchOnReconnect: true,
       refetchOnWindowFocus: false,
     },
-    mutations: { retry: false },
+    mutations: { retry: false, networkMode: 'always' },
   },
 };

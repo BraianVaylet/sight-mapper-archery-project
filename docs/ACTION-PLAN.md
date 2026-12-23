@@ -784,12 +784,13 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 
 ## Bloque 2 · Sin señal
 
-### [ ] F4-01 · Las marcas quedan en el telefono
+### [x] F4-01 · Las marcas quedan en el telefono
 
 - **Modulo:** client, pwa · **Puntos:** 5 · **Depende de:** F1-43
 - **Descripcion:** **ADR-014** (cache de Query en IndexedDB y cola propia; reemplaza el cache del
-  service worker de TECNICO §8). `apps/pwa/src/app/offline/persist.ts` con
-  `@tanstack/react-query-persist-client` sobre `idb-keyval`:
+  service worker de TECNICO §8). `apps/pwa/src/app/offline/persist.ts` ~~con
+  `@tanstack/react-query-persist-client`~~ [~] propio (una copia por arquero y borrado seguro) sobre
+  `idb-keyval`:
   - se guardan sesion, perfil, setups, marcas, arcos, miras y flechas; nada mas;
   - una entrada por arquero (`sm-cache:<userId>`), 30 dias, con `CACHE_VERSION` numerica que se sube
     cuando cambia un schema (no con cada version de la app: actualizar no puede dejar sin datos);
@@ -805,7 +806,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - JS inicial ≤ 180 KB gzip (hoy ~171).
 - **Errores nuevos:** `SM-NET-507-001` `errors.net.localStorageFailed`
 
-### [ ] F4-02 · Abrir sin señal y no tapar lo que ya se ve
+### [x] F4-02 · Abrir sin señal y no tapar lo que ya se ve
 
 - **Modulo:** pwa · **Puntos:** 5 · **Depende de:** F4-01
 - **Descripcion:** RF-X-09. El guard de `_app.tsx` espera la rehidratacion, entra con la sesion
@@ -819,7 +820,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - Given señal sin datos, When falla la actualizacion, Then sigo viendo mis marcas y el aviso.
   - Given una sesion vencida, When vuelve la señal, Then voy a login y al entrar vuelvo a esa pantalla.
 
-### [ ] F4-03 · Cola de marcas pendientes
+### [x] F4-03 · Cola de marcas pendientes
 
 - **Modulo:** client, pwa · **Puntos:** 8 · **Depende de:** F4-01
 - **Descripcion:** RF-X-10; cubre F4-A y F4-B. `packages/client/src/outbox/`: logica pura (encolar,
@@ -856,20 +857,21 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - Given dos pestañas abiertas, Then cada operacion se envia una vez (Web Locks).
   - `fast-check`: cualquier secuencia fundida deja el mismo resultado que sin fundir.
 
-### [ ] F4-04 · Pendientes y conflictos a la vista
+### [x] F4-04 · Pendientes y conflictos a la vista
 
 - **Modulo:** pwa, i18n · **Puntos:** 5 · **Depende de:** F4-03
 - **Descripcion:** cubre F4-C y F4-D. Cada marca sin enviar lleva su señal (icono y texto, no solo
   color) y la cabecera dice "2 marcas sin enviar". Lo `blocked` se resuelve en una hoja:
   - 412: "En el telefono 4,2 · en el servidor 4,3", y se elige una;
   - distancia repetida: reemplazar o descartar la mia;
-  - fuera de escala u otro: editar o descartar.
+  - fuera de escala u otro: ~~editar~~ [~] reintentar o descartar; se edita desde la tabla, y la
+    correccion sale en lugar de la rechazada.
 
   Cerrar sesion con pendientes pregunta antes: enviar o perderlas.
 - **Criterios:** nada se descarta sin que el arquero lo elija; `aria-live` anuncia el cambio de
   estado; ES/EN, dark y light, 360/768/1440.
 
-### [ ] F4-05 · Version minima del cliente
+### [x] F4-05 · Version minima del cliente
 
 - **Modulo:** api (account), pwa · **Puntos:** 2 · **Depende de:** F4-03
 - **Descripcion:** lo que ADR-003 pide y no existe. `GET /api/v1/me` devuelve `minClientVersion`
@@ -878,7 +880,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Criterios:** Given `minClientVersion` mayor que mi version, Then leo todo, nada se envia y nada se
   pierde; al actualizar, la cola sale sola.
 
-### [ ] F4-06 · E2E sin señal y prueba en el campo
+### [~] F4-06 · E2E sin señal y prueba en el campo
 
 - **Modulo:** e2e, docs · **Puntos:** 3 · **Depende de:** F4-02, F4-04, F4-05
 - **Descripcion:** `apps/pwa/e2e/offline.spec.ts` con los tres casos que fallaron en el analisis: reabrir
@@ -886,6 +888,11 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   avion, una noche entera y vuelta.
 - **Criterios:** los tres casos en la CI; el resultado de la prueba manual en la bitacora, con modelo y
   version del sistema.
+- [~] **Falta** la prueba del autor en Android y en iPhone: necesita la app publicada con HTTPS (F0-20).
+  1. Instalarla, entrar y abrir un setup con marcas. 2. Modo avion, cerrarla y abrirla: ver mira,
+  intermedias, Doctor e imprimir. 3. Guardar dos marcas, cerrarla y dejarla una noche. 4. Abrirla sin
+  señal: siguen ahi. 5. Sacar el modo avion: los avisos se van solos y las marcas estan en otro
+  dispositivo, una vez cada una.
 
 ## Bloque 3 · Entrega a amigos
 

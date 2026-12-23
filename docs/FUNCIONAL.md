@@ -279,6 +279,24 @@ Formato: `HU-<MOD>-<NN>` · referencia a `RF-*` · criterios Given/When/Then.
 - Given dos marcas muy cercanas en la regla, Then las etiquetas no se superponen: se desplazan con
   una linea guia y el punto queda en su posicion exacta.
 
+**HU-OFF-01 — Abrir y consultar sin señal** (RF-X-09)
+
+- Given un setup que ya abri, When cierro la app y la abro sin señal, Then veo la regla, la tabla, las
+  intermedias, el Doctor y el listado imprimible, y un aviso de cuando son los datos.
+- Given señal sin datos, When falla la actualizacion, Then sigo viendo mis marcas y el aviso.
+- Given una sesion vencida, When vuelve la señal, Then voy a login y al entrar vuelvo a esa pantalla.
+- Given que cierro sesion, o que entra otro arquero, Then nadie mas ve mis datos en ese telefono.
+
+**HU-OFF-02 — Guardar sin señal** (RF-X-10)
+
+- Given modo avion, When guardo una marca, cierro la app y la abro con señal, Then esta en el servidor una
+  sola vez. Mientras tanto se ve "Sin enviar".
+- Given que cambie una marca a 4,2 y en otro dispositivo quedo en 4,3, When se envia, Then veo las dos y
+  elijo una.
+- Given marcas sin enviar, When cierro sesion, Then me pregunta si enviarlas o perderlas.
+- Given una app mas vieja que la minima, Then leo y guardo todo, nada se envia y me pide actualizar; al
+  hacerlo, las marcas salen solas (F4-05).
+
 ### 3.5 Calculo
 
 **HU-CAL-01 — Calculo escalonado** (RF-CAL-01)
@@ -364,5 +382,5 @@ Todos viven en los catalogos (`@sight-mapper/i18n`). Ejemplos de claves:
 | La lectura calculada cae fuera de la escala            | "Fuera de escala", nunca recortada (RN-CAL-04)                   |
 | Cambia de mira pero conserva el arco                   | Es otro setup (otra calibracion)                                 |
 | Mueve la mira a otro arco                              | Nuevo setup arco B + mira; las marcas del setup A quedan intactas |
-| Sin conexion (MVP)                                     | ~~Lectura de lo ya cargado en cache~~ [~] no se ven las marcas (TECNICO §8); escritura muestra `SM-NET-503-001` con reintento. Lo resuelve el bloque 2 (F4) |
+| Sin conexion (MVP)                                     | ~~Lectura de lo ya cargado en cache~~ [~] no se ven las marcas (TECNICO §8); escritura muestra `SM-NET-503-001` con reintento. [+] Desde el bloque 2 (F4) se ven las marcas ya abiertas y se guardan en cola (HU-OFF-01, HU-OFF-02) |
 | Dos dispositivos editan la misma marca                 | El segundo recibe 412 y decide (RN de concurrencia, ADR-006)     |

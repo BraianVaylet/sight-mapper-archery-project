@@ -3,6 +3,7 @@ export { es } from './locales/es.js';
 export {
   decimalSeparator,
   detectLocale,
+  formatAgo,
   formatDate,
   formatDateTime,
   formatNumber,

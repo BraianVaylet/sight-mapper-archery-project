@@ -40,6 +40,7 @@ const PATHS = {
   print: <path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z" />,
   pin: <path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  unsent: <path d="M12 21V8M6 13l6-6 6 6M5 3h14" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

@@ -156,9 +156,9 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - [+] **RF-X-08** Con sesion, el logo y el nombre de la cabecera son un link al Home (`/`) desde
   cualquier pantalla: la cabecera es una sola y el logo esta siempre (no hay "Volver" en su
   lugar). Sin sesion no son link.
-- [+] **RF-X-09** (F4-02, sin construir) La app abre y muestra las marcas **sin señal**, con la sesion
+- [+] **RF-X-09** (F4-02) La app abre y muestra las marcas **sin señal**, con la sesion
   guardada. Un error de red nunca tapa datos que ya estaban en pantalla.
-- [+] **RF-X-10** (F4-03, F4-04, sin construir) Una marca o una deriva guardada sin señal queda **en
+- [+] **RF-X-10** (F4-03, F4-04) Una marca o una deriva guardada sin señal queda **en
   cola** en el telefono, se ve como pendiente y se envia sola al volver la señal. Nunca parece
   guardada en el servidor si no lo esta.
 

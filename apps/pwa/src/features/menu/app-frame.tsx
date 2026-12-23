@@ -1,13 +1,27 @@
-import { AppHeader, Button, Icon, InfoAlert, NavDrawer, NavGroup, NavItem } from '@sight-mapper/ui';
+import {
+  AppHeader,
+  BottomSheet,
+  Button,
+  Icon,
+  InfoAlert,
+  NavDrawer,
+  NavGroup,
+  NavItem,
+} from '@sight-mapper/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useClients } from '../../app/clients.js';
 import { useI18n } from '../../app/i18n.js';
+import { useOnline } from '../../app/offline/connection.js';
+import { OfflineNotice } from '../../app/offline/offline-notice.js';
+import { useOutboxState, useOutdated, usePhone } from '../../app/offline/provider.js';
 import { useUi } from '../../app/ui-store.js';
 import { useMediaQuery, WIDE_QUERY } from '../../app/use-media-query.js';
 import { arrowSetHooks } from '../equipment/arrow-sets.js';
 import { bowHooks } from '../equipment/bows.js';
 import { sightHooks } from '../equipment/sights.js';
+import { UnsentNotice } from '../unsent/unsent-notice.js';
 import { signOut } from '../auth/auth-api.js';
 import { forgetSession } from '../auth/session.js';
 
@@ -29,6 +43,11 @@ export function AppFrame() {
   const { t, locale } = useI18n();
   const { authHttp } = useClients();
   const client = useQueryClient();
+  const { offline, outbox } = usePhone();
+  const unsentCount = new Set(useOutboxState().ops.map((op) => op.entityId)).size;
+  const online = useOnline();
+  const outdated = useOutdated();
+  const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const open = useUi((state) => state.menuOpen);
   const setOpen = useUi((state) => state.setMenuOpen);
@@ -44,11 +63,28 @@ export function AppFrame() {
     mutationFn: () => signOut(authHttp),
     onSuccess: async () => {
       setOpen(false);
+      setLeaving(false);
+      // The phone first: closing the app halfway must not leave the archer's data on it.
+      await Promise.all([outbox.close(), offline.signedOut()]);
       // The session goes first, so the sign-in guard sees nobody; the rest of the archer's data goes
       // once this frame is gone (clearing earlier would let its own queries fetch again).
       forgetSession(client);
       await navigate({ to: '/sign-in' });
       client.clear();
+    },
+  });
+
+  /** Unsent marks are only on this phone and signing out erases it: that is asked first. */
+  const leave = () => {
+    if (outbox.state().ops.length === 0) return logout.mutate();
+    setOpen(false);
+    send.reset();
+    setLeaving(true);
+  };
+  const send = useMutation({
+    mutationFn: () => outbox.flush(),
+    onSuccess: () => {
+      if (outbox.state().ops.length === 0) logout.mutate();
     },
   });
 
@@ -119,7 +155,7 @@ export function AppFrame() {
       </nav>
       <div className="mt-auto flex flex-col gap-2 border-t-2 border-dotted border-line pt-4">
         {logout.isError ? <InfoAlert variant="danger">{t('menu.logoutError')}</InfoAlert> : null}
-        <Button variant="secondary" disabled={logout.isPending} onClick={() => logout.mutate()}>
+        <Button variant="secondary" disabled={logout.isPending} onClick={leave}>
           <Icon name="logout" />
           {t('menu.logout')}
         </Button>
@@ -176,7 +212,43 @@ export function AppFrame() {
         >
           {menu}
         </NavDrawer>
+        <OfflineNotice />
+        <UnsentNotice />
         <Outlet />
+        {leaving ? (
+          <BottomSheet
+            open
+            onClose={() => setLeaving(false)}
+            title={t('unsent.logoutTitle')}
+            closeLabel={t('common.close')}
+          >
+            <p className="font-ui text-base">{t('unsent.logoutBody', { count: unsentCount })}</p>
+            {logout.isError ? (
+              <InfoAlert variant="danger">{t('menu.logoutError')}</InfoAlert>
+            ) : null}
+            {send.isSuccess && unsentCount > 0 ? (
+              <InfoAlert variant="warning">{t('unsent.notAllSent')}</InfoAlert>
+            ) : null}
+            <div className="flex flex-wrap gap-3">
+              <Button
+                disabled={
+                  // Not offered as if it worked: with no signal, or too old, nothing leaves.
+                  send.isPending || logout.isPending || unsentCount === 0 || !online || outdated
+                }
+                onClick={() => send.mutate()}
+              >
+                {t('unsent.sendAndLogout')}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={send.isPending || logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                {t('unsent.loseAndLogout')}
+              </Button>
+            </div>
+          </BottomSheet>
+        ) : null}
       </div>
       {wide ? (
         <aside className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-md border-2 border-border bg-surface p-4 shadow-panel">

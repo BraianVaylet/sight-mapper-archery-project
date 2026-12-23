@@ -15,6 +15,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
+import { NeedsSignal } from '../../app/offline/offline-notice.js';
 import { arrowSetHooks } from '../equipment/arrow-sets.js';
 import { bowHooks } from '../equipment/bows.js';
 import { componentName } from '../equipment/names.js';
@@ -47,7 +48,7 @@ export function SetupFormScreen({
       </div>
     );
   }
-  if (id !== undefined && detail.isError) {
+  if (id !== undefined && detail.isLoadingError) {
     return (
       <ErrorState
         title={t('setups.form.loadError')}
@@ -248,6 +249,7 @@ function SetupForm({
       <h1 className="font-display text-3xl font-bold">
         {setup === undefined ? t('setups.form.newTitle') : t('setups.form.editTitle')}
       </h1>
+      <NeedsSignal />
 
       {failure === null || shownInPlace ? null : (
         <InfoAlert variant="danger">{describeError(translate, failure).text}</InfoAlert>

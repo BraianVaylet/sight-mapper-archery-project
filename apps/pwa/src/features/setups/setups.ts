@@ -6,7 +6,7 @@ import {
   type SetupView,
   type UpdateSetup,
 } from '@sight-mapper/schemas';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { profileKey } from '../account/profile.js';
 import { z } from 'zod';
 
@@ -16,6 +16,16 @@ export const setupHooks = createResourceHooks<SetupView, CreateSetup, UpdateSetu
   path: '/setups',
   schema: setupView,
 });
+
+/** A setup this phone has seen, from its own screen or from the Home. */
+export function cachedSetup(client: QueryClient, id: string): SetupView | undefined {
+  const detail = client.getQueryData<SetupView>(setupHooks.keys.detail(id));
+  if (detail !== undefined) return detail;
+  return client
+    .getQueriesData<Page<SetupView>>({ queryKey: setupHooks.keys.lists })
+    .flatMap(([, page]) => page?.items ?? [])
+    .find((setup) => setup.id === id);
+}
 
 export const trashKey = ['setups', 'trash'] as const;
 

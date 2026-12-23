@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decimalSeparator,
   detectLocale,
+  formatAgo,
   formatDate,
   formatDateTime,
   formatNumber,
@@ -38,6 +39,15 @@ describe('number and date formatting', () => {
     expect(formatDate(iso, 'en', 'UTC')).toBe('Oct 29, 2026');
     expect(formatDate(iso, 'en')).toContain('2026');
     expect(formatDateTime(iso, 'es')).toContain('2026');
+  });
+
+  it('says how long ago, in the largest unit that fits', () => {
+    const minute = 60_000;
+    expect(formatAgo(0, 0, 'es')).toBe('hace 1 min');
+    expect(formatAgo(0, 59 * minute, 'es')).toBe('hace 59 min');
+    expect(formatAgo(0, 120 * minute, 'es')).toBe('hace 2 h');
+    expect(formatAgo(0, 120 * minute, 'en')).toBe('2 hr. ago');
+    expect(formatAgo(0, 3 * 24 * 60 * minute, 'en')).toBe('3 days ago');
   });
 
   it('returns the input when it is not a date', () => {

@@ -21,22 +21,22 @@ import {
   cx,
   touchTarget,
 } from '@sight-mapper/ui';
-import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useState, type KeyboardEvent } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
+import { useUnsent } from '../../app/offline/provider.js';
 import { QuickAccessToggle } from '../account/quick-access-toggle.js';
 import { componentName } from '../equipment/names.js';
 import { useSetupName } from '../setups/home-screen.js';
-import { setupHooks } from '../setups/setups.js';
 import { calcFailureText } from './calc-failure.js';
-import { cachedMark, useMarkActions } from './marks.js';
+import { useMarkActions } from './marks.js';
 import type { MarkFormValues } from './mark-form.logic.js';
 import { MarkSheet } from './mark-sheet.js';
 import { WindageSheet } from './windage-sheet.js';
 import { Ruler, type RulerMark } from './ruler.js';
 import { useSightData } from './sight-data.js';
+import { WithSetup } from './with-setup.js';
 import {
   CALC_MIN_MARKS_INTERPOLATE,
   distanceIn,
@@ -76,28 +76,11 @@ type Pending = {
 type ToastState = { message: string; undo: () => Promise<unknown> };
 
 export function SightScreen({ setupId, arrowSetId, distanceM }: SightScreenProps) {
-  const { t, translate } = useI18n();
-  const detail = setupHooks.useDetail(setupId);
-
-  if (detail.isPending) {
-    return (
-      <div aria-busy="true" className="flex flex-col gap-3">
-        <Skeleton className="h-8 w-1/2" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
-  }
-  if (detail.isError) {
-    return (
-      <ErrorState
-        title={t('sight.loadError')}
-        description={describeError(translate, detail.error).text}
-        retryLabel={t('common.retry')}
-        onRetry={() => void detail.refetch()}
-      />
-    );
-  }
-  return <SightView setup={detail.data} arrowSetId={arrowSetId} distanceM={distanceM} />;
+  return (
+    <WithSetup setupId={setupId}>
+      {(setup) => <SightView setup={setup} arrowSetId={arrowSetId} distanceM={distanceM} />}
+    </WithSetup>
+  );
 }
 
 /** The state of a reading as a badge: measured, estimated, or pointed at by the Doctor. */
@@ -162,14 +145,13 @@ function SightView({
   distanceM: distanceParam,
 }: { setup: SetupView } & Omit<SightScreenProps, 'setupId'>) {
   const { t, locale, translate } = useI18n();
-  const client = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
   const nameOf = useSetupName();
   const { system, separator, arrowId, marksQuery, marks, scale, windageScale, analysis } =
     useSightData(setup, arrowParam);
   const actions = useMarkActions(setup.id, arrowId ?? '');
-  const updateSetup = setupHooks.useUpdate();
+  const unsent = useUnsent();
   const [windageSheet, setWindageSheet] = useState<{ error?: string } | null>(null);
 
   const [sheet, setSheet] = useState<SheetState | null>(null);
@@ -199,9 +181,9 @@ function SightView({
     });
 
   /**
-   * Selects a mark the server has just answered for. With a slow signal the archer may be on another
-   * screen by then (or on their way to it), or looking at another arrow set: the selection must not
-   * bring them back, nor pick a distance of the other set.
+   * Selects a mark that has just been saved. The archer may already be on another screen (or on their
+   * way to it), or looking at another arrow set: the selection must not bring them back, nor pick a
+   * distance of the other set.
    */
   const selectSaved = (d: number) => {
     const here = router.buildLocation({ to: '/setups/$setupId', params: { setupId: setup.id } });
@@ -279,13 +261,10 @@ function SightView({
 
   /** The base windage of the setup, saved at once and undoable like a mark (RF-X-04). */
   async function saveWindage(windageMm: number | null) {
-    const before = setup.windageMm;
     setWindageSheet(null);
     try {
-      await updateSetup.mutateAsync({ id: setup.id, patch: { windageMm } });
-      remember(t('sight.windageSaved'), () =>
-        updateSetup.mutateAsync({ id: setup.id, patch: { windageMm: before } }),
-      );
+      const { undo } = await actions.setWindage(windageMm, setup.windageMm);
+      remember(t('sight.windageSaved'), undo);
     } catch (error) {
       setWindageSheet({ error: explain(error) });
     }
@@ -300,38 +279,18 @@ function SightView({
     setSheet(null);
     setPending(null);
     try {
-      if (mark === undefined) {
-        const saved = await actions.create({
-          input: { ...input, replace },
-          idempotencyKey: actions.newIdempotencyKey(),
-        });
-        selectSaved(saved.distanceM);
-        remember(t('mark.saved'), () => actions.remove({ id: saved.id }));
-      } else {
-        const before = mark;
-        const saved = await actions.update({
-          id: mark.id,
-          patch: {
-            distanceM: input.distanceM,
-            scaleValueMm: input.scaleValueMm,
-            note: input.note ?? null,
-            measuredAt: input.measuredAt,
-            ...(replace ? { replace: true } : {}),
-          },
-        });
-        selectSaved(saved.distanceM);
-        remember(t('mark.updated'), () =>
-          actions.update({
-            id: saved.id,
-            patch: {
-              distanceM: before.distanceM,
-              scaleValueMm: before.scaleValueMm,
-              note: before.note ?? null,
-              measuredAt: before.measuredAt,
-            },
-          }),
-        );
-      }
+      const saved =
+        mark === undefined
+          ? await actions.create({ ...input, replace })
+          : await actions.update(mark.id, {
+              distanceM: input.distanceM,
+              scaleValueMm: input.scaleValueMm,
+              note: input.note ?? null,
+              measuredAt: input.measuredAt,
+              replace,
+            });
+      selectSaved(saved.distanceM);
+      remember(t(mark === undefined ? 'mark.saved' : 'mark.updated'), saved.undo);
     } catch (error) {
       if (isApiError(error) && error.code === 'SM-MARK-409-001') {
         setPending({
@@ -355,14 +314,14 @@ function SightView({
   async function removeMark(mark: Mark) {
     setSheet(null);
     try {
-      await actions.remove({ id: mark.id });
-      remember(t('mark.deleted'), () => actions.restore(mark.id));
+      const { undo } = await actions.remove(mark.id);
+      remember(t('mark.deleted'), undo);
     } catch (error) {
       setSheet({ mode: 'edit', mark, error: explain(error) });
     }
   }
 
-  const existing = pending === null ? undefined : cachedMark(client, pending.existingId ?? '');
+  const existing = marks.find((m) => m.id === pending?.existingId);
   const arrowOptions = setup.arrowSets.map((a) => ({ value: a.id, label: a.name }));
   const progress = doctorProgress(analysis.count);
   const firstDistance = marks[0]?.distanceM;
@@ -516,7 +475,7 @@ function SightView({
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {marksQuery.isError ? (
+          {marksQuery.isLoadingError ? (
             <ErrorState
               title={t('sight.marksLoadError')}
               description={explain(marksQuery.error)}
@@ -617,6 +576,21 @@ function SightView({
                                 suspect={analysis.suspectIds.has(m.id)}
                                 inconsistent={analysis.inconsistentIds.has(m.id)}
                               />
+                              {m.pending === 'blocked' || (m.pending && unsent.stuck) ? (
+                                <span
+                                  className={cx(
+                                    'mt-1 flex items-center gap-1 font-mono text-xs font-medium',
+                                    m.pending === 'blocked' ? 'text-warning' : 'text-muted',
+                                  )}
+                                >
+                                  <Icon name="unsent" size={16} />
+                                  {t(
+                                    m.pending === 'blocked'
+                                      ? 'unsent.badgeBlocked'
+                                      : 'unsent.badge',
+                                  )}
+                                </span>
+                              ) : null}
                             </td>
                             <td className="py-1 pr-1 text-right">
                               {/* An icon: the four columns must fit 360 px; the name says it all. */}

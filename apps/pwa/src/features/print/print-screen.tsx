@@ -112,7 +112,7 @@ function PrintView({
           </SectionCard>
         )}
 
-        {marksQuery.isError ? (
+        {marksQuery.isLoadingError ? (
           <ErrorState
             title={t('sight.marksLoadError')}
             description={describeError(translate, marksQuery.error).text}

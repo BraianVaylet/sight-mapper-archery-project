@@ -16,8 +16,8 @@ actualizaciones. La competencia es nativa y solo en ingles.
    forzar una version minima (`minClientVersion`).
 3. MVP: el service worker cachea el shell y las lecturas (`StaleWhileRevalidate`) para **consultar**
    sin señal. La **escritura** offline es F4 (ADR-006 deja el wire preparado).
-   > Nota (2026-12-23): el cache de lecturas no se implemento. Lo reemplaza el ADR-014 (F4-01), sin
-   > escribir todavia.
+   > Nota (2026-12-23): el cache de lecturas no se implemento. Este punto lo reemplaza el
+   > [ADR-014](014-offline-cache-and-outbox.md).
 4. Sin apps de tienda en ninguna fase planificada.
 
 ## Alternativas consideradas

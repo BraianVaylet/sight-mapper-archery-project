@@ -2,6 +2,13 @@ import type { Temporal } from '@js-temporal/polyfill';
 import { DEFAULT_UNITS, DELETION_DAYS, type Units } from '@sight-mapper/schemas';
 import type { Locale, Theme, UnitSystem } from '@sight-mapper/types';
 
+/**
+ * The oldest PWA whose unsent marks are taken (ADR-003, F4-05). Raise it only when an older app would
+ * send something this API reads wrong, and after the new app is out: until they update, archers
+ * with an older one read everything and send nothing.
+ */
+export const MIN_CLIENT_VERSION = '0.1.0';
+
 export type Profile = {
   readonly id: string;
   readonly userId: string;

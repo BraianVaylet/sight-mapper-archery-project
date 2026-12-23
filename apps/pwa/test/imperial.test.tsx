@@ -185,6 +185,8 @@ describe('The critical flow in yards (F1-12)', () => {
     await user.type(screen.getByLabelText('Distancia'), '50');
     await user.type(screen.getByLabelText('Lectura'), '2,6');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await user.click(await screen.findByRole('button', { name: 'Resolver' }));
+    expect(await screen.findByRole('heading', { name: 'Marca de 50 yd' })).toBeVisible();
     expect(
       await screen.findByText('La lectura está fuera de la escala de la mira (0,0–10,0).'),
     ).toBeInTheDocument();

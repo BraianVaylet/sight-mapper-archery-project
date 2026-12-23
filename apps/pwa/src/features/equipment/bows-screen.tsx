@@ -55,7 +55,7 @@ export function BowsScreen() {
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <ErrorState
           title={t('bows.list.loadError')}
           description={describeError(translate, list.error).text}

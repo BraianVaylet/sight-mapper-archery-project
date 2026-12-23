@@ -1,18 +1,33 @@
-import { useHttp } from '@sight-mapper/client';
-import { nowIso } from '../../app/device-time.js';
+import {
+  ApiError,
+  applyToMarks,
+  fieldsOf,
+  opsOfPair,
+  useHttp,
+  type MarkFields,
+  type OutboxOp,
+  type PendingMark,
+} from '@sight-mapper/client';
 import { mark, type CreateMark, type Mark, type UpdateMark } from '@sight-mapper/schemas';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { z } from 'zod';
+import { nowIso } from '../../app/device-time.js';
+import { keepStorage } from '../../app/offline/browser.js';
+import { useOutboxState, usePhone } from '../../app/offline/provider.js';
+import { setupHooks } from '../setups/setups.js';
+import { marksKey } from './marks-key.js';
 
 const listSchema = z.object({ items: z.array(mark) });
 
-export const marksKey = (setupId: string, arrowSetId: string) =>
-  ['marks', setupId, arrowSetId] as const;
-
-/** Every live mark of one (setup, arrow set) pair, nearest first (HU-MRK-04). */
+/**
+ * Every live mark of one (setup, arrow set) pair, nearest first (HU-MRK-04), as the archer left
+ * them: what the server last said with their unsent changes on top (ADR-014).
+ */
 export function useMarks(setupId: string, arrowSetId: string | undefined) {
   const http = useHttp();
-  return useQuery({
+  const { ops } = useOutboxState();
+  const query = useQuery({
     queryKey: marksKey(setupId, arrowSetId ?? ''),
     enabled: arrowSetId !== undefined,
     queryFn: ({ signal }) =>
@@ -22,172 +37,173 @@ export function useMarks(setupId: string, arrowSetId: string | undefined) {
         schema: listSchema,
       }),
   });
+
+  const items = query.data?.items;
+  // Without the server's list there is nothing to put them on: some marks passed off as all of them
+  // would give the model, and the archer, a wrong picture.
+  const data = useMemo(
+    () =>
+      items === undefined
+        ? undefined
+        : { items: applyToMarks(items, opsOfPair(ops, setupId, arrowSetId ?? '')) },
+    [items, ops, setupId, arrowSetId],
+  );
+  return {
+    data,
+    error: query.error,
+    isPending: query.isPending,
+    isLoadingError: query.isLoadingError,
+    refetch: query.refetch,
+  };
 }
 
-type Snapshot = { key: ReturnType<typeof marksKey>; before: Mark[] | undefined };
+/** What an action leaves: the mark it was about, and the way back. */
+export type Done = { id: string; distanceM: number; undo: () => Promise<unknown> };
 
-const byDistance = (a: Mark, b: Mark) => a.distanceM - b.distanceM;
+const sameInstant = (a: string, b: string) => Date.parse(a) === Date.parse(b);
 
-/** Reads the cached list of a pair, and writes it back sorted. */
-function listOf(client: QueryClient, key: ReturnType<typeof marksKey>): Mark[] | undefined {
-  return client.getQueryData<{ items: Mark[] }>(key)?.items;
+/** Only what the archer changed: two devices that touch different fields do not collide. */
+function changesOf(before: MarkFields, patch: UpdateMark): Partial<MarkFields> {
+  const { distanceM, scaleValueMm, note, measuredAt } = patch;
+  return {
+    ...(distanceM === undefined || distanceM === before.distanceM ? {} : { distanceM }),
+    ...(scaleValueMm === undefined || scaleValueMm === before.scaleValueMm ? {} : { scaleValueMm }),
+    ...(note === undefined || note === before.note ? {} : { note }),
+    ...(measuredAt === undefined || sameInstant(measuredAt, before.measuredAt)
+      ? {}
+      : { measuredAt }),
+  };
 }
-const write = (client: QueryClient, key: ReturnType<typeof marksKey>, items: Mark[]) =>
-  client.setQueryData(key, { items: [...items].sort(byDistance) });
 
-/** The version the cache holds for a mark: what `If-Match` must carry. */
-export function cachedMark(client: QueryClient, id: string): Mark | undefined {
-  for (const [, data] of client.getQueriesData<{ items: Mark[] }>({ queryKey: ['marks'] })) {
-    const found = data?.items.find((item) => item.id === id);
-    if (found !== undefined) return found;
-  }
-  return undefined;
-}
+const distanceTaken = (by: Mark) =>
+  new ApiError({
+    code: 'SM-MARK-409-001',
+    params: { existingMarkId: by.id, distanceM: by.distanceM },
+  });
+
+/** Not sent, or refused: the server never had this mark. */
+const isUnsentCreate = (op: OutboxOp) =>
+  op.kind === 'mark.create' &&
+  (op.status === 'blocked' || (op.status === 'pending' && op.attempts === 0));
 
 /**
- * The marks of the app. Every action shows its result at once (RF-X-04): the list takes the change
- * first, the request follows, and a failure puts the list back as it was. The marks of the Home
- * (the counter on each setup) are refreshed after each one.
+ * The writes of the sight screen. They go to the queue on the phone and the screen shows them at
+ * once (RF-X-04, RF-X-10): an action is done when the phone has it, not when the server answers.
+ * A distance that is already taken is asked about here, before anything is queued.
  */
 export function useMarkActions(setupId: string, arrowSetId: string) {
-  const http = useHttp();
   const client = useQueryClient();
+  const { outbox } = usePhone();
   const key = marksKey(setupId, arrowSetId);
 
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: key }),
-      client.invalidateQueries({ queryKey: ['setups'] }),
-    ]);
-  const rollback = (_error: unknown, _variables: unknown, snapshot: Snapshot | undefined) => {
-    if (snapshot?.before !== undefined) write(client, snapshot.key, snapshot.before);
+  // Read when the archer acts, not when the screen was drawn.
+  const fromServer = () => client.getQueryData<{ items: Mark[] }>(key)?.items ?? [];
+  const shown = (): PendingMark[] =>
+    applyToMarks(fromServer(), opsOfPair(outbox.state().ops, setupId, arrowSetId));
+  const at = (distanceM: number) => shown().find((item) => item.distanceM === distanceM);
+  const find = (id: string) => {
+    const found = shown().find((item) => item.id === id);
+    if (found === undefined) {
+      throw new ApiError({ code: 'SM-CORE-404-002', params: { resource: 'mark' } });
+    }
+    return found;
   };
-  const begin = async (): Promise<Snapshot> => {
-    await client.cancelQueries({ queryKey: key });
-    return { key, before: listOf(client, key) };
-  };
+  /** `null` for a mark the server has not confirmed: the queue fills it in. */
+  const versionOf = (id: string) => fromServer().find((item) => item.id === id)?.version ?? null;
 
-  const create = useMutation({
-    scope: { id: `marks-${setupId}` },
-    mutationFn: ({ input, idempotencyKey }: { input: CreateMark; idempotencyKey: string }) =>
-      http.post('/marks', { body: input, idempotencyKey, schema: mark }),
-    onMutate: async ({ input }): Promise<Snapshot> => {
-      const snapshot = await begin();
-      const now = nowIso();
-      const optimistic: Mark = {
-        id: input.id,
-        version: 1,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-        setupId: input.setupId,
-        arrowSetId: input.arrowSetId,
-        distanceM: input.distanceM,
-        scaleValueMm: input.scaleValueMm,
-        origin: 'measured',
-        ...(input.note == null ? {} : { note: input.note }),
-        measuredAt: input.measuredAt ?? now,
-      };
-      const taken = (snapshot.before ?? []).some((item) => item.distanceM === input.distanceM);
-      // A distance that already has a mark is a conflict the server will answer (409) and the screen
-      // will ask about: two marks at one distance must never reach the list, the model rejects them.
-      if (taken && !input.replace) return snapshot;
-      const rest = (snapshot.before ?? []).filter(
-        // A replacement takes the place of the mark at that distance.
-        (item) => item.distanceM !== input.distanceM,
-      );
-      write(client, key, [...rest, optimistic]);
-      return snapshot;
-    },
-    onError: rollback,
-    onSuccess: (saved, { input }) => {
-      // The server's copy replaces the guess: same id, or the existing mark that was replaced.
-      const items = (listOf(client, key) ?? []).filter(
-        (item) => item.id !== input.id && item.id !== saved.id,
-      );
-      write(client, key, [...items, saved]);
-    },
-    onSettled: refresh,
-  });
+  const addNew = (id: string, fields: MarkFields) =>
+    outbox.add({
+      kind: 'mark.create',
+      entityId: id,
+      setupId,
+      arrowSetId,
+      body: fields,
+      base: null,
+      baseVersion: null,
+    });
 
-  const update = useMutation({
-    scope: { id: `marks-${setupId}` },
-    mutationFn: ({ id, patch }: { id: string; patch: UpdateMark }) => {
-      const version = cachedMark(client, id)?.version;
-      return http.patch(`/marks/${encodeURIComponent(id)}`, {
-        body: patch,
-        schema: mark,
-        ...(version === undefined ? {} : { version }),
-      });
-    },
-    onMutate: async ({ id, patch }): Promise<Snapshot> => {
-      const snapshot = await begin();
-      write(
-        client,
-        key,
-        (snapshot.before ?? []).map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                ...(patch.distanceM === undefined ? {} : { distanceM: patch.distanceM }),
-                ...(patch.scaleValueMm === undefined ? {} : { scaleValueMm: patch.scaleValueMm }),
-                ...(patch.measuredAt === undefined ? {} : { measuredAt: patch.measuredAt }),
-              }
-            : item,
-        ),
-      );
-      return snapshot;
-    },
-    onError: rollback,
-    onSuccess: (saved) => {
-      write(
-        client,
-        key,
-        (listOf(client, key) ?? []).map((item) => (item.id === saved.id ? saved : item)),
-      );
-    },
-    // After success *and* failure: a 412 needs the newer copy, a success needs fresh counters.
-    onSettled: refresh,
-  });
+  async function create(input: CreateMark): Promise<Done> {
+    const fields: MarkFields = {
+      distanceM: input.distanceM,
+      scaleValueMm: input.scaleValueMm,
+      note: input.note ?? null,
+      // When it was measured, not when it is sent.
+      measuredAt: input.measuredAt ?? nowIso(),
+    };
+    const taken = at(input.distanceM);
+    if (taken !== undefined) {
+      if (!input.replace) throw distanceTaken(taken);
+      // The mark that is there takes the new reading, so exactly one stays (HU-MRK-02).
+      return update(taken.id, fields);
+    }
+    await addNew(input.id, fields);
+    keepStorage();
+    return { id: input.id, distanceM: fields.distanceM, undo: () => remove(input.id) };
+  }
 
-  const remove = useMutation({
-    scope: { id: `marks-${setupId}` },
-    // The version travels in the variables: `onMutate` takes the mark out of the cache first.
-    mutationFn: async ({ id, version }: { id: string; version: number | undefined }) => {
-      await http.delete(`/marks/${encodeURIComponent(id)}`, {
-        ...(version === undefined ? {} : { version }),
-      });
-    },
-    onMutate: async ({ id }): Promise<Snapshot> => {
-      const snapshot = await begin();
-      write(
-        client,
-        key,
-        (snapshot.before ?? []).filter((item) => item.id !== id),
-      );
-      return snapshot;
-    },
-    onError: rollback,
-    onSettled: refresh,
-  });
+  async function update(id: string, patch: UpdateMark): Promise<Done> {
+    const current = find(id);
+    const before = fieldsOf(current);
+    const body = changesOf(before, patch);
+    const distanceM = body.distanceM ?? current.distanceM;
+    if (Object.keys(body).length === 0) return { id, distanceM, undo: () => Promise.resolve() };
 
-  const restore = useMutation({
-    scope: { id: `marks-${setupId}` },
-    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
-      http.post(`/marks/${encodeURIComponent(id)}/restore`, { idempotencyKey, schema: mark }),
-    onSuccess: (saved) => write(client, key, [...(listOf(client, key) ?? []), saved]),
-    onSettled: refresh,
-  });
+    const taken = body.distanceM === undefined ? undefined : at(body.distanceM);
+    if (taken !== undefined && patch.replace !== true) throw distanceTaken(taken);
+    const other = taken === undefined ? undefined : await remove(taken.id);
+    await outbox.add({
+      kind: 'mark.update',
+      entityId: id,
+      setupId,
+      arrowSetId,
+      body,
+      base: before,
+      baseVersion: versionOf(id),
+    });
+    return {
+      id,
+      distanceM,
+      undo: async () => {
+        await update(id, before);
+        await other?.undo();
+      },
+    };
+  }
 
-  return {
-    create: create.mutateAsync,
-    createState: create,
-    update: update.mutateAsync,
-    updateState: update,
-    remove: ({ id }: { id: string }) =>
-      remove.mutateAsync({ id, version: cachedMark(client, id)?.version }),
-    removeState: remove,
-    restore: (id: string) => restore.mutateAsync({ id, idempotencyKey: http.newIdempotencyKey() }),
-    newIdempotencyKey: () => http.newIdempotencyKey(),
-  };
+  async function remove(id: string): Promise<Done> {
+    const current = find(id);
+    const fields = fieldsOf(current);
+    const mine = () => outbox.state().ops.filter((op) => op.entityId === id);
+    const unsent = mine().some(isUnsentCreate);
+    const about = { entityId: id, setupId, arrowSetId, body: {}, base: fields };
+    await outbox.add({ kind: 'mark.delete', ...about, baseVersion: versionOf(id) });
+    // Created and deleted without leaving the phone: there is nothing in the trash to restore.
+    const neverLeft = unsent && mine().length === 0;
+    return {
+      id,
+      distanceM: current.distanceM,
+      undo: async () => {
+        const taken = at(fields.distanceM);
+        if (taken !== undefined) throw distanceTaken(taken);
+        if (neverLeft) await addNew(id, fields);
+        else await outbox.add({ kind: 'mark.restore', ...about, baseVersion: null });
+      },
+    };
+  }
+
+  /** The base windage of the setup (F1-42), through the same queue. */
+  async function setWindage(windageMm: number | null, before: number | null) {
+    await outbox.add({
+      kind: 'setup.windage',
+      entityId: setupId,
+      setupId,
+      arrowSetId: null,
+      body: { windageMm },
+      base: { windageMm: before },
+      baseVersion: setupHooks.cachedVersion(client, setupId) ?? null,
+    });
+    return { undo: (): Promise<unknown> => setWindage(before, windageMm) };
+  }
+
+  return { create, update, remove, setWindage };
 }

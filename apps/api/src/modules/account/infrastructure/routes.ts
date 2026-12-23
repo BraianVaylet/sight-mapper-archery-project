@@ -15,6 +15,7 @@ import { AppError } from '../../../core/http/errors.js';
 import type { AppBindings } from '../../../core/http/context.js';
 import type { RouteRegistry } from '../../../core/registry/registry.js';
 import {
+  MIN_CLIENT_VERSION,
   purgeAtOf,
   type PreferencesPatch,
   type Profile,
@@ -59,6 +60,7 @@ function toWire(p: Profile) {
     quickAccess: p.quickAccess,
     deletionRequestedAt: p.deletionRequestedAt === null ? null : p.deletionRequestedAt.toString(),
     purgeAt: p.deletionRequestedAt === null ? null : purgeAtOf(p.deletionRequestedAt).toString(),
+    minClientVersion: MIN_CLIENT_VERSION,
     version: p.version,
   };
 }
