@@ -405,6 +405,7 @@ export const en: Messages = {
     groupShooting: 'Shooting',
     doctor: 'Doctor',
     homeLink: '{{app}}: go to home',
+    feedback: 'Send a comment',
     groupAccount: 'Account',
     logout: 'Sign out',
     synced: 'Last sync: {{time}}',
@@ -634,6 +635,19 @@ export const en: Messages = {
     footCaution: "* Low confidence or off your sight's scale: shoot it to confirm.",
     omitted: '{{count}} distances your marks cannot estimate are left out.',
   },
+  feedback: {
+    intro:
+      'Say what does not work, what is missing or what you liked. The author of the app reads it.',
+    label: 'Your comment',
+    left: '{{count}} characters left.',
+    kept: 'It goes with the version of the app ({{version}}). It stays in your account: it is in the download of your data and is deleted with it.',
+    send: 'Send',
+    sending: 'Sending…',
+    sent: 'Your comment arrived. Thank you!',
+    empty: 'Write something before sending.',
+    limit:
+      'You have sent {{max}} comments in 24 hours. You can send another one in {{hours}} h; what you wrote is still here.',
+  },
   unsent: {
     badge: 'Not sent',
     badgeBlocked: 'Needs you',
@@ -725,6 +739,7 @@ export const en: Messages = {
     settings: 'Settings',
     doctorTolerance: 'Doctor',
     profile: 'Account',
+    feedback: 'Send a comment',
     sandbox: 'Test bench',
   },
   auth: {

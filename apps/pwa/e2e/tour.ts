@@ -60,6 +60,7 @@ export async function tourEveryScreen(
     ['trash', '/trash', 'Papelera'],
     ['profile', '/profile', 'Cuenta'],
     ['settings', '/settings', 'Ajustes'],
+    ['feedback', '/feedback', 'Enviar un comentario'],
     ['doctor tolerance', '/doctor', 'Doctor'],
   ] as const) {
     await page.goto(path);

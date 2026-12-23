@@ -407,6 +407,7 @@ export const es = {
     groupShooting: 'Tiro',
     doctor: 'Doctor',
     homeLink: '{{app}}: ir al inicio',
+    feedback: 'Enviar un comentario',
     groupAccount: 'Cuenta',
     logout: 'Cerrar sesión',
     synced: 'Última sincronización: {{time}}',
@@ -636,6 +637,18 @@ export const es = {
     footCaution: '* Poca confianza o fuera de la escala de tu mira: tirala para confirmar.',
     omitted: 'No se incluyen {{count}} distancias que tus marcas no permiten estimar.',
   },
+  feedback: {
+    intro: 'Contá qué no anda, qué falta o qué te gustó. Lo lee quien hace la app.',
+    label: 'Tu comentario',
+    left: 'Te quedan {{count}} caracteres.',
+    kept: 'Va con la versión de la app ({{version}}). Queda en tu cuenta: está en la descarga de tus datos y se borra con ella.',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sent: 'Llegó tu comentario. ¡Gracias!',
+    empty: 'Escribí algo antes de enviar.',
+    limit:
+      'Ya mandaste {{max}} comentarios en 24 horas. Podés mandar otro en {{hours}} h; lo que escribiste sigue acá.',
+  },
   unsent: {
     badge: 'Sin enviar',
     badgeBlocked: 'Para resolver',
@@ -727,6 +740,7 @@ export const es = {
     settings: 'Ajustes',
     doctorTolerance: 'Doctor',
     profile: 'Cuenta',
+    feedback: 'Enviar un comentario',
     sandbox: 'Banco de pruebas',
   },
   auth: {

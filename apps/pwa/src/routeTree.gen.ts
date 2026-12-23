@@ -16,6 +16,7 @@ import { Route as SandboxRouteImport } from './routes/sandbox'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppDoctorRouteImport } from './routes/_app.doctor'
+import { Route as AppFeedbackRouteImport } from './routes/_app.feedback'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppTrashRouteImport } from './routes/_app.trash'
 import { Route as GuestForgotPasswordRouteImport } from './routes/_guest.forgot-password'
@@ -70,6 +71,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppDoctorRoute = AppDoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedbackRoute = AppFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/sandbox': typeof SandboxRoute
   '/verify-email': typeof VerifyEmailRoute
   '/doctor': typeof AppDoctorRoute
+  '/feedback': typeof AppFeedbackRoute
   '/profile': typeof AppProfileRoute
   '/trash': typeof AppTrashRoute
   '/forgot-password': typeof GuestForgotPasswordRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/sandbox': typeof SandboxRoute
   '/verify-email': typeof VerifyEmailRoute
   '/doctor': typeof AppDoctorRoute
+  '/feedback': typeof AppFeedbackRoute
   '/profile': typeof AppProfileRoute
   '/trash': typeof AppTrashRoute
   '/forgot-password': typeof GuestForgotPasswordRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/sandbox': typeof SandboxRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/doctor': typeof AppDoctorRoute
+  '/_app/feedback': typeof AppFeedbackRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/trash': typeof AppTrashRoute
   '/_guest/forgot-password': typeof GuestForgotPasswordRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/verify-email'
     | '/doctor'
+    | '/feedback'
     | '/profile'
     | '/trash'
     | '/forgot-password'
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/verify-email'
     | '/doctor'
+    | '/feedback'
     | '/profile'
     | '/trash'
     | '/forgot-password'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/verify-email'
     | '/_app/doctor'
+    | '/_app/feedback'
     | '/_app/profile'
     | '/_app/trash'
     | '/_guest/forgot-password'
@@ -423,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/doctor'
       fullPath: '/doctor'
       preLoaderRoute: typeof AppDoctorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feedback': {
+      id: '/_app/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof AppFeedbackRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/profile': {
@@ -584,6 +603,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppDoctorRoute: typeof AppDoctorRoute
+  AppFeedbackRoute: typeof AppFeedbackRoute
   AppProfileRoute: typeof AppProfileRoute
   AppTrashRoute: typeof AppTrashRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -608,6 +628,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppDoctorRoute: AppDoctorRoute,
+  AppFeedbackRoute: AppFeedbackRoute,
   AppProfileRoute: AppProfileRoute,
   AppTrashRoute: AppTrashRoute,
   AppIndexRoute: AppIndexRoute,

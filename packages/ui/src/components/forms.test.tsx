@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './button.js';
-import { Field, NumberField, PasswordField, Select } from './fields.js';
+import { Field, NumberField, PasswordField, Select, TextArea } from './fields.js';
 import { Segmented } from './segmented.js';
 import { TOUCH_TARGET_PX } from '../touch.js';
 
@@ -101,6 +101,15 @@ describe('Field', () => {
   it('keeps the 44 px target', () => {
     render(<Field label="X" />);
     expect(screen.getByLabelText('X')).toHaveStyle({ minHeight: `${TOUCH_TARGET_PX}px` });
+  });
+});
+
+describe('TextArea', () => {
+  it('is named by its label and described by its hint and its error', () => {
+    render(<TextArea label="Comment" hint="Up to 1000" error="Write something" />);
+    const area = screen.getByRole('textbox', { name: 'Comment' });
+    expect(area).toHaveAccessibleDescription('Up to 1000 Write something');
+    expect(area).toBeInvalid();
   });
 });
 

@@ -225,7 +225,7 @@ Derivados (no se guardan): `scaleMinMm`, `scaleMaxMm`, `travelMm`. [+] Igual par
 | ------------ | ------ | ---- | -------------------------- | ------------------------------------------- |
 | `userId`     | string | si   |                            | De la sesion                                |
 | `message`    | string | si   | 1–1000, sin espacios sobrantes | Lo que escribio el arquero              |
-| `appVersion` | string | si   | `x.y.z`                    | Version de la app con la que se envio       |
+| `appVersion` | string | si   | `x.y.z` o `x.y.z+commit`   | Version de la app con la que se envio       |
 
 No se edita ni se borra suelto: se va con la cuenta. Hasta 5 por arquero cada 24 horas.
 

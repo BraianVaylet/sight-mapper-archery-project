@@ -4,6 +4,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 import { cx, touchTarget } from '../touch.js';
 import { Button } from './button.js';
@@ -117,6 +118,40 @@ export function Field({
           </span>
         ) : null}
       </div>
+    </FieldFrame>
+  );
+}
+
+export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'children'> &
+  FieldChrome;
+
+/** A labelled text of several lines, with the same hint and error as `Field`. */
+export function TextArea({
+  label,
+  hint,
+  error,
+  id: idProp,
+  className,
+  rows = 6,
+  ...rest
+}: TextAreaProps) {
+  const generated = useId();
+  const id = idProp ?? generated;
+  return (
+    <FieldFrame id={id} label={label} hint={hint} error={error}>
+      <textarea
+        id={id}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={cx(
+          CONTROL,
+          'resize-y py-2',
+          error ? 'border-danger' : 'border-border',
+          className,
+        )}
+        {...rest}
+      />
     </FieldFrame>
   );
 }

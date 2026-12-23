@@ -1,12 +1,13 @@
 export { Button } from './components/button.js';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components/button.js';
-export { Field, NumberField, PasswordField, Select } from './components/fields.js';
+export { Field, NumberField, PasswordField, Select, TextArea } from './components/fields.js';
 export type {
   FieldProps,
   NumberFieldProps,
   PasswordFieldProps,
   SelectOption,
   SelectProps,
+  TextAreaProps,
 } from './components/fields.js';
 export {
   EmptyState,

@@ -938,7 +938,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Descripcion:** RF-MRK-05; cubre F6-D. Va primero porque corregir pisa marcas. `marks.revisions`:
   hasta 20 `{ distanceM, scaleValueMm, measuredAt, replacedAt }`. Se agrega una al cambiar distancia o
   lectura, y al reemplazar una marca se heredan las de la anterior. La hoja de la marca muestra
-  "Antes: 4,2 · 12 oct" con "Volver a este valor". Export `schemaVersion` 4.
+  "Antes: 4,2 · 12 oct" con "Volver a este valor". Export `schemaVersion` 5.
 - **Criterios:** Given 4,2 → 4,4 → 4,3, Then veo los dos anteriores con su fecha; volver a uno agrega
   otra revision; un cambio de escala tambien las reescala; aislamiento.
 - **Datos:** `marks.revisions` (las marcas sin el campo se leen como `[]`)
@@ -1065,7 +1065,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - `baseId` puede ser de otro set de flechas **del mismo setup**.
   - `GET /setups/:id/marks` sigue devolviendo las de la activa: la app vieja no se rompe.
   - Cambio de escala, papelera, purga y baja de cuenta incluyen a todas las calibraciones. Export
-    `schemaVersion` 5.
+    `schemaVersion` 6.
 - **Criterios:** migracion idempotente que crea una calibracion `initial` por par, probada contra Mongo
   real; una sola activa por par aun con pedidos a la vez; aislamiento, tambien en `baseId`; OpenAPI.
 - **Errores nuevos:** `SM-MARK-422-003` `errors.calibration.invalidBase`
