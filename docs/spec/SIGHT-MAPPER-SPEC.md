@@ -363,8 +363,8 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   arriba de la flecha: hasta cierta distancia (mediana 11 m, maximo 17 m en 3000 arcos simulados) la
   mira baja en vez de subir, y dos marcas correctas pueden leerse al reves o igual. Por eso:
   - un par consecutivo `(a, b)` se juzga solo si `a·b ≥ 400` (20 m al cuadrado);
-  - leerse igual es error solo si las distancias difieren en 10 m o mas: mas cerca, el paso de la mira
-    alcanza para explicarlo;
+  - leerse igual es error solo si las distancias difieren en 9 m o mas (diez yardas son 9,144 m): mas
+    cerca, el paso de la mira alcanza para explicarlo;
   - las marcas a menos de 15 m no entran a la comparacion con la tendencia ni cuentan para las 5.
 
   La pantalla del Doctor nombra las marcas que no juzga. Si no puede juzgar ninguna, lo dice: nunca

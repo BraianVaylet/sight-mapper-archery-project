@@ -10,7 +10,8 @@ import {
 } from '../constants.js';
 import { readingToMm } from '../convert/scale.js';
 import { DomainError } from '../errors.js';
-import { diagnose, type DoctorMark, type DoctorOptions } from './doctor.js';
+import { createRandom, measure, simulateBow } from '../../test/sim.js';
+import { countsForDoctor, diagnose, type DoctorMark, type DoctorOptions } from './doctor.js';
 
 // The author's sight: 0-10 cm, 1 mm step (so the quantum is 1 mm), readings grow with distance.
 const scale = { unit: 'cm', unitSizeMm: null } as const;
@@ -188,6 +189,94 @@ describe('monotonicity (from 2 marks)', () => {
   });
 });
 
+describe('marks too near to judge (RN-CAL-07)', () => {
+  // Worked out by hand for a 280 fps bow (85.344 m/s) with no drag, the sight 865 mm from the eye
+  // and the peep 0.11 m above the arrow: m(d) = 5 + 865·(0.11 + 6.7344e-4·d²)/d, so
+  // m(d) = 5 + 95.15/d + 0.58253·d, whose turn is at √(95.15 / 0.58253) = 12.8 m.
+  const perfect = (distances: number[]) =>
+    marks(distances.map((d) => [d, 5 + 95.15 / d + 0.58253 * d]));
+
+  it.each([
+    ['5/10/20/30/40/50 m', [5, 10, 20, 30, 40, 50]],
+    ['20 ft, 18, 30, 40 and 50 m', [6.1, 18, 30, 40, 50]],
+    ['5 to 50 m every 5', [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]],
+  ])('perfect marks at %s: ok', (_, distances) => {
+    expect(diagnose(perfect(distances), options).status).toBe('ok');
+  });
+
+  it('names the marks no check looked at', () => {
+    expect(diagnose(perfect([5, 10, 20, 30, 40, 50]), options).unjudged).toEqual(['5m', '10m']);
+    // 10 and 40 m do say something together (10·40 = 400), so nothing is left out.
+    expect(diagnose(perfect([10, 40, 50]), options).unjudged).toEqual([]);
+  });
+
+  it('with only near marks it is insufficient, never ok', () => {
+    expect(diagnose(perfect([5, 10]), options)).toEqual({
+      status: 'insufficient',
+      level: 'none',
+      residuals: [],
+      secondary: [],
+      monotonicity: [],
+      unjudged: ['5m', '10m'],
+    });
+  });
+
+  it('counts only marks from 15 m for the 5 of the full analysis', () => {
+    expect([14.999, 15, 13.716].map(countsForDoctor)).toEqual([false, true, false]);
+    expect(diagnose(perfect([5, 10, 20, 30, 40]), options).level).toBe('monotonicity');
+    const report = diagnose(perfect([5, 10, 15, 20, 30, 40, 50]), options);
+    expect(report.level).toBe('full');
+    expect(report.residuals.map((r) => r.markId)).toEqual(['15m', '20m', '30m', '40m', '50m']);
+  });
+
+  it('equal readings are an error from 9 m apart: ten yards count, five metres do not', () => {
+    const tie = (a: number, b: number) =>
+      diagnose(
+        marks([
+          [a, 10],
+          [b, 10],
+        ]),
+        options,
+      ).status;
+    expect(tie(20, 25)).toBe('ok');
+    expect(tie(20, 30)).toBe('inconsistent');
+    expect(tie(18.288, 27.432)).toBe('inconsistent'); // 20 and 30 yd
+  });
+
+  it('still accuses a clear reversal past the turn, however close the marks', () => {
+    const reversed = diagnose(
+      marks([
+        [20, 10],
+        [30, 25],
+        [40, 20],
+        [45, 19],
+      ]),
+      options,
+    );
+    expect(reversed.status).toBe('inconsistent');
+    expect(reversed.monotonicity).toEqual([
+      { markIds: ['30m', '40m'] },
+      { markIds: ['40m', '45m'] },
+    ]);
+  });
+
+  it('accuses under 1% of the pairs of 1000 simulated bows, 150 to 350 fps, 1 mm step', () => {
+    const random = createRandom(20261223);
+    const distances = [5, 10, 15, 20, 25, 30, 40, 50, 60];
+    let accused = 0;
+    let bows = 0;
+    for (let i = 0; i < 1000; i++) {
+      const bow = simulateBow(random, { minFps: 150, maxFps: 350 });
+      const set = distances.map((d) => mark(d, measure(bow, d, { stepMm: 1, random })));
+      const { monotonicity } = diagnose(set, options);
+      accused += monotonicity.length;
+      if (monotonicity.length > 0) bows++;
+    }
+    expect(accused / (1000 * (distances.length - 1))).toBeLessThan(0.01);
+    expect(bows / 1000).toBeLessThan(0.05);
+  });
+});
+
 describe('how much analysis each number of marks allows (SIGHT-MATH §4)', () => {
   it('0 and 1 marks: insufficient', () => {
     for (const set of [[], marks([[30, 10]])]) {
@@ -197,6 +286,7 @@ describe('how much analysis each number of marks allows (SIGHT-MATH §4)', () =>
         residuals: [],
         secondary: [],
         monotonicity: [],
+        unjudged: [],
       });
     }
   });
@@ -468,10 +558,20 @@ describe('properties', () => {
           const input = distances.map((d, i) => mark(d, values[i] ?? 0));
           const report = diagnose(input, { direction, quantumMm: 1 });
 
-          expect(report.residuals).toHaveLength(input.length >= 5 ? input.length : 0);
-          expect(report.level).toBe(
-            input.length >= 5 ? 'full' : input.length >= 2 ? 'monotonicity' : 'none',
-          );
+          const far = input.filter((m) => m.distanceM >= 15).length;
+          expect(report.residuals).toHaveLength(far >= 5 ? far : 0);
+          expect(report.level === 'full').toBe(far >= 5);
+          expect(report.level === 'none').toBe(report.status === 'insufficient');
+          // An unjudged mark is never accused, and "ok" is never said with nothing judged.
+          const accused = new Set([
+            ...report.monotonicity.flatMap((p) => p.markIds),
+            ...report.secondary,
+            ...(report.suspect === undefined ? [] : [report.suspect.markId]),
+          ]);
+          for (const id of report.unjudged) expect(accused.has(id)).toBe(false);
+          if (report.status !== 'insufficient') {
+            expect(report.unjudged.length).toBeLessThan(input.length);
+          }
           if (report.suspect !== undefined) {
             expect(report.secondary).not.toContain(report.suspect.markId);
             const own = report.residuals.find((r) => r.markId === report.suspect?.markId);

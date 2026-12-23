@@ -741,7 +741,8 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Modulo:** domain, docs · **Puntos:** 3 · **Depende de:** F1-43
 - **Descripcion:** RN-CAL-07 y SIGHT-MATH §7. En `diagnose()`:
   - el par consecutivo `(a, b)` se juzga solo si `a·b ≥ 400` (`DOCTOR_PARALLAX_M = 20`, al cuadrado);
-  - leerse igual cuenta como error solo si las distancias difieren en 10 m o mas;
+  - leerse igual cuenta como error solo si las distancias difieren en 9 m o mas (`DOCTOR_TIE_MIN_GAP_M`;
+    diez yardas son 9,144 m);
   - las marcas a menos de 15 m (`DOCTOR_NEAR_M`) no entran al leave-one-out ni cuentan para las 5.
 
   La pantalla del Doctor dice que marcas no juzga y por que. Se agrega el simulador con semilla fija

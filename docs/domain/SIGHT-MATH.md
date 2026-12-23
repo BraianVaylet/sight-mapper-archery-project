@@ -54,6 +54,9 @@ Convertir a yardas, pulgadas, clicks o a la escala impresa de la mira ocurre afu
 | 3–4        | PCHIP                      | parabola anclada         | solo monotonia             |
 | ≥ 5        | PCHIP                      | parabola anclada         | monotonia + leave-one-out  |
 
+[+] Para el Doctor cuentan solo las marcas de 15 m o mas, y si ningun par se puede juzgar el resultado
+es `insufficient` aunque haya marcas (F1-45, §7).
+
 Constantes en `packages/domain/src/constants.ts`:
 
 ```ts
@@ -63,6 +66,9 @@ export const CALC_MIN_MARKS_DOCTOR = 5;
 export const EXTRAPOLATION_WARN_RATIO = 0.25; // mas alla de 25% del rango medido: baja confianza
 export const DOCTOR_MIN_ABS_MM = 4;           // tolerancia de medicion por defecto ([~] el arquero la ajusta, §8.3); nunca menos que el quantum
 export const DOCTOR_ENDPOINT_FACTOR = 2.5;    // los extremos se predicen extrapolando: mas tolerancia
+export const DOCTOR_PARALLAX_M = 20;          // [+] un par (a, b) se juzga solo si a·b ≥ 20² (§7)
+export const DOCTOR_NEAR_M = 15;              // [+] mas cerca, fuera del leave-one-out (§8.2)
+export const DOCTOR_TIE_MIN_GAP_M = 9;        // [+] leerse igual es error desde esta diferencia (§7)
 export const MAX_DISTANCE_M = 300;
 ```
 
@@ -126,6 +132,32 @@ el de las lecturas. Cada par consecutivo `(i, i+1)` ordenado por distancia con
 `inconsistent` sobre **ambas** marcas. No se corrige nada: el modelo las honra igual (PCHIP pone
 tangente cero en el extremo) y la UI avisa.
 
+[~] **De cerca la fisica se da vuelta (RN-CAL-07, F1-45).** El ojo mira desde `h` por encima de la
+flecha. Sin rozamiento, con la mira a `R` del ojo y la flecha a velocidad `v`:
+
+```
+m(d) = m₀ + R · (h + g·d² / (2v²)) / d  =  m₀ + R·h / d + R·g·d / (2v²)
+```
+
+El primer termino baja con la distancia y el segundo sube: la mira cambia de sentido en
+`d₀ = v · √(2h / g)`. Para dos marcas `a < b`:
+
+```
+m(b) − m(a) = R · (b − a) · (g / (2v²) − h / (a·b))
+```
+
+que tiene el sentido esperado solo si `a·b > d₀²`. En 3000 arcos simulados de 150 a 350 fps, `d₀` llego
+a 17 m. Por eso:
+
+- un par consecutivo se juzga solo si `a·b ≥ DOCTOR_PARALLAX_M²` (400 m²): 10 y 40 m si, 10 y 20 m no;
+- dos lecturas iguales son un hallazgo solo si las distancias difieren en `DOCTOR_TIE_MIN_GAP_M` o mas
+  (9 m, para que entren diez yardas = 9,144 m): mas cerca, el paso de la mira alcanza para explicarlo;
+- las marcas que ningun control miro salen en `unjudged` y la pantalla las nombra. Si no quedo nada que
+  juzgar, el estado es `insufficient`, nunca `ok`.
+
+Los arcos simulados (`packages/domain/test/sim.ts`) no reemplazan sets reales: fijan que la regla no
+acuse a la fisica, no que tan buena es para encontrar errores.
+
 ## 8. Mark Doctor (desde 5 marcas)
 
 ### 8.1 Por que leave-one-out
@@ -135,6 +167,9 @@ tira de la curva hacia si misma y esconde su propio residuo. Por eso cada marca 
 tendencia ajustada **sin ella**.
 
 ### 8.2 Algoritmo
+
+[~] Entran solo las marcas a `DOCTOR_NEAR_M` (15 m) o mas: ninguna parabola sigue el cambio de sentido
+de cerca (§7). `n` y los extremos se cuentan entre ellas.
 
 Para cada marca medida `i`:
 
@@ -162,6 +197,7 @@ type DoctorReport = {
   suspect?: { markId: string; residualMm: number; suggestion: 'reshoot' };
   secondary: string[];               // otros markId sobre el umbral
   monotonicity: { markIds: [string, string] }[];
+  unjudged: string[];                // [+] marcas que ningun control pudo mirar, por cercanas (§7)
 };
 ```
 

@@ -3,6 +3,9 @@ import {
   CALC_MIN_MARKS_INTERPOLATE,
   DOCTOR_ENDPOINT_FACTOR,
   DOCTOR_MIN_ABS_MM,
+  DOCTOR_NEAR_M,
+  DOCTOR_PARALLAX_M,
+  DOCTOR_TIE_MIN_GAP_M,
   DOCTOR_TOLERANCE_MAX_MM,
   DOCTOR_TOLERANCE_MIN_MM,
   DOCTOR_TOLERANCE_STEP_MM,
@@ -18,13 +21,16 @@ export type DoctorMark = {
 
 export type DoctorStatus = 'insufficient' | 'ok' | 'suspect' | 'inconsistent';
 
-/** How much of the analysis the number of marks allowed (SIGHT-MATH §4). */
+/** How much of the analysis the marks allowed (SIGHT-MATH §4). */
 export type DoctorLevel = 'none' | 'monotonicity' | 'full';
 
 export type DoctorReport = {
   readonly status: DoctorStatus;
   readonly level: DoctorLevel;
-  /** Leave-one-out residual and threshold of every mark, by distance. Empty below 5 marks. */
+  /**
+   * Leave-one-out residual and threshold of every mark that is not too near, by distance. Empty
+   * below 5 of them.
+   */
   readonly residuals: readonly { markId: string; residualMm: number; thresholdMm: number }[];
   /** The worst candidate, if any: the mark to shoot again. */
   readonly suspect?: { markId: string; residualMm: number; suggestion: 'reshoot' };
@@ -32,6 +38,8 @@ export type DoctorReport = {
   readonly secondary: readonly string[];
   /** Consecutive marks whose readings move the wrong way (or not at all). */
   readonly monotonicity: readonly { markIds: readonly [string, string] }[];
+  /** Marks no check could look at because they are too near (RN-CAL-07), by distance. */
+  readonly unjudged: readonly string[];
 };
 
 export type DoctorOptions = {
@@ -57,26 +65,42 @@ export type DoctorOptions = {
  *   an absolute tolerance (4 mm or the archer's own, never under one quantum) makes it a
  *   candidate; the endpoints, predicted by extrapolation, get more tolerance.
  *
+ * Neither judges what is too near (RN-CAL-07): the eye sits above the arrow, so up close correct
+ * marks can go the wrong way. Those marks come back in `unjudged`, and a set with nothing to judge
+ * is `insufficient`, never `ok`.
+ *
  * Marks need unique distances (RN-MRK-04); anything else is a caller bug (`DomainError`).
  */
 export function diagnose(marks: readonly DoctorMark[], options: DoctorOptions): DoctorReport {
   validate(marks, options);
   const sorted = [...marks].sort((a, b) => a.distanceM - b.distanceM);
 
-  if (sorted.length < CALC_MIN_MARKS_INTERPOLATE) {
+  const pairs = judgeablePairs(sorted);
+  const far = sorted.filter((mark) => countsForDoctor(mark.distanceM));
+  const full = far.length >= CALC_MIN_MARKS_DOCTOR;
+
+  const judged = new Set(pairs.flat().map((mark) => mark.id));
+  if (full) for (const mark of far) judged.add(mark.id);
+  // A mark on its own is not "too near": there is nothing to compare it with.
+  const unjudged =
+    sorted.length < CALC_MIN_MARKS_INTERPOLATE
+      ? []
+      : sorted.filter((mark) => !judged.has(mark.id)).map((mark) => mark.id);
+
+  if (judged.size === 0) {
     return {
       status: 'insufficient',
       level: 'none',
       residuals: [],
       secondary: [],
       monotonicity: [],
+      unjudged,
     };
   }
 
-  const monotonicity = findMonotonicityBreaks(sorted, options.direction);
-  const full = sorted.length >= CALC_MIN_MARKS_DOCTOR;
+  const monotonicity = findMonotonicityBreaks(pairs, options.direction);
   const outliers = full
-    ? leaveOneOut(sorted, options.quantumMm, options.toleranceMm ?? DOCTOR_MIN_ABS_MM)
+    ? leaveOneOut(far, options.quantumMm, options.toleranceMm ?? DOCTOR_MIN_ABS_MM)
     : null;
 
   const base = {
@@ -84,6 +108,7 @@ export function diagnose(marks: readonly DoctorMark[], options: DoctorOptions): 
     residuals: outliers?.residuals ?? [],
     secondary: outliers?.secondary ?? [],
     monotonicity,
+    unjudged,
   };
   const suspect = outliers?.suspect;
 
@@ -124,13 +149,30 @@ function validate(marks: readonly DoctorMark[], options: DoctorOptions): void {
   }
 }
 
-function findMonotonicityBreaks(sorted: readonly DoctorMark[], direction: 'down' | 'up') {
-  const expected = direction === 'down' ? 1 : -1;
-  const breaks: { markIds: readonly [string, string] }[] = [];
+/** Whether a mark is far enough for the leave-one-out, and so counts for its 5 (RN-CAL-07). */
+export const countsForDoctor = (distanceM: number): boolean => distanceM >= DOCTOR_NEAR_M;
+
+type Pair = readonly [DoctorMark, DoctorMark];
+
+/** Consecutive marks whose order says something: past the turn of the sight (RN-CAL-07). */
+function judgeablePairs(sorted: readonly DoctorMark[]): Pair[] {
+  const pairs: Pair[] = [];
   for (let i = 0; i < sorted.length - 1; i++) {
     const a = sorted[i] as DoctorMark;
     const b = sorted[i + 1] as DoctorMark;
-    if (Math.sign(b.valueMm - a.valueMm) !== expected) breaks.push({ markIds: [a.id, b.id] });
+    if (a.distanceM * b.distanceM >= DOCTOR_PARALLAX_M ** 2) pairs.push([a, b]);
+  }
+  return pairs;
+}
+
+function findMonotonicityBreaks(pairs: readonly Pair[], direction: 'down' | 'up') {
+  const expected = direction === 'down' ? 1 : -1;
+  const breaks: { markIds: readonly [string, string] }[] = [];
+  for (const [a, b] of pairs) {
+    const step = Math.sign(b.valueMm - a.valueMm);
+    const broken =
+      step === 0 ? b.distanceM - a.distanceM >= DOCTOR_TIE_MIN_GAP_M : step !== expected;
+    if (broken) breaks.push({ markIds: [a.id, b.id] });
   }
   return breaks;
 }
