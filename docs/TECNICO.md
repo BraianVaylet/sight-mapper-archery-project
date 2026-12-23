@@ -13,7 +13,7 @@
 | Runtime       | Node 22 LTS                                                                               |
 | API           | Hono · `@hono/node-server` · `@hono/zod-openapi` (OpenAPI desde el registro de rutas)     |
 | Auth          | Better Auth (email+password, plugin `username`, Google, verificacion, reset, rate limit)   |
-| Persistencia  | MongoDB Atlas (replica set) · Mongoose 8 · `migrate-mongo`                                |
+| Persistencia  | MongoDB Atlas (replica set) · Mongoose 9 · `migrate-mongo`                                |
 | Validacion    | Zod 4 en `@sight-mapper/schemas`                                                          |
 | Tiempo        | `Temporal` (polyfill `@js-temporal/polyfill` hasta que sea nativo)                        |
 | IDs           | UUIDv7 (`uuid` v7) generado en el cliente                                                 |
@@ -109,7 +109,7 @@ pre-escritura bloquea patrones de secretos.
 | GET    | `/api/v1/me`                      | Perfil + preferencias + version app minima | —                       |
 | PATCH  | `/api/v1/me/preferences`          | `locale`, ~~`unitSystem`~~ [~] `units` (parcial: `marks`, `bow`, `arrows`, `sight`), `theme`, [+] `doctorToleranceMm` (`null` = default) | CORE-400 |
 | PUT    | `/api/v1/me/quick-access`         | `{ setupId, arrowSetId } \| null`    | ACC-422-001                   |
-| GET    | `/api/v1/me/export`               | JSON con todos los datos (`schemaVersion: 1`, con archivado y papelera, unidades canonicas, sin `userId`) | — |
+| GET    | `/api/v1/me/export`               | JSON con todos los datos (~~`schemaVersion: 1`~~ [~] 3, con archivado y papelera, unidades canonicas, sin `userId`) | — |
 | POST   | `/api/v1/me/deletion-request`     | Pide la baja                         | ACC-409-001                   |
 | DELETE | `/api/v1/me/deletion-request`     | Cancela la baja (**sin** `If-Match`: la salida de una baja debe funcionar aunque el perfil haya cambiado) | ACC-404-001 |
 
@@ -145,7 +145,7 @@ con marcas afuera → `SGT-409-002`.
 | POST   | `/api/v1/marks`                               | Alta; `replace: true` para reemplazar duplicada   | MARK-409-001, MARK-422-001/002       |
 | PATCH  | `/api/v1/marks/:id`                           | Edicion                                           | MARK-409-001, MARK-422-001           |
 | DELETE | `/api/v1/marks/:id`                           | Soft delete                                       |                                      |
-| POST   | `/api/v1/marks/:id/restore`                   | Deshacer (≤ 30 dias)                              | MARK-410-001                         |
+| POST   | `/api/v1/marks/:id/restore`                   | Deshacer (≤ 30 dias)                              | MARK-410-001, MARK-409-001, MARK-422-001 |
 
 Ejemplo `POST /api/v1/marks`:
 
@@ -210,8 +210,11 @@ Content-Type: application/json
 
 - **Service worker** con `vite-plugin-pwa`:
   - precache del shell (HTML, JS, CSS, fuentes, iconos);
-  - runtime `StaleWhileRevalidate` para `GET /api/v1/*` de lectura → con el cache poblado, la
-    pantalla de la mira se puede **consultar** sin señal (escritura offline: F4);
+  - ~~runtime `StaleWhileRevalidate` para `GET /api/v1/*` de lectura → con el cache poblado, la
+    pantalla de la mira se puede **consultar** sin señal (escritura offline: F4);~~ [~] nunca se
+    implemento: la API no pasa por el cache del service worker (hay un E2E que lo verifica). Hoy, sin
+    señal, la app no muestra las marcas. Lo resuelve el bloque 2 con los datos en el telefono,
+    separados por arquero (F4-01, ADR-014);
   - `registerType: 'prompt'` → `UpdatePrompt` "Hay una version nueva · Actualizar".
 - Version visible: ~~`VITE_APP_VERSION` en login y Perfil~~ [~] `__APP_VERSION__`, el `version` del `package.json` raiz, en Ajustes
   (fuera de produccion, con `+<sha corto>`; RF-X-03). `GET /api/v1/me` devuelve

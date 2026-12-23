@@ -163,7 +163,6 @@ export function Catalog() {
           >
             <NavGroup index="01" label={t('sandbox.catalog.navGroup')}>
               <NavItem label={t('sandbox.catalog.navBows')} count={2} current />
-              <NavItem label={t('sandbox.catalog.navSoon')} badge={t('sandbox.catalog.soon')} />
             </NavGroup>
           </NavDrawer>
         </Group>

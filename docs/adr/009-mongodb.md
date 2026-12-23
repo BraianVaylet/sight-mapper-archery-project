@@ -14,7 +14,8 @@ borrador elige MongoDB Atlas + Mongoose y Railway para las apps.
 
 1. **MongoDB Atlas** con **replica set** (transacciones multi-documento), un cluster por entorno
    (`staging`, `prod`), backups automaticos y PITR en prod.
-2. **Mongoose 8** solo en `infrastructure/`; modelos con `_id: String` (UUIDv7), `version` propio.
+2. **Mongoose ~~8~~ 9** [~] (2026-12-23, F1-44: Mongoose 8 fija el driver `mongodb` 6.20, con un aviso
+   critico que solo se corrige desde 7.8) solo en `infrastructure/`; modelos con `_id: String` (UUIDv7), `version` propio.
 3. Indices y cambios de esquema por **`migrate-mongo`**, ejecutadas antes de cada deploy desde un
    solo lugar. `autoIndex` apagado en prod. **Prohibido tocar Atlas a mano.**
 4. Tests de integracion con `mongodb-memory-server` en modo **replset**.

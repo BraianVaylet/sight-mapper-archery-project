@@ -23,7 +23,6 @@ const mark = (distanceM: number, reading: number): Mark => ({
   arrowSetId: 'a',
   distanceM,
   scaleValueMm: reading * 10,
-  windageMm: null,
   origin: 'measured',
   measuredAt: '2026-11-03T12:00:00Z',
 });
@@ -79,6 +78,20 @@ describe("the Mark Doctor in the archer's terms (HU-CAL-04)", () => {
     expect(v.rows.map((r) => r.state)).toEqual(['ok', 'inconsistent', 'inconsistent']);
     // Below 5 marks there is no trend to measure against.
     expect(v.rows.every((r) => r.deviation === undefined)).toBe(true);
+  });
+
+  it('names the marks too near to judge, without calling them consistent (RN-CAL-07)', () => {
+    // Up close the sight goes the other way: correct marks, not an error.
+    const v = view([mark(5, 2.7), mark(10, 2.0), mark(20, 2.1), mark(30, 2.5)]);
+    expect(v.status).toBe('ok');
+    expect(v.unjudgedM).toEqual([5, 10]);
+    expect(v.rows.map((r) => r.state)).toEqual(['unjudged', 'unjudged', 'ok', 'ok']);
+  });
+
+  it('says nothing about a set with only near marks, and names them', () => {
+    const v = view([mark(5, 2.7), mark(10, 2.0)]);
+    expect(v.status).toBe('insufficient');
+    expect(v.unjudgedM).toEqual([5, 10]);
   });
 
   it('keeps the rows nearest first whatever order the marks come in', () => {

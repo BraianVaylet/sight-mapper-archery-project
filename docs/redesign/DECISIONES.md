@@ -112,6 +112,10 @@ El DS es una referencia visual; **la app actual tiene reglas que el DS no muestr
 | D-7 | ¿La cuadricula tambien detras de formularios largos de equipo? | Si (UX-UI §2.4 ya la pedia en formularios); los campos van en `SectionCard` opacas. |
 | D-8 | Nombre de la ruta: `/settings` o `/settings/general` | `/settings` con redirect 301-like (`redirect` de TanStack) desde `/settings/appearance`. |
 
+[~] **2026-12-23 (F1-46):** D-1 queda en la fila de 3 herramientas, sin la chapa de Viento y Clima, y
+el menu sin Estadisticas: lo que no existe no se muestra (RF-X-07). Los bocetos de
+`design-system/` se conservan como se entregaron.
+
 ### Respuestas del autor (2026-11-16)
 
 El autor acepto **todas las recomendaciones** de la tabla: D-1 fila de 3 herramientas activas +

@@ -18,54 +18,139 @@
 
 ---
 
-## 2026-11-23 — Cada marca guarda su deriva real y la mira tiene escala horizontal
+## 2026-12-23 — El Doctor deja de acusar marcas buenas, y la base queda sana
 
-**Tareas:** F1-42 (F3-D adelantada) · **Commit/PR:** `feat/windage` · **Tarjeta:** sin tablero (F0-04)
+**Tareas:** F1-43, F1-45, F1-46, F1-47; F1-44 salvo el PR #9 · **Commit/PR:** rama `feat/solid-base` ·
+**Tarjeta:** sin tablero (F0-04)
 
 ### Que se hizo
 
-- Spec, diccionario, dominio, UX y errores primero: §4.1, RF-EQP-02, RF-MRK-01/04, RN-SGT-05,
-  RN-MRK-07; `SM-MARK-422-003` (mira sin escala horizontal) y `SM-MARK-422-004` (deriva fuera de
-  escala). Diseño en `docs/superpowers/specs/2026-11-23-windage-design.md`, plan en
-  `docs/superpowers/plans/2026-11-23-windage.md`.
-- Dominio: `WindageScale` y `windageAxisScale` (`right → down`, `left → up`) para reusar conversion,
-  limites y regla. Una direccion que no sea `right`/`left` es `DomainError`.
-- Schemas: `windageScale` con la misma forma y reglas que `scale` (factory comun);
-  `windageMm` opcional en la marca; `windageScaleChangeStrategy`; export `schemaVersion` 3.
-- API: la mira guarda `windageScale` (`null` en las viejas, por la opcion `nullable` del repositorio
-  de componentes); la marca valida y guarda `windageMm`; el cambio de escala corre por eje
-  (`axis: vertical | windage`) en la misma transaccion, y en el eje horizontal solo cuentan las
-  marcas con deriva.
-- PWA: bloque "Escala horizontal" en el formulario de mira (precargado con una copia de la vertical
-  hasta que el arquero lo toca; obligatorio en mira nueva; aviso en mira vieja); campo "Deriva" en la
-  hoja de marca (o link a cargar la escala); deriva en el HUD y bajo la lectura en la tabla; seccion
-  "03 · Deriva por marca" con la regla horizontal; deshacer y reemplazar llevan la deriva; columna de
-  deriva en el listado imprimible.
+- **Spec (F1-43):** la app es libre y gratuita, se trabaja por bloques, y cobro, landing y metas quedan en
+  pausa. Las metricas se miden sin meta (tambien en el script y el runbook).
+- **Doctor (F1-45):** de cerca la mira cambia de sentido, porque el ojo queda por encima de la flecha, y
+  marcas correctas salian como inconsistentes. Ahora no las juzga, las nombra y dice por que.
+- **Botones (F1-46):** fuera Viento, Clima y Estadisticas. Lo que no existe no se muestra.
+- **Papelera (F1-47):** al cambiar la unidad de una mira, las marcas y setups borrados siguen la misma
+  eleccion que los vivos: si vuelven, leen lo mismo.
+- **Dependencias (F1-44):** Mongoose 9, driver de Mongo 7.9 y el resto; `pnpm audit --prod` paso de 2 avisos
+  criticos y 4 altos a ninguno.
+- **Guardado lento (F1-44):** si el servidor contestaba tarde un guardado, la app devolvia al arquero a la
+  mira aunque ya estuviera en otra pantalla. Aparecio buscando el E2E caido del PR #9, pero no era eso.
+- **E2E "Distances" (F1-44):** el mismo sintoma del PR #9 se repitio en local, y la traza mostro la causa:
+  Vite transforma cada pantalla en su primera visita, y con la maquina cargada los tres pedidos en cadena
+  pasaron los 5 s. Ahora el servidor de desarrollo las prepara al arrancar (`server.warmup`). La
+  traza de la CI del PR #9 ya no estaba: que sea la misma causa es probable, no confirmado.
 
 ### Decisiones
 
+- Leerse igual es error desde 9 m, no 10: diez yardas son 9,144 m.
+- El boton del Doctor abre con 5 marcas en total, aunque algunas sean cercanas: la explicacion esta
+  adentro. Con la primera version quedaba bloqueado en `4/5` sin decir por que.
+- Mongoose 9 en vez de quedarse en 8: la 8 fija el driver con el aviso critico (ADR-009).
+- Los pasos de actualizacion con pipeline necesitan `updatePipeline: true` en Mongoose 9.
+
+### Verificado
+
+- Tres revisiones independientes de la rama (general, dominio y spec): sin fallas de aislamiento. Lo que
+  encontraron de este bloque esta corregido.
+- Doctor: 1000 arcos simulados por semilla (150 a 350 fps, paso 1 mm), entre 0 y 0,5 % con un par acusado.
+  Los dos sets reales dan lo mismo que antes. Es simulacion: no reemplaza sets reales.
+- axe y ancho de pagina en todas las pantallas a 360, 768 y 1440 px; capturas a 360 en claro y oscuro.
+- E2E completo a 360 y 1440: 49 pasan, 3 se saltean como antes. Lint, tipos, cobertura con sus umbrales,
+  build y formato en todos los paquetes.
+
+### Pendiente / deuda
+
+- **PR #9:** actualizarlo con `main` cuando este bloque este mergeado; antes, su CI falla por la auditoria.
+- **Restaurar un setup** cuya mira achico el rango puede traer marcas o deriva fuera de escala. Viene de
+  antes y la spec no dice que hacer: falta decidir entre rechazar y traer con aviso.
+- El Doctor ya no ve un error de pocos mm en la marca mas corta si esta entre 15 y 20 m, ni una lectura
+  copiada de la marca de al lado a 5 m (SIGHT-MATH §7).
+- Si un guardado falla cuando el arquero ya se fue de la pantalla, no se entera: lo cubre F4-03.
+
+## 2026-12-22 — El plan pasa a uso libre: primero el campo sin señal, despues hablar en centimetros
+
+**Tareas:** crea F1-43..F1-48, F2-01/02, F3-01..06, F4-01..06, F6-01..10, F6-12 y F6-13 · **Commit/PR:** rama
+`docs/field-plan` · **Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- Analisis del producto con la app libre y gratuita para arqueros amigos. Plan en siete bloques en
+  `docs/ACTION-PLAN.md` ("Mejoras para uso libre") y diseño con evidencia y formulas en
+  `docs/superpowers/specs/2026-12-22-mejoras-uso-libre-design.md`.
+
+### Decisiones (propuestas: faltan la aprobacion del autor y los ADR 014 a 017)
+
+- Lo offline (F4) pasa adelante de todo. F5 y F7 quedan en pausa; Statistics se cancela.
+- Compartir setups (F6-E, iba a ser F6-11) se descarta por decision del autor. El id no se reusa.
+- La tolerancia del Doctor pasa a cm **junto con** la curva fisica (F6-06), no antes: en simulacion,
+  hacerlo con la parabola actual baja de 85% a 45% la deteccion de errores de 24 cm.
+- El modelo de calculo no se toca hasta tener 8 sets reales (F6-12, F6-13).
+
+### Verificado
+
+- Sin señal: Playwright contra el build de produccion de `main` (`edc24fb`), 360 px.
+- Doctor, margen y recalibrado: simulacion contra el dominio compilado. El simulador comparte la forma
+  con la curva propuesta: la favorece.
+
+### Pendiente / deuda
+
+- La spec todavia no refleja el rumbo nuevo: es F1-43, la primera tarea.
+
+## 2026-11-23 — La mira tiene escala horizontal y cada setup guarda su deriva de base
+
+**Tareas:** F1-42 (F3-D adelantada) · **Commit/PR:** PR #8 (`feat/windage`) · **Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- Spec, diccionario, dominio, UX y errores primero: §4.1, RF-EQP-02, RF-MRK-04, RN-SGT-05,
+  RN-STP-08; `SM-STP-422-003` (la mira no tiene escala horizontal) y `SM-STP-422-004` (deriva fuera
+  de escala). Diseño en `docs/superpowers/specs/2026-11-23-windage-design.md`, plan en
+  `docs/superpowers/plans/2026-11-23-windage.md`.
+- Dominio: `WindageScale` y `windageAxisScale` (`right → down`, `left → up`) para reusar conversion,
+  limites y regla. Una direccion que no sea `right`/`left` es `DomainError`.
+- Schemas: `windageScale` en la mira, con la misma forma y reglas que `scale` (factory comun);
+  `windageMm` en el setup (`PATCH /setups/:id`, `null` lo borra); `windageScaleChangeStrategy`;
+  export `schemaVersion` 3.
+- API: la mira guarda `windageScale` (`null` en las viejas, por la opcion `nullable` del repositorio
+  de componentes); el setup valida y guarda `windageMm` contra la escala horizontal de su mira; el
+  cambio de escala corre por eje en la misma transaccion, y en el horizontal reescala la deriva de
+  los setups que usan la mira (los que no la tienen no cuentan).
+- PWA: bloque "Escala horizontal" en el formulario de mira (precargado con una copia de la vertical
+  hasta que el arquero lo toca; obligatorio en mira nueva; aviso en mira vieja); en la pantalla de la
+  mira, seccion "03 · Deriva del setup" con la regla horizontal (una sola marca) y "Editar deriva"
+  (hoja con el campo, deshacer); la deriva en el HUD para cualquier distancia; en el encabezado del
+  listado imprimible.
+
+### Decisiones
+
+- **Una sola deriva por setup**, no por marca (pedido del autor sobre el PR #8): la deriva de base
+  vale para todas las distancias y todos los sets de flechas del setup. La primera version (por
+  marca) se deshizo en la misma rama; sus codigos `SM-MARK-422-003/-004` nunca salieron.
 - La API acepta `windageScale: null`; lo obligatorio vive en el formulario (miras viejas e
   importacion del autor siguen andando). Sin migracion: el campo faltante se lee como `null`.
 - Sin "lado" ni centro: la deriva se muestra como el numero de la perilla.
 - Una sola eleccion de estrategia para las dos escalas (RN-SGT-05). Los 409 de mira no llevan el eje.
 - La deriva no se redondea a la resolucion al tipearla, igual que la lectura.
-- La columna de deriva se imprime solo si alguna fila la tiene.
 - El export no tiene lector propio: subir a la version 3 no cambia ningun import.
 
 ### Verificado
 
-- Dominio 262/262 (cobertura 99,76%), schemas 144/144, API 434/434 (cobertura ~96%), PWA 453/453.
+- Dominio 262/262 (cobertura 99,76%), schemas 144/144, API 434/434 (cobertura ~96%), PWA 452/452.
 - E2E 360 y 1440: 49 pasan, 3 se saltean como antes. El flujo critico ES/EN confirma la escala
-  horizontal precargada, anota la deriva a 20 m y la ve en la regla horizontal. Auditorias de axe,
-  contraste (dark y light) y desbordes pasan con la seccion nueva.
-- Revisores: `domain-reviewer` (una direccion invalida se trataba como `left`: corregido),
-  `spec-reviewer` (el 422-004 de la API se mostraba con la escala vertical: corregido; dos reglas
-  quedaron escritas en la spec), `security-reviewer` (sin problemas).
+  horizontal precargada, carga la deriva del setup una vez y la ve en la regla horizontal.
+  Auditorias de axe, contraste (dark y light) y desbordes pasan con la seccion nueva.
+- Revisores sobre la primera version: `domain-reviewer`, `spec-reviewer`, `security-reviewer` y una
+  revision final de toda la rama; lo que seguia aplicando se corrigio (direccion invalida, limites
+  del 422 con la escala horizontal, linea guia de etiquetas corridas en la regla horizontal).
 
 ### Pendiente / deuda
 
-- Ya existia y vale para los dos ejes: las marcas en la papelera no se reescalan al cambiar la escala
-  de la mira. Al restaurarlas pueden quedar en la escala vieja.
+- Si en una mira que ya tiene escala horizontal se borran todos sus campos, se guarda sin cambiarla
+  y sin avisar.
+- `SM-SGT-409-002/003` no dicen que escala fallo.
+- Ya existia y vale para los dos ejes: las marcas (y setups) en la papelera no se reescalan al
+  cambiar la escala de la mira.
 - Prueba al sol y con lector de pantalla de la regla horizontal en un telefono real.
 
 ---

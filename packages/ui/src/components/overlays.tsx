@@ -119,28 +119,20 @@ export type NavItemProps = {
   icon?: ReactNode;
   /** Number shown on the right (bows, sights, arrow sets). */
   count?: number | undefined;
-  /** Text for something not available yet ("Próximamente"). The item is disabled. */
-  badge?: string | undefined;
   onSelect?: (() => void) | undefined;
   current?: boolean | undefined;
 };
 
-/**
- * A drawer entry. A badged item stays focusable and announced as disabled, so a screen reader
- * user learns it exists and why it does nothing (RF-X-07).
- */
-export function NavItem({ label, icon, count, badge, onSelect, current }: NavItemProps) {
-  const unavailable = badge !== undefined;
+/** A drawer entry. Only for places that exist: what is not built is not listed (RF-X-07). */
+export function NavItem({ label, icon, count, onSelect, current }: NavItemProps) {
   return (
     <button
       type="button"
-      aria-disabled={unavailable || undefined}
       aria-current={current ? 'page' : undefined}
       style={touchTarget}
-      onClick={unavailable ? undefined : onSelect}
+      onClick={onSelect}
       className={cx(
-        'flex w-full items-center gap-3 rounded-sm border-l-4 px-3 text-left font-ui text-base',
-        unavailable ? 'cursor-not-allowed text-muted' : 'text-text hover:bg-raised',
+        'flex w-full items-center gap-3 rounded-sm border-l-4 px-3 text-left font-ui text-base text-text hover:bg-raised',
         current ? 'border-accent bg-raised font-semibold' : 'border-transparent',
       )}
     >
@@ -150,11 +142,7 @@ export function NavItem({ label, icon, count, badge, onSelect, current }: NavIte
         </span>
       ) : null}
       <span className="flex-1">{label}</span>
-      {badge ? (
-        <span className="rounded-sm border border-border px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.08em] text-muted uppercase">
-          {badge}
-        </span>
-      ) : count === undefined ? null : (
+      {count === undefined ? null : (
         <span className="font-mono text-muted tabular-nums">{count}</span>
       )}
     </button>

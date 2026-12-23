@@ -7,7 +7,7 @@ import {
 import type { Mark } from '@sight-mapper/schemas';
 import type { SightAnalysis } from '../sight/sight.logic.js';
 
-export type DoctorRowState = 'ok' | 'suspect' | 'secondary' | 'inconsistent';
+export type DoctorRowState = 'ok' | 'suspect' | 'secondary' | 'inconsistent' | 'unjudged';
 
 export type DoctorRow = {
   readonly id: string;
@@ -31,6 +31,8 @@ export type DoctorView = {
     { readonly id: string; readonly distanceM: number; readonly delta: number } | undefined;
   /** Pairs of neighbouring marks whose readings move the wrong way (from 2 marks). */
   readonly breaks: readonly { readonly fromM: number; readonly toM: number }[];
+  /** Distances too near for any check to say something about them (RN-CAL-07), nearest first. */
+  readonly unjudgedM: readonly number[];
 };
 
 /**
@@ -50,6 +52,7 @@ export function doctorView(
 
   const residual = new Map((report?.residuals ?? []).map((r) => [r.markId, r]));
   const secondary = new Set(report?.secondary ?? []);
+  const unjudged = new Set(report?.unjudged ?? []);
 
   const rows = sorted.map((mark): DoctorRow => {
     const r = residual.get(mark.id);
@@ -59,7 +62,9 @@ export function doctorView(
         ? 'suspect'
         : secondary.has(mark.id)
           ? 'secondary'
-          : 'ok';
+          : unjudged.has(mark.id)
+            ? 'unjudged'
+            : 'ok';
     return {
       id: mark.id,
       distanceM: mark.distanceM,
@@ -88,5 +93,6 @@ export function doctorView(
       const b = byId.get(pair.markIds[1]);
       return a === undefined || b === undefined ? [] : [{ fromM: a.distanceM, toM: b.distanceM }];
     }),
+    unjudgedM: sorted.filter((mark) => unjudged.has(mark.id)).map((mark) => mark.distanceM),
   };
 }

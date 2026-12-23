@@ -21,7 +21,6 @@ const PATHS = {
     </>
   ),
   arrow: <path d="M5 19L19 5M13 5h6v6M5 19v-4M5 19h4" />,
-  stats: <path d="M3 21h18M6 21V11M11 21V5M16 21v-7" />,
   settings: (
     <>
       <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
@@ -37,7 +36,6 @@ const PATHS = {
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" />,
   logout: <path d="M10 4H4v16h6M15 8l4 4-4 4M8 12h11" />,
   curve: <path d="M3 21h18M3 21V3M6 17c5 0 7-9 15-11" />,
-  wind: <path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3" />,
   doctor: <path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l2 2 4-4" />,
   print: <path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z" />,
   pin: <path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" />,

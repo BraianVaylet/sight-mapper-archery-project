@@ -54,6 +54,9 @@ Convertir a yardas, pulgadas, clicks o a la escala impresa de la mira ocurre afu
 | 3–4        | PCHIP                      | parabola anclada         | solo monotonia             |
 | ≥ 5        | PCHIP                      | parabola anclada         | monotonia + leave-one-out  |
 
+[+] (F1-45, §7) Para el leave-one-out cuentan solo las marcas de 15 m o mas. Si ademas ningun par se
+puede juzgar, el resultado es `insufficient` aunque haya marcas.
+
 Constantes en `packages/domain/src/constants.ts`:
 
 ```ts
@@ -63,6 +66,9 @@ export const CALC_MIN_MARKS_DOCTOR = 5;
 export const EXTRAPOLATION_WARN_RATIO = 0.25; // mas alla de 25% del rango medido: baja confianza
 export const DOCTOR_MIN_ABS_MM = 4;           // tolerancia de medicion por defecto ([~] el arquero la ajusta, §8.3); nunca menos que el quantum
 export const DOCTOR_ENDPOINT_FACTOR = 2.5;    // los extremos se predicen extrapolando: mas tolerancia
+export const DOCTOR_PARALLAX_M = 20;          // [+] un par (a, b) se juzga solo si a·b ≥ 20² (§7)
+export const DOCTOR_NEAR_M = 15;              // [+] mas cerca, fuera del leave-one-out (§8.2)
+export const DOCTOR_TIE_MIN_GAP_M = 9;        // [+] leerse igual es error desde esta diferencia (§7)
 export const MAX_DISTANCE_M = 300;
 ```
 
@@ -126,6 +132,43 @@ el de las lecturas. Cada par consecutivo `(i, i+1)` ordenado por distancia con
 `inconsistent` sobre **ambas** marcas. No se corrige nada: el modelo las honra igual (PCHIP pone
 tangente cero en el extremo) y la UI avisa.
 
+[~] **De cerca la fisica se da vuelta (RN-CAL-07, F1-45).** El ojo mira desde `h` por encima de la
+flecha. Sin rozamiento, con la mira a `R` del ojo y la flecha a velocidad `v`:
+
+```
+m(d) = m₀ + R · (h + g·d² / (2v²)) / d  =  m₀ + R·h / d + R·g·d / (2v²)
+```
+
+El primer termino baja con la distancia y el segundo sube: la mira cambia de sentido en
+`d₀ = v · √(2h / g)`. Para dos marcas `a < b`:
+
+```
+m(b) − m(a) = R · (b − a) · (g / (2v²) − h / (a·b))
+```
+
+que tiene el sentido esperado solo si `a·b > d₀²`. En 3000 arcos simulados de 150 a 350 fps, `d₀` llego
+a 17 m. Por eso:
+
+- cada marca se compara con la siguiente que cumpla `a·b ≥ DOCTOR_PARALLAX_M²` (400 m²), aunque haya
+  otra en el medio: 15 m no se compara con 20 (300) pero si con 30 (450). Desde 20 m es siempre la
+  vecina;
+- dos lecturas iguales son un hallazgo solo si las distancias difieren en `DOCTOR_TIE_MIN_GAP_M` o mas
+  (9 m, para que entren diez yardas = 9,144 m): mas cerca, con un arco rapido el paso de la mira
+  alcanza para explicarlo;
+- salen en `unjudged`, y la pantalla las nombra, las marcas que no entran al leave-one-out y tienen a
+  sus vecinas demasiado cerca. Estar en orden con una marca lejana no alcanza para darla por
+  revisada; estar al reves si es un hallazgo. Si no quedo nada que juzgar, el estado es
+  `insufficient`, nunca `ok`.
+
+**Lo que se deja de ver a cambio** (con la regla vieja saltaba, pero tambien acusaba marcas buenas):
+
+- un error de pocos mm en la marca mas corta, si esta entre 15 y 20 m: sus vecinas no la juzgan y, por ser
+  un extremo, el leave-one-out le tolera 10 mm (18 m con 6 mm de mas no se señala);
+- una lectura copiada de la marca de al lado a 5 m, que con un arco lento son 8 mm.
+
+Los arcos simulados (`packages/domain/test/sim.ts`) no reemplazan sets reales: fijan que la regla no
+acuse a la fisica, no que tan buena es para encontrar errores.
+
 ## 8. Mark Doctor (desde 5 marcas)
 
 ### 8.1 Por que leave-one-out
@@ -135,6 +178,9 @@ tira de la curva hacia si misma y esconde su propio residuo. Por eso cada marca 
 tendencia ajustada **sin ella**.
 
 ### 8.2 Algoritmo
+
+[~] Entran solo las marcas a `DOCTOR_NEAR_M` (15 m) o mas: ninguna parabola sigue el cambio de sentido
+de cerca (§7). `n` y los extremos se cuentan entre ellas.
 
 Para cada marca medida `i`:
 
@@ -162,6 +208,7 @@ type DoctorReport = {
   suspect?: { markId: string; residualMm: number; suggestion: 'reshoot' };
   secondary: string[];               // otros markId sobre el umbral
   monotonicity: { markIds: [string, string] }[];
+  unjudged: string[];                // [+] marcas que ningun control pudo mirar, por cercanas (§7)
 };
 ```
 
@@ -178,6 +225,7 @@ Lo que se midio (leave-one-out, 5 marcas):
 - Con umbral **absoluto** de 4 mm (extremos ×2.5): ningun falso positivo en los dos sets reales y 2 de 602
   con ruido uniforme de ±1.5 mm; detecta y señala la marca correcta en 12 de 12 errores interiores de ±10 mm
   y en 10 de 12 de ±5 mm; 6 de 12 con ±4 mm; 2 de 12 con ±3 mm.
+- [~] Desde F1-45 la monotonia no alcanza a la marca mas corta si esta a menos de 20 m (§7).
 - **Los extremos** se predicen extrapolando y con 5 marcas casi no se pueden juzgar por residuo: un error
   grande ahi lo detecta la monotonia (§7), no el residuo.
 

@@ -22,7 +22,7 @@ import {
   touchTarget,
 } from '@sight-mapper/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useState, type KeyboardEvent } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
@@ -34,6 +34,7 @@ import { calcFailureText } from './calc-failure.js';
 import { cachedMark, useMarkActions } from './marks.js';
 import type { MarkFormValues } from './mark-form.logic.js';
 import { MarkSheet } from './mark-sheet.js';
+import { WindageSheet } from './windage-sheet.js';
 import { Ruler, type RulerMark } from './ruler.js';
 import { useSightData } from './sight-data.js';
 import {
@@ -162,10 +163,13 @@ function SightView({
   const { t, locale, translate } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
   const nameOf = useSetupName();
   const { system, separator, arrowId, marksQuery, marks, scale, windageScale, analysis } =
     useSightData(setup, arrowParam);
   const actions = useMarkActions(setup.id, arrowId ?? '');
+  const updateSetup = setupHooks.useUpdate();
+  const [windageSheet, setWindageSheet] = useState<{ error?: string } | null>(null);
 
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -175,11 +179,11 @@ function SightView({
   const unit = t(system === 'metric' ? 'sight.distanceUnitMetric' : 'sight.distanceUnitImperial');
   const showDistance = (m: number) => formatDistance(m, system, locale, unit);
   const readingText = (r: Reading) => (r.ok ? formatReading(r.reading, scale, separator) : '—');
-  /** "Deriva 2,5" for a measured mark with a windage; nothing otherwise (it is never estimated). */
-  const windageText = (m: Mark | undefined) =>
-    m === undefined || m.windageMm === null || windageScale === null
+  /** "Deriva 2,5": the base windage of the setup, the same at every distance (F1-42). */
+  const windageText =
+    setup.windageMm === null || windageScale === null
       ? undefined
-      : t('sight.windage', { reading: showReading(m.windageMm, windageScale, separator) });
+      : t('sight.windage', { reading: showReading(setup.windageMm, windageScale, separator) });
 
   const selectedM = distanceParam ?? marks[0]?.distanceM;
   const selected = selectedM === undefined ? undefined : analysis.readingAt(selectedM);
@@ -192,6 +196,18 @@ function SightView({
       search: (previous: Record<string, unknown>) => ({ ...previous, ...search }),
       replace: true,
     });
+
+  /**
+   * Selects a mark the server has just answered for. With a slow signal the archer may be on another
+   * screen by then (or on their way to it), or looking at another arrow set: the selection must not
+   * bring them back, nor pick a distance of the other set.
+   */
+  const selectSaved = (d: number) => {
+    const here = router.buildLocation({ to: '/setups/$setupId', params: { setupId: setup.id } });
+    const { pathname, search } = router.latestLocation;
+    const shown = setup.arrowSets.find((a) => a.id === search.arrowSet) ?? setup.arrowSets[0];
+    if (pathname === here.pathname && shown?.id === arrowId) go({ d });
+  };
 
   /** Table order with the arrow keys: the next or previous mark becomes the selection. */
   const onTableKey = (event: KeyboardEvent) => {
@@ -222,22 +238,18 @@ function SightView({
       : []),
   ];
 
-  /** The windage ruler: measured marks with a windage only (F1-42). */
+  /** The windage ruler: the one base windage of the setup (F1-42). */
   const windageMarks: RulerMark[] =
-    windageScale === null
+    windageScale === null || setup.windageMm === null
       ? []
-      : marks.flatMap((m) =>
-          m.windageMm === null
-            ? []
-            : [
-                {
-                  id: m.id,
-                  reading: readingOf(m.windageMm, windageScale),
-                  measured: true,
-                  label: showDistance(m.distanceM),
-                },
-              ],
-        );
+      : [
+          {
+            id: 'windage',
+            reading: readingOf(setup.windageMm, windageScale),
+            measured: true,
+            label: t('sight.windageField'),
+          },
+        ];
 
   // --- saving: the list takes the change first (RF-X-04) --------------------------------------
   const units = { system, locale, scale };
@@ -246,7 +258,7 @@ function SightView({
     describeError(
       translate,
       error,
-      isApiError(error) && error.code === 'SM-MARK-422-004' && windageScale !== null
+      isApiError(error) && error.code === 'SM-STP-422-004' && windageScale !== null
         ? { ...units, scale: windageScale }
         : units,
     ).text;
@@ -255,6 +267,20 @@ function SightView({
     setUndoError(false);
     setToast({ message, undo });
   };
+
+  /** The base windage of the setup, saved at once and undoable like a mark (RF-X-04). */
+  async function saveWindage(windageMm: number | null) {
+    const before = setup.windageMm;
+    setWindageSheet(null);
+    try {
+      await updateSetup.mutateAsync({ id: setup.id, patch: { windageMm } });
+      remember(t('sight.windageSaved'), () =>
+        updateSetup.mutateAsync({ id: setup.id, patch: { windageMm: before } }),
+      );
+    } catch (error) {
+      setWindageSheet({ error: explain(error) });
+    }
+  }
 
   async function save(
     input: CreateMark,
@@ -270,7 +296,7 @@ function SightView({
           input: { ...input, replace },
           idempotencyKey: actions.newIdempotencyKey(),
         });
-        go({ d: saved.distanceM });
+        selectSaved(saved.distanceM);
         remember(t('mark.saved'), () => actions.remove({ id: saved.id }));
       } else {
         const before = mark;
@@ -279,20 +305,18 @@ function SightView({
           patch: {
             distanceM: input.distanceM,
             scaleValueMm: input.scaleValueMm,
-            windageMm: input.windageMm ?? null,
             note: input.note ?? null,
             measuredAt: input.measuredAt,
             ...(replace ? { replace: true } : {}),
           },
         });
-        go({ d: saved.distanceM });
+        selectSaved(saved.distanceM);
         remember(t('mark.updated'), () =>
           actions.update({
             id: saved.id,
             patch: {
               distanceM: before.distanceM,
               scaleValueMm: before.scaleValueMm,
-              windageMm: before.windageMm,
               note: before.note ?? null,
               measuredAt: before.measuredAt,
             },
@@ -433,13 +457,9 @@ function SightView({
                       selectedMark !== undefined && analysis.inconsistentIds.has(selectedMark.id)
                     }
                   />
-                  {selected.ok &&
-                  selected.kind === 'measured' &&
-                  windageText(selectedMark) !== undefined ? (
-                    <span className="font-mono text-sm font-medium text-mark">
-                      {windageText(selectedMark)}
-                    </span>
-                  ) : null}
+                  {windageText === undefined ? null : (
+                    <span className="font-mono text-sm font-medium text-mark">{windageText}</span>
+                  )}
                   {selected.ok && selected.lowConfidence ? (
                     <span className="font-ui text-sm text-warning">{t('sight.lowConfidence')}</span>
                   ) : null}
@@ -560,11 +580,6 @@ function SightView({
                             </th>
                             <td className="py-1 pr-1 font-mono text-lg font-medium text-mark tabular-nums">
                               {readingText(reading)}
-                              {windageText(m) === undefined ? null : (
-                                <span className="block font-mono text-xs font-medium text-muted">
-                                  {windageText(m)}
-                                </span>
-                              )}
                             </td>
                             <td className="py-1 pr-1">
                               <ReadingBadge
@@ -649,16 +664,18 @@ function SightView({
                         label={t('sight.windageRulerLabel')}
                         formatValue={(value) => formatReading(value, windageScale, separator)}
                         lengthPx={300}
-                        selectedId={selectedMark?.id}
-                        onSelect={(id) => {
-                          const picked = marks.find((m) => m.id === id);
-                          if (picked !== undefined) go({ d: picked.distanceM });
-                        }}
                       />
                     </div>
                     {windageMarks.length === 0 ? (
-                      <p className="font-ui text-sm text-muted">{t('sight.windageNone')}</p>
+                      <p className="font-ui text-sm text-muted">{t('sight.windageEmpty')}</p>
                     ) : null}
+                    <Button
+                      variant="secondary"
+                      className="self-start"
+                      onClick={() => setWindageSheet({})}
+                    >
+                      {t('sight.windageEdit')}
+                    </Button>
                   </>
                 )}
               </SectionCard>
@@ -698,20 +715,6 @@ function SightView({
                 badge="0/1"
               />
             )}
-            {/* Wind and weather, not built yet: one cell, both named (RF-X-07, D-1). */}
-            <button
-              type="button"
-              aria-disabled="true"
-              className={cx(ACTION_TOOL_CLASS, 'cursor-not-allowed text-muted')}
-            >
-              <Icon name="wind" />
-              <span className="leading-4">
-                <span>{t('sight.wind')}</span> · <span>{t('sight.weather')}</span>
-              </span>
-              <span className="font-mono text-[11px] font-semibold tracking-[0.06em] uppercase">
-                {t('sight.soonShort')}
-              </span>
-            </button>
           </>
         }
         primary={
@@ -743,14 +746,23 @@ function SightView({
           error={sheet.error}
           ids={{ setupId: setup.id, arrowSetId: arrowId }}
           scale={scale}
-          windageScale={windageScale}
-          sightId={setup.sight.id}
           system={system}
           onClose={() => setSheet(null)}
           onSubmit={(input, values) => void save(input, values, sheet.mark)}
           onDelete={
             sheet.mark === undefined ? undefined : () => void removeMark(sheet.mark as Mark)
           }
+        />
+      )}
+
+      {windageSheet === null || windageScale === null ? null : (
+        <WindageSheet
+          key={windageSheet.error ?? 'windage'}
+          windageMm={setup.windageMm}
+          windageScale={windageScale}
+          error={windageSheet.error}
+          onClose={() => setWindageSheet(null)}
+          onSubmit={(windageMm) => void saveWindage(windageMm)}
         />
       )}
 

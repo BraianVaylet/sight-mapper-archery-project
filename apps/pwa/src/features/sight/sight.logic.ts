@@ -175,7 +175,10 @@ export function analyse(
   };
 }
 
-/** What the Doctor tool says about itself: ready from five marks, `N/5` before (UX-UI §4.2). */
+/**
+ * What the Doctor tool says about itself: ready from five marks, `N/5` before (UX-UI §4.2). Near ones
+ * count here too: the Doctor's own screen says which it cannot judge, and why (RN-CAL-07).
+ */
 export const doctorProgress = (count: number) => ({
   ready: count >= CALC_MIN_MARKS_DOCTOR,
   have: Math.min(count, CALC_MIN_MARKS_DOCTOR),

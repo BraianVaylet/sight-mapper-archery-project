@@ -35,7 +35,10 @@ export function createMarkUseCases(deps: MarkUseCasesDeps) {
       await repository.softDelete(id, expectedVersion, clock.now());
     },
 
-    /** "Deshacer": within 30 days, and only if the distance has not been taken again. */
+    /**
+     * "Deshacer": within 30 days, only if the distance has not been taken again and the mark is
+     * still on the scale of the sight, whose range may have changed meanwhile (RN-SGT-04).
+     */
     async restore(userId: string, id: string): Promise<Mark> {
       const repository = marks.forUser(userId);
       const trashed = await repository.findInTrash(id);
@@ -44,12 +47,14 @@ export function createMarkUseCases(deps: MarkUseCasesDeps) {
       if (Temporal.Instant.compare(now, trashed.deletedAt.add({ hours: TRASH_DAYS * 24 })) > 0) {
         throw new AppError('SM-MARK-410-001', { deletedAt: trashed.deletedAt.toString() });
       }
+      const setup = await checks.setupOf(userId, trashed.setupId);
       const taken = await repository.findAtDistance(
         trashed.setupId,
         trashed.arrowSetId,
         trashed.distanceM,
       );
       if (taken !== null) throw duplicateDistance(taken);
+      await checks.onScale(userId, setup, trashed.scaleValueMm);
       return repository.restore(id, now);
     },
   };

@@ -23,6 +23,11 @@ esten mal medidas.
 calculo. El modelo pasa **exacto** por cada marca medida; todo lo calculado se muestra **siempre**
 como estimado. → [ADR-001](../adr/001-empirical-first.md)
 
+[+] **Libre y gratuita (2026-12-23).** La app no se comercializa: la usan arqueros amigos, sin cobro,
+planes ni limites. Lo que la distingue es **hablar en centimetros sobre el blanco**: decir cuanto
+mover la mira segun donde pego la flecha y cuanto se le puede errar a cada estimacion (bloque 4,
+§15). → [diseño](../superpowers/specs/2026-12-22-mejoras-uso-libre-design.md)
+
 El problema que resuelve:
 
 - El arquero cambia de configuracion seguido y tiene mas de un set de flechas: cada cambio obliga a
@@ -40,13 +45,16 @@ El problema que resuelve:
 
 ## 2. Objetivos y metricas
 
-| Objetivo                                                          | Metrica                                                       | Meta MVP          |
+[~] Con la app libre y gratuita, las metricas **se miden, sin meta**: sirven para saber que arreglar,
+no para decidir si se sigue.
+
+| Objetivo                                                          | Metrica                                                       | Meta              |
 | ----------------------------------------------------------------- | ------------------------------------------------------------- | ----------------- |
-| Reemplazar el papelito                                            | Arqueros con ≥ 1 setup y ≥ 2 marcas medidas a los 7 dias      | ≥ 50% de altas    |
-| Activacion del calculo                                            | Setups que llegan a 5 marcas medidas (Mark Doctor)            | ≥ 30% de setups   |
-| Consulta rapida en el campo                                       | Tiempo de abrir la app a ver la marca (acceso rapido)         | < 3 s en 4G       |
+| Reemplazar el papelito                                            | Arqueros con ≥ 1 setup y ≥ 2 marcas medidas a los 7 dias      | ~~≥ 50% de altas~~ [~] se mide, sin meta |
+| Activacion del calculo                                            | Setups que llegan a 5 marcas medidas (Mark Doctor)            | ~~≥ 30% de setups~~ [~] se mide, sin meta |
+| Consulta rapida en el campo                                       | Tiempo de abrir la app a ver la marca (acceso rapido)         | < 3 s en 4G; [+] tambien sin señal (F4) |
 | Detectar marcas mal medidas a tiempo                              | Marcas señaladas por el Doctor que el arquero re-mide         | se mide, sin meta |
-| Que pague una suscripcion barata (post-MVP)                       | Conversion trial → pago                                       | fuera del MVP     |
+| ~~Que pague una suscripcion barata (post-MVP)~~                   | ~~Conversion trial → pago~~                                   | [~] en pausa: no se cobra |
 
 ## 3. Usuarios
 
@@ -67,9 +75,9 @@ de **compuesto** (target, campo, 3D o caza) que ya calibra su mira a mano.
   archivado, borrado protegido.
 - Setups: arco + mira + 1..N sets de flechas. Favoritos y acceso rapido.
 - Marcas: carga manual, edicion, borrado con deshacer.
-- [+] **Deriva por marca** (F1-42, adelantada de F3): la mira tiene escala horizontal ademas de la
-  vertical, y cada marca puede anotar su deriva real para volver a ella despues de corregir por
-  viento. Solo se registra: no se estima.
+- [+] **Deriva** (F1-42, adelantada de F3): la mira tiene escala horizontal ademas de la vertical, y
+  cada setup anota **una sola** deriva de base que vale para todas sus distancias y sets de
+  flechas, para volver a ella despues de corregir por viento. Solo se registra: no se estima.
 - Calculo escalonado: interpolacion (2 marcas), extrapolacion (3), **Mark Doctor** (5).
 - Distancias intermedias con paso configurable, consulta de distancia libre, curva.
 - **Sistema imperial** (yardas) y metrico, escalas en mm, cm, pulgadas, clicks o escala impresa.
@@ -77,13 +85,23 @@ de **compuesto** (target, campo, 3D o caza) que ya calibra su mira a mano.
 - Tema **dark y light**.
 - Listado imprimible de distancias (no es el tape: es la "hoja de papelito").
 - PWA instalable, version visible y aviso de nueva version.
-- Botones Wind, Weather y la entrada Statistics **visibles y deshabilitados** ("Proximamente").
+- ~~Botones Wind, Weather y la entrada Statistics **visibles y deshabilitados** ("Proximamente").~~
+  [~] Lo que no existe no se muestra (RF-X-07, F1-46).
 
 ### 4.2 Despues del MVP (roadmap, §15)
 
-MAKER (tape PDF a escala real), corte por angulo, presets de rondas, correccion por viento/clima ~~y
-deriva~~ [~] (la deriva por marca entro al MVP, §4.1), recurvo, offline-first, monetizacion, landing, semilla balistica, motor de condiciones,
-comparar sets, historial, compartir con coach.
+~~MAKER (tape PDF a escala real), corte por angulo, presets de rondas, correccion por viento/clima y
+deriva, recurvo, offline-first, monetizacion, landing, semilla balistica, motor de condiciones,
+comparar sets, historial, compartir con coach.~~
+
+[~] (2026-12-23; la deriva de base ya entro al MVP, §4.1)
+
+- **Planificado:** offline-first, corregir desde el impacto, margen de cada estimacion, recalibrar
+  despues de un cambio de equipo, historial de cada marca, rondas, tarjeta de bolsillo, recurvo, corte
+  por angulo, tape PDF a escala real.
+- **En pausa, sin fecha:** monetizacion, landing, lanzamiento publico, correccion por viento y clima,
+  semilla balistica, motor de condiciones, comparar sets, editor de tapes.
+- **Cancelado:** compartir setups (con un coach o entre arqueros) y Statistics.
 
 ### 4.3 Fuera de alcance, en cualquier fase
 
@@ -132,11 +150,17 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RF-X-04** Las acciones sobre marcas son **optimistas**, con deshacer y mensaje de error tipado.
 - **RF-X-05** Medido y estimado se distinguen **siempre**, en pantalla y en papel.
 - **RF-X-06** Toda entidad muestra su fecha de ultima edicion.
-- **RF-X-07** Funcionalidades futuras visibles en el diseño se muestran deshabilitadas con badge
-  "Proximamente" y no disparan ninguna accion.
+- **RF-X-07** ~~Funcionalidades futuras visibles en el diseño se muestran deshabilitadas con badge
+  "Proximamente" y no disparan ninguna accion.~~ [~] Lo que no existe **no se muestra**. Una
+  herramienta que existe y todavia no se puede usar se ve deshabilitada y dice que le falta (`3/5`).
 - [+] **RF-X-08** Con sesion, el logo y el nombre de la cabecera son un link al Home (`/`) desde
   cualquier pantalla: la cabecera es una sola y el logo esta siempre (no hay "Volver" en su
   lugar). Sin sesion no son link.
+- [+] **RF-X-09** (F4-02, sin construir) La app abre y muestra las marcas **sin señal**, con la sesion
+  guardada. Un error de red nunca tapa datos que ya estaban en pantalla.
+- [+] **RF-X-10** (F4-03, F4-04, sin construir) Una marca o una deriva guardada sin señal queda **en
+  cola** en el telefono, se ve como pendiente y se envia sola al volver la señal. Nunca parece
+  guardada en el servidor si no lo esta.
 
 ### 6.2 `account`
 
@@ -194,17 +218,17 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 ### 6.5 `calculator/manual` (marcas)
 
 - **RF-MRK-01** Cargar una marca: distancia (en la unidad ~~del arquero~~ [~] de la seccion marcas) y lectura (en la escala de
-  la mira), nota opcional y fecha de medicion (default: ahora). [+] Deriva opcional, leida en la
-  escala horizontal de la mira; solo se ofrece si la mira la tiene.
+  la mira), nota opcional y fecha de medicion (default: ahora).
 - **RF-MRK-02** Una distancia repetida para el mismo (setup, set de flechas) es un **conflicto
   explicito**: el arquero elige reemplazar la anterior o cancelar.
 - **RF-MRK-03** Editar y borrar marcas; el borrado se puede deshacer.
 - **RF-MRK-04** Pantalla de la mira: encabezado (mira, arco), selector de set de flechas, lectura
   grande de la distancia seleccionada, **regla** con las marcas en su posicion exacta, tabla
   distancia → lectura, boton de nueva marca siempre alcanzable con el pulgar. [+] Una segunda
-  **regla horizontal** con la deriva de las marcas medidas; la deriva tambien en la lectura grande,
-  en la tabla (bajo la lectura) y en el listado imprimible. Una distancia calculada no muestra deriva.
-  La columna de deriva del listado se imprime solo si alguna fila tiene deriva.
+  **regla horizontal** con la deriva del setup (una sola marca), que se carga y edita desde ahi con
+  deshacer; la deriva tambien en la lectura grande (vale para cualquier distancia) y en el
+  encabezado del listado imprimible.
+- [+] **RF-MRK-05** (F6-01, sin construir) Cada marca recuerda sus valores anteriores, con fecha.
 
 ### 6.6 `calculator/auto` y `calculator/doctor`
 
@@ -215,7 +239,7 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   | 0–1    | Solo lo medido. Aviso de progreso                                        |
   | ≥ 2    | Intermedias **dentro** del rango medido (PCHIP) · chequeo de monotonia   |
   | ≥ 3    | Extrapolacion **fuera** del rango (parabola anclada)                     |
-  | ≥ 5    | **Mark Doctor** (residuos leave-one-out)                                 |
+  | ≥ 5    | **Mark Doctor** (residuos leave-one-out). [+] Cuentan las de 15 m o mas (RN-CAL-07) |
 
 - **RF-CAL-02** Distancias intermedias entre un minimo y un maximo elegidos por el arquero, con paso
   de 1, 2, 5 o 10 (m o yd). Default: rango medido, paso 5.
@@ -226,7 +250,8 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RF-CAL-05** **Mark Doctor**: señala la marca que probablemente este mal medida, con su magnitud
   en la escala de la mira y la sugerencia de volver a tirar esa distancia. Nunca corrige ni borra.
 - **RF-CAL-06** Chequeo de monotonia: si una distancia mas larga tiene la mira "mas arriba" que una
-  mas corta, se avisa en ambas marcas.
+  mas corta, se avisa en ambas marcas. [+] Salvo que esten demasiado cerca para juzgarlas
+  (RN-CAL-07): el Doctor dice cuales no juzga y por que.
 - **RF-CAL-07** Las lecturas se muestran redondeadas al **quantum** de la mira (lo que el arquero
   puede fijar), en el formato numerico del idioma.
 - **RF-CAL-08** Listado imprimible de distancias: setup, set de flechas, fecha, tabla distancia →
@@ -235,6 +260,14 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   calcula el umbral (RN-CAL-06) y deja cambiar la **tolerancia base** del arquero, global para todos
   sus setups, con "Volver al valor por defecto". Sin cambio, vale la calibrada. El diagnostico sigue
   dentro de cada setup (`/setups/:id/doctor`).
+- [+] **RF-CAL-10** (F6-03, sin construir) **Corregir por impacto**: el arquero indica donde pego el
+  centro del grupo y la app dice cuanto mover la mira y la lectura nueva.
+- [+] **RF-CAL-11** (F6-05, sin construir) Toda lectura estimada muestra su **margen en centimetros**
+  sobre el blanco.
+- [+] **RF-CAL-12** (F6-05, sin construir) La app sugiere la proxima distancia a tirar: la que mas baja
+  el margen.
+- [+] **RF-CAL-13** (F6-10, sin construir) **Recalibrar**: despues de un cambio de equipo, 1 o 2 tiros
+  ajustan toda la tabla, y la anterior se conserva.
 
 ## 7. Reglas de negocio
 
@@ -269,8 +302,12 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RN-SGT-04** Cambiar `unit` o `unitSizeMm` de una mira con marcas exige `strategy`:
   `keepReadings` (default: las lecturas que el arquero anoto se conservan y se recalculan los mm) o
   `keepPositions` (la posicion fisica se conserva y cambian las lecturas). Sin `strategy`, 409.
-- [+] **RN-SGT-05** RN-SGT-01..04 valen igual para `windageScale`, sobre la deriva de las marcas
-  (`windageScaleChangeStrategy`); las marcas sin deriva no cuentan. Cargarla por primera vez no
+  [+] (F1-47) **La papelera sigue a la escala:** la estrategia elegida vale tambien para las marcas y
+  setups borrados que usan la mira, para que vuelvan leyendo lo mismo. No cuentan para la pregunta ni
+  para el rango. Si no queda ninguna marca viva no se pregunta nada y, sin `strategy`, rige `keepReadings`. Restaurar una
+  marca que quedo fuera de la escala responde 422 `SM-MARK-422-001`.
+- [+] **RN-SGT-05** RN-SGT-01..04 valen igual para `windageScale`, sobre la deriva de los setups
+  que usan la mira (`windageScaleChangeStrategy`); los setups sin deriva no cuentan. Cargarla por primera vez no
   pide estrategia. Una vez cargada no vuelve a `null`. La PWA pide **una sola** eleccion ("que
   conservar") y la manda para las dos escalas: el arquero elige que conservar, no un eje.
 
@@ -286,15 +323,16 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
 - **RN-STP-06** Borrar un setup hace soft delete del setup y de sus marcas en una transaccion. Se
   restaura dentro de 30 dias; despues, el job de purga lo elimina.
 - **RN-STP-07** Acceso rapido: a lo sumo uno por arquero. Si su setup se borra, se limpia.
+- [+] **RN-STP-08** `setup.windageMm` es la deriva de base del setup: una sola, para todas las
+  distancias y sets de flechas (`null` = sin anotar). Si viene, la mira tiene que tener
+  `windageScale` (si no, 422 `SM-STP-422-003`) y caer dentro de ella (si no, 422 `SM-STP-422-004`).
+  Se cambia por `PATCH /setups/:id` con `If-Match`. No se estima ni entra al calculo.
 
 ### 7.4 Marcas
 
 - **RN-MRK-01** `0 < distanceM ≤ 300`.
 - **RN-MRK-02** `scaleValueMm ∈ [sight.scaleMinMm, sight.scaleMaxMm]`, verificado leyendo la mira
   en la misma operacion.
-- [+] **RN-MRK-07** `windageMm` es opcional (`null` = sin anotar). Si viene, la mira tiene que
-  tener `windageScale` (si no, 422 `SM-MARK-422-003`) y caer dentro de ella (si no, 422
-  `SM-MARK-422-004`). La deriva **no se estima** ni se usa en el calculo.
 - **RN-MRK-03** El `arrowSetId` de la marca pertenece al setup.
 - **RN-MRK-04** Unica por `(setupId, arrowSetId, distanceM)` entre las no borradas. Repetida → 409
   con el id existente; el cliente puede reenviar con `replace: true`.
@@ -321,6 +359,22 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   ya se señalan marcas buenas (SIGHT-MATH §8.3): se permite, y la pantalla lo advierte. En una mira
   sin `unitSizeMm` (factor nominal 1, UNIDADES §3) la tolerancia rige en unidades de su escala. El
   factor de los extremos no se configura. → [ADR-013](../adr/013-doctor-tolerance-per-archer.md)
+- [+] **RN-CAL-07** (F1-45) **El Doctor no juzga lo que esta demasiado cerca.** El ojo mira desde
+  arriba de la flecha: hasta cierta distancia (mediana 11 m, maximo 17 m en 3000 arcos simulados) la
+  mira sube en vez de bajar, y dos marcas correctas pueden leerse al reves o igual. Por eso:
+  - dos marcas `(a, b)` se comparan solo si `a·b ≥ 400` (20 m al cuadrado). Cada una se compara con la
+    siguiente que lo cumpla, aunque haya otra en el medio;
+  - leerse igual es error solo si las distancias difieren en 9 m o mas (diez yardas son 9,144 m): mas
+    cerca, con un arco rapido el paso de la mira alcanza para explicarlo;
+  - las marcas a menos de 15 m (al centimetro) no entran a la comparacion con la tendencia ni cuentan
+    para las 5 que esa comparacion necesita.
+
+  El boton del Doctor se habilita con 5 marcas en total, y la pantalla dice cuanto pudo revisar. Nombra
+  las marcas que no juzga: las que no entran a la tendencia, tienen demasiado cerca a sus vecinas y no
+  estan en un par acusado. Si no puede juzgar ninguna, lo dice: nunca "tus marcas son consistentes".
+  → SIGHT-MATH §7
+- [+] **RN-CAL-08** (F6-04, sin construir) El margen de una estimacion combina el error de medir una
+  marca y el desacuerdo con una segunda curva. Lo medido no lleva margen.
 
 ## 8. Modelo de datos (resumen)
 
@@ -465,19 +519,35 @@ auth 85% · equipo, account 80% · UI generica 50% · **global ≥ 80%**.
 
 ## 15. Roadmap
 
-🔴 **Regla de corte:** ninguna fase arranca sin que la anterior este en produccion y usada por gente
-real. Se detalla en tareas solo la fase en curso y la siguiente.
+🔴 **Regla de corte:** ~~ninguna fase arranca sin que la anterior este en produccion y usada por gente
+real. Se detalla en tareas solo la fase en curso y la siguiente.~~ [~] **El bloque 4 no arranca sin que
+el 3 este en uso** por arqueros amigos.
+
+[+] Desde el 2026-12-23 se trabaja **por bloques**, no por fases; las tareas conservan el id de su fase.
+
+| Bloque | Que gana el arquero |
+| ------ | ------------------- |
+| 1 · Base sana | El Doctor deja de acusar marcas buenas |
+| 2 · Sin señal | La app abre y guarda en el campo, siempre |
+| 3 · Entrega a amigos | Ya la pueden usar |
+| 4 · En centimetros | Corregir desde el impacto y saber cuanto se le erra |
+| 5 · Recalibrar | Un cambio de equipo cuesta 1 o 2 tiros |
+| 6 · Dia a dia | Rondas, tarjeta de bolsillo, recurvo, angulo |
+| 7 · Con datos reales | Mejor calculo con pocas marcas; tape imprimible |
+
+Las fases quedan como mapa de temas. **F5 y F7 estan en pausa**, igual que viento y clima (F3) y la
+semilla balistica, el motor de condiciones y comparar sets (F6). Compartir con coach (F6) se cancelo.
 
 | Fase   | Nombre                 | Contenido                                                                                     |
 | ------ | ---------------------- | --------------------------------------------------------------------------------------------- |
 | **F0** | Fundaciones            | Monorepo, tooling, CI, docs, dominio puro con tests, API y PWA esqueleto, Mongo, auth, Railway |
 | **F1** | MVP — Calculator       | Todo §4.1                                                                                     |
 | F2     | MAKER                  | Tape PDF a escala real, calibracion de impresora, editor de forma/tamaño (desktop)            |
-| F3     | Campo                  | Corte por angulo (inclinometro), presets de rondas, correccion manual viento/clima, ~~deriva~~ [~] (deriva por marca: F1-42), recurvo |
+| F3     | Campo                  | Corte por angulo (inclinometro), presets de rondas, correccion manual viento/clima, ~~deriva~~ [~] (deriva de base: F1-42), recurvo |
 | F4     | Offline-first          | Cola de escritura, sync, deteccion de escritura obsoleta en la UI                             |
-| F5     | Monetizacion y landing | Entitlements, pasarelas detras de adaptador, trial, landing con precios                       |
-| F6     | Diferenciacion         | Semilla balistica, motor de condiciones aprendido, comparar sets, historial, compartir con coach |
-| F7     | Salida al mercado      | Legales, Sentry, analytics cookieless, restore probado, lanzamiento (CBA, liga bahiense, ArcheryTalk, r/Archery) |
+| F5     | Monetizacion y landing | [~] **En pausa.** Entitlements, pasarelas detras de adaptador, trial, landing con precios     |
+| F6     | Diferenciacion         | Semilla balistica, motor de condiciones aprendido, comparar sets, historial, ~~compartir con coach~~ |
+| F7     | Salida al mercado      | [~] **En pausa** (el restore probado va en F0-20). Legales, Sentry, analytics cookieless, restore probado, lanzamiento (CBA, liga bahiense, ArcheryTalk, r/Archery) |
 
 Plan de tareas: [ACTION-PLAN.md](../ACTION-PLAN.md).
 
@@ -485,12 +555,14 @@ Plan de tareas: [ACTION-PLAN.md](../ACTION-PLAN.md).
 
 | Riesgo                                       | Prob. | Impacto | Mitigacion                                                                         |
 | -------------------------------------------- | ----- | ------- | ---------------------------------------------------------------------------------- |
-| Activacion baja: pocos llegan a 2–5 marcas   | media | alto    | Escalonado 2/3/5; onboarding guiado; semilla balistica en F6. Se mide desde el dia uno |
+| Activacion baja: pocos llegan a 2–5 marcas   | media | alto    | Escalonado 2/3/5; onboarding guiado; ~~semilla balistica en F6~~ [~] sugerir la proxima distancia (RF-CAL-12). Se mide, sin meta |
 | El math se rompe al reescribirlo desde cero  | media | critico | TDD + tests de propiedades + casos de los datos reales del autor como fixtures     |
 | Escalas de mira raras no encajan en el modelo| media | medio   | `custom` con `unitSizeMm`; feedback de usuarios reales en F1                        |
 | El i18n toca todo                            | media | medio   | Desde F0, claves tipadas: una clave inventada es error de compilacion             |
-| Alcance vertical, mercado chico              | alta  | medio   | Decision tomada. Precio bajo, volumen global, ES+EN (nadie mas lo tiene)           |
-| Cobrar desde Argentina (F5)                  | alta  | alto    | Adaptador por proveedor; evaluar Merchant of Record antes de F5                    |
+| Alcance vertical, mercado chico              | alta  | ~~medio~~ [~] bajo | ~~Decision tomada. Precio bajo, volumen global, ES+EN (nadie mas lo tiene)~~ [~] No se vende: alcanza con que les sirva a los amigos que la usan |
+| ~~Cobrar desde Argentina (F5)~~              | —     | —       | [~] En pausa: no se cobra                                                          |
+| [+] Una marca cargada sin señal se pierde    | alta  | alto    | Hoy pasa si se cierra la app antes de volver la señal. Bloque 2 (RF-X-09, RF-X-10) |
+| [+] Un numero calculado se toma por exacto   | media | alto    | Margen en cm (RF-CAL-11); el modelo no cambia hasta tener 8 sets reales            |
 | Dependencia de Google OAuth                  | baja  | medio   | Email + password siempre disponible                                               |
 
 ## 17. Decisiones abiertas
@@ -509,7 +581,8 @@ Plan de tareas: [ACTION-PLAN.md](../ACTION-PLAN.md).
    con 5 marcas tapa al error (SIGHT-MATH §8.3). Provisorio: son 2 sets; recalibrar con mas datos.
    [+] Desde 2026-11-17 la tolerancia base es ajustable por el arquero (RN-CAL-06); los 4 mm quedan
    como default, y recalibrar cambia solo el default.
-4. **Merchant of Record** (F5): Lemon Squeezy o Paddle vs Stripe + Mercado Pago.
+4. ~~**Merchant of Record** (F5): Lemon Squeezy o Paddle vs Stripe + Mercado Pago.~~ [~] Cerrada el
+   2026-12-23: la app es libre y gratuita, no se cobra.
 5. **Portugues:** preparado por ADR-004, no abierto. Se decide con datos de trafico.
 6. **Reloj o widget:** una PWA no puede. Se evalua despues de F7 si aparece demanda.
 
@@ -542,7 +615,7 @@ doctor.status          : insufficient | ok | suspect | inconsistent
 | Residuos contra la parabola total               | Residuos **leave-one-out** + monotonia        | Un outlier no esconde su propio residuo       |
 | Tres apps (api, pwa, landing)                   | Dos en el MVP (api, pwa)                      | Landing es F5                                 |
 | `Idempotency-Key` solo en cola offline          | En todo `POST` desde F0                       | El wire no cambia cuando llegue offline (F4)  |
-| [+] Deriva en F3                                | Deriva por marca en el MVP (F1-42)            | Volver al valor real tras corregir por viento |
+| [+] Deriva en F3                                | Deriva de base por setup en el MVP (F1-42)    | Volver al valor real tras corregir por viento |
 
 ## 20. Criterios transversales (DoR / DoD)
 

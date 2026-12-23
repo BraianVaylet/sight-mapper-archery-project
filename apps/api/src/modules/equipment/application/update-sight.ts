@@ -58,7 +58,11 @@ export function createUpdateSight(deps: UpdateSightDeps) {
     if (!meaningChanged && !rangeChanged) return null;
 
     const marks = await deps.marks.count(userId, sightId, axis);
-    if (marks === 0) return null;
+    if (marks === 0) {
+      // Nobody to ask, but what is in the trash must read the same if it comes back (RN-SGT-04).
+      if (!meaningChanged) return null;
+      return { from, to, strategy: strategy ?? 'keepReadings', axis, meaningChanged };
+    }
     if (meaningChanged && strategy === undefined) {
       throw new AppError('SM-SGT-409-003', { marks });
     }
