@@ -25,7 +25,7 @@ export async function updateWithVersion<T extends Versioned>(
   };
   const updated = await model
     .findOneAndUpdate(filter as never, next as never, {
-      new: true,
+      returnDocument: 'after',
       ...(session ? { session } : {}),
     })
     .lean();

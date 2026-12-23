@@ -49,15 +49,14 @@ export function isolationPlugin(schema: Schema): void {
     }
   });
 
-  // Callback-style hook (it receives the docs): it must call `next()` or the insert hangs.
-  schema.pre('insertMany', function (next, docs: unknown) {
+  // Mongoose 9 passes the docs as the first argument (there is no `next` callback any more).
+  schema.pre('insertMany', function (docs: unknown) {
     const list = Array.isArray(docs) ? docs : [docs];
     for (const doc of list) {
       if (!isScoped((doc ?? {}) as Record<string, unknown>)) {
         throw new AppError('SM-CORE-500-002', { operation: 'insertMany' });
       }
     }
-    next();
   });
 
   schema.pre('aggregate', function () {

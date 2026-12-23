@@ -13,7 +13,7 @@
 | Runtime       | Node 22 LTS                                                                               |
 | API           | Hono · `@hono/node-server` · `@hono/zod-openapi` (OpenAPI desde el registro de rutas)     |
 | Auth          | Better Auth (email+password, plugin `username`, Google, verificacion, reset, rate limit)   |
-| Persistencia  | MongoDB Atlas (replica set) · Mongoose 8 · `migrate-mongo`                                |
+| Persistencia  | MongoDB Atlas (replica set) · Mongoose 9 · `migrate-mongo`                                |
 | Validacion    | Zod 4 en `@sight-mapper/schemas`                                                          |
 | Tiempo        | `Temporal` (polyfill `@js-temporal/polyfill` hasta que sea nativo)                        |
 | IDs           | UUIDv7 (`uuid` v7) generado en el cliente                                                 |

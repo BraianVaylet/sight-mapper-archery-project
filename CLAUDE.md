@@ -44,7 +44,7 @@ Un `CLAUDE.md` por app y por el dominio tiene las reglas locales.
 
 TypeScript `strict` · React 19 + TanStack (Router/Query/Form/Table) · Tailwind v4 · Zustand ·
 Nuqs · Motion · catalogos i18n tipados propios · fuentes propias Chakra Petch + IBM Plex (woff2,
-precache) · `vite-plugin-pwa` · Hono · Better Auth · Mongoose 8 + MongoDB Atlas
+precache) · `vite-plugin-pwa` · Hono · Better Auth · Mongoose 9 + MongoDB Atlas
 (replica set) · Zod 4 · Temporal · Pino · Resend · Vitest + fast-check + Testing Library + MSW +
 mongodb-memory-server + Playwright · pnpm + Turborepo · Railway.
 

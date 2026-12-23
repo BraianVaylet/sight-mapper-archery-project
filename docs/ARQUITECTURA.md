@@ -26,7 +26,7 @@ flowchart TB
   end
   atlas[(MongoDB Atlas<br/>replica set)]
   pwa -- "HTTPS JSON /api/v1, /api/auth<br/>cookie SameSite=Lax" --> api
-  api -- Mongoose 8 --> atlas
+  api -- Mongoose 9 --> atlas
   api -- HTTPS --> resend[(Resend)]
   api -- OIDC --> google[(Google)]
   pwa -. "calcula en el cliente con<br/>@sight-mapper/domain" .- pwa
