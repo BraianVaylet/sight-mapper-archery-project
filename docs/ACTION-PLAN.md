@@ -15,7 +15,7 @@
 | Fase | Nombre            | Tareas | Puntos | Estado        |
 | ---- | ----------------- | ------ | ------ | ------------- |
 | F0   | Fundaciones       | 21     | 80     | casi: todo hecho salvo 15 y 19 (casi) y 04 y 20 (bloqueadas) |
-| F1   | MVP — Calculator  | 48     | 159    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43, F1-45..F1-47 hechas; F1-44 espera el PR #9; F1-48 sin iniciar |
+| F1   | MVP — Calculator  | 49     | 160    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43, F1-45..F1-47 y F1-49 hechas; F1-44 espera el PR #9; F1-48 sin iniciar |
 | F2   | MAKER             | 2      | 10     | bloque 7      |
 | F3   | Campo             | 6      | 20     | bloques 3 y 6 |
 | F4   | Offline-first     | 6      | 28     | bloque 2      |
@@ -683,7 +683,7 @@ La app pasa a ser **libre y gratuita para arqueros amigos**. Este plan sale del 
 
 | Bloque | Que gana el arquero | Tareas | Puntos |
 | ------ | ------------------- | ------ | ------ |
-| 1 · Base sana | El Doctor deja de acusar marcas buenas | F1-43..F1-47 | 12 |
+| 1 · Base sana | El Doctor deja de acusar marcas buenas | F1-43..F1-47, F1-49 | 13 |
 | 2 · Sin señal | La app abre y guarda en el campo, siempre | F4-01..F4-06 | 28 |
 | 3 · Entrega a amigos | Ya la pueden usar | F3-01, F3-02, F1-48, F0-20, F1-22 | 6 + 6 |
 | 4 · En centimetros | Corregir desde el impacto y saber cuanto se le erra | F6-01..F6-06 | 26 |
@@ -771,6 +771,16 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Criterios:** Given una marca de lectura 4,2 borrada, When cambio `unitSizeMm` conservando lecturas
   y la restauro, Then vuelve a leer 4,2. Si quedo fuera de escala, restaurar da `SM-MARK-422-001`.
   Test de aislamiento.
+
+### [x] F1-49 · Avisar cuando un setup vuelve fuera de escala
+
+- **Modulo:** pwa, i18n, docs · **Puntos:** 1 · **Depende de:** F1-47
+- **Descripcion:** un setup que vuelve de la papelera trae todas sus marcas y su deriva, aunque su mira
+  haya achicado el rango mientras tanto (RN-STP-06). La pantalla de la mira avisa cuales quedaron
+  afuera hasta que se corrijan. Sale de las marcas y la escala: la API no cambia.
+- **Criterios:** Given un setup borrado con una marca en 9 y la mira achicada a 0–8, When lo restauro y
+  abro su mira, Then el aviso nombra esa distancia y lleva a editar la mira. Lo mismo con la deriva.
+  Con todo adentro no aparece nada.
 
 ## Bloque 2 · Sin señal
 

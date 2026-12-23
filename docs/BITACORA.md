@@ -18,6 +18,29 @@
 
 ---
 
+## 2026-12-23 — Un setup restaurado avisa que marcas quedaron fuera de la escala
+
+**Tareas:** F1-49 · **Commit/PR:** rama `feat/off-scale-notice`, sobre `feat/solid-base` ·
+**Tarjeta:** sin tablero (F0-04)
+
+### Que se hizo
+
+- Si la mira achico su rango mientras un setup estaba en la papelera, el setup vuelve entero y la pantalla
+  de la mira avisa que distancias (o la deriva) quedaron afuera, con un link para editar la mira.
+
+### Decisiones
+
+- Traer con aviso en vez de rechazar: nadie pierde marcas (RN-STP-06). Cierra el pendiente de F1-44.
+- El aviso sale de las marcas y la escala cada vez que se abre la pantalla: queda hasta que se corrige y la
+  API no cambia. Muestra el set de flechas elegido, no todos a la vez.
+
+### Verificado
+
+- E2E nuevo a 360 y 1440: borrar, achicar la mira de 10 a 8, restaurar, ver el aviso con 60 m, ampliar la
+  escala y ver que se va. Incluye axe y desbordes; captura a 360 en claro.
+- Tests de la deriva sola, de los extremos de la escala y de que no aparezca si todo entra. Lint, tipos,
+  cobertura, build y formato en todos los paquetes.
+
 ## 2026-12-23 — El Doctor deja de acusar marcas buenas, y la base queda sana
 
 **Tareas:** F1-43, F1-45, F1-46, F1-47; F1-44 salvo el PR #9 · **Commit/PR:** rama `feat/solid-base` ·

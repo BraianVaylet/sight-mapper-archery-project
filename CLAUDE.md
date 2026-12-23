@@ -31,7 +31,7 @@ Al 2026-12-23 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
 - **F1-42 (deriva de base por setup, F3-D adelantada):** PR #8 (`feat/windage`) — escala
   horizontal en la mira, una deriva por setup (`setup.windageMm`), segunda regla, export
   `schemaVersion` 3. F1-22 depende de ella.
-- **Bloque 1 (F1-43..F1-47):** hecho en `feat/solid-base`. Falta actualizar y mergear el PR #9
+- **Bloque 1 (F1-43..F1-47, F1-49):** hecho en `feat/solid-base` y `feat/off-scale-notice`. Falta actualizar y mergear el PR #9
   (F1-44) cuando el bloque este en `main`. Sigue el bloque 2.
 - **F1-22 (release):** metricas, runbook y canal de feedback listos; falta todo lo que necesita
   produccion (F0-20), incluida la migracion `20261117000000-profile-units.js`.
