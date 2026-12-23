@@ -83,15 +83,13 @@ describe('The side menu (F1-06)', () => {
     expect(within(menu).getByRole('button', { name: /^Flechas\s*3$/ })).toBeInTheDocument();
   });
 
-  it('lists Statistics as coming soon: it is announced as disabled and goes nowhere', async () => {
-    const { app } = renderApp('/', menuServer().fetch);
+  it('lists only what exists: no entry is disabled (RF-X-07)', async () => {
+    renderApp('/', menuServer().fetch);
     const menu = await open();
-    const stats = within(menu).getByRole('button', { name: /Estadísticas/ });
-    expect(stats).toHaveAttribute('aria-disabled', 'true');
-    expect(within(stats).getByText('Próximamente')).toBeInTheDocument();
-    await userEvent.click(stats);
-    expect(app.router.state.location.pathname).toBe('/');
-    expect(screen.getByRole('dialog', { name: 'Menú' })).toBeInTheDocument();
+    for (const item of within(menu).getAllByRole('button')) {
+      expect(item).not.toHaveAttribute('aria-disabled');
+    }
+    expect(within(menu).queryByText(/Estadísticas|Próximamente/)).toBeNull();
   });
 
   it('closes with Escape and keeps the focus inside while it is open', async () => {
@@ -123,7 +121,6 @@ describe('The side menu (F1-06)', () => {
     const shooting = within(within(menu).getByRole('region', { name: 'Tiro' }));
     expect(shooting.getByRole('button', { name: 'Tus setups' })).toBeInTheDocument();
     expect(shooting.getByRole('button', { name: 'Doctor' })).toBeInTheDocument();
-    expect(shooting.getByRole('button', { name: /Estadísticas/ })).toBeInTheDocument();
     const account = within(within(menu).getByRole('region', { name: 'Cuenta' }));
     expect(account.getByRole('button', { name: 'Ajustes' })).toBeInTheDocument();
     expect(account.getByRole('button', { name: /^Papelera/ })).toBeInTheDocument();
@@ -201,6 +198,6 @@ describe('The side menu (F1-06)', () => {
       return screen.getByRole('dialog', { name: 'Menu' });
     })();
     expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-    expect(within(menu).getByText('Coming soon')).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: /^Bows/ })).toBeInTheDocument();
   });
 });

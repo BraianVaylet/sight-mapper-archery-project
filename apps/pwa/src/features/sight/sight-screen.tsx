@@ -712,20 +712,6 @@ function SightView({
                 badge="0/1"
               />
             )}
-            {/* Wind and weather, not built yet: one cell, both named (RF-X-07, D-1). */}
-            <button
-              type="button"
-              aria-disabled="true"
-              className={cx(ACTION_TOOL_CLASS, 'cursor-not-allowed text-muted')}
-            >
-              <Icon name="wind" />
-              <span className="leading-4">
-                <span>{t('sight.wind')}</span> · <span>{t('sight.weather')}</span>
-              </span>
-              <span className="font-mono text-[11px] font-semibold tracking-[0.06em] uppercase">
-                {t('sight.soonShort')}
-              </span>
-            </button>
           </>
         }
         primary={

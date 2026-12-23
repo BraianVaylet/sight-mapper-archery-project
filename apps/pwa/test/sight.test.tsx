@@ -188,14 +188,12 @@ describe('The sight screen (HU-MRK-04, HU-CAL-01)', () => {
     expect(app.router.state.location.search).toMatchObject({ d: 40 });
   });
 
-  it('says which tools are not there yet and what the Doctor still needs', async () => {
+  it('shows only tools that exist, and what the Doctor still needs (RF-X-07)', async () => {
     renderApp(`/setups/${SETUP_ID}`, sightServer(THREE).fetch);
     await screen.findByRole('table');
     const tools = screen.getByRole('group', { name: 'Herramientas' });
-    expect(within(tools).getByText('Viento').closest('button')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(tools.children).toHaveLength(3);
+    expect(within(tools).queryByText(/Viento|Clima|Pronto/)).toBeNull();
     expect(within(tools).getByText('3/5')).toBeInTheDocument();
     expect(within(tools).getByRole('link', { name: 'Imprimir' })).toBeInTheDocument();
   });
