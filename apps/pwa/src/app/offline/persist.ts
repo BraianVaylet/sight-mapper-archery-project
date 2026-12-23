@@ -49,7 +49,10 @@ export type OfflineCache = {
   signedIn(userId: string): Promise<void>;
   /** Stops writing, then erases: a late write must not bring the data back. */
   signedOut(): Promise<void>;
-  /** Writes what is waiting now: the app is going to the background and may not come back. */
+  /**
+   * Writes what is waiting now: the app is going to the background and may not come back. A storage
+   * that never answers holds nobody.
+   */
   flush(): Promise<void>;
 };
 
@@ -149,6 +152,9 @@ export function createOfflineCache(
         if (found === undefined) return;
         for (const { key, data, updatedAt } of found.copy.queries) {
           client.setQueryData(key, data, { updatedAt });
+          // Shown at once and asked again, however recent: a change of a moment ago, here or on
+          // another device, may not be in the copy.
+          client.getQueryCache().find({ queryKey: key, exact: true })?.invalidate();
         }
         owner = found.userId;
       })();
@@ -183,6 +189,6 @@ export function createOfflineCache(
       );
     },
 
-    flush: () => (timer === undefined ? last : write()),
+    flush: () => atMost(timer === undefined ? last : write()),
   };
 }

@@ -54,7 +54,7 @@ export type Unsent = {
 };
 
 export function useUnsent(): Unsent {
-  const { ops, storageFailed } = useOutboxState();
+  const { ops, storageFailed, delayed } = useOutboxState();
   const online = useOnline();
   const blocked = ops.filter((op) => op.status === 'blocked');
   const waiting = ops.filter((op) => op.status !== 'blocked');
@@ -62,7 +62,7 @@ export function useUnsent(): Unsent {
     count: new Set(waiting.map((op) => op.entityId)).size,
     stuck:
       waiting.length > 0 &&
-      (!online || waiting.some((op) => op.status === 'pending' && op.attempts > 0)),
+      (!online || delayed || waiting.some((op) => op.status === 'pending' && op.attempts > 0)),
     blocked,
     storageFailed: storageFailed && ops.length > 0,
   };

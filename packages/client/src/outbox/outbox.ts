@@ -14,6 +14,8 @@ export type OutboxState = {
   ops: readonly OutboxOp[];
   /** The phone could not store the last change: it goes out, but closing the app loses it. */
   storageFailed: boolean;
+  /** The last try did not get through, whatever the phone says about its signal. */
+  delayed: boolean;
 };
 
 export type Outbox = {
@@ -47,7 +49,7 @@ export type OutboxOptions = {
   onRefused?: (op: OutboxOp) => void;
 };
 
-const EMPTY: OutboxState = { ops: [], storageFailed: false };
+const EMPTY: OutboxState = { ops: [], storageFailed: false, delayed: false };
 
 /** The queue on the phone and its only way out (ADR-014, F4-03). */
 export function createOutbox({
@@ -101,7 +103,7 @@ export function createOutbox({
         );
       }
       // Signed out while it was being written: `close` erases it after this lock.
-      if (owner === userId) show({ ops, storageFailed });
+      if (owner === userId) show({ ...state, ops, storageFailed });
     });
   }
 
@@ -118,6 +120,7 @@ export function createOutbox({
   function later(askedMs: number | undefined) {
     const step = RETRY_AFTER_MS[Math.min(failures, RETRY_AFTER_MS.length - 1)] ?? 0;
     failures += 1;
+    if (!state.delayed) show({ ...state, delayed: true });
     clearTimeout(timer);
     timer = setTimeout(() => void flush(), Math.max(step, askedMs ?? 0));
   }
@@ -160,6 +163,7 @@ export function createOutbox({
       return false;
     }
     failures = 0;
+    if (state.delayed) show({ ...state, delayed: false });
     return owner === userId;
   }
 

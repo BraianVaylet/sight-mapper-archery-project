@@ -1,7 +1,7 @@
 import type { NewOp, Outbox, OutboxState } from '@sight-mapper/client';
 
 /** Stable, so a screen that reads it before the queue is there does not draw twice. */
-const EMPTY: OutboxState = { ops: [], storageFailed: false };
+const EMPTY: OutboxState = { ops: [], storageFailed: false, delayed: false };
 
 /**
  * The queue of unsent marks, loaded when the archer comes in: it brings the schemas of the API with

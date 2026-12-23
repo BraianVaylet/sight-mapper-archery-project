@@ -84,7 +84,7 @@ export function createApp({
   });
   const outbox = createPhoneOutbox(async () => {
     const { buildOutbox } = await import('./offline/outbox-runtime.js');
-    return buildOutbox({ queryClient, clients, store, version });
+    return buildOutbox({ queryClient, clients, store, version, saveCopy: () => offline.flush() });
   });
   const router = createAppRouter(
     { queryClient, clients, offline, outbox, boot: { pending: true } },

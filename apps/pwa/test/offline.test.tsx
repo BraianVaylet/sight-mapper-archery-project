@@ -162,6 +162,42 @@ describe('opening the app with no signal (RF-X-09)', () => {
   });
 });
 
+describe('opening the app with signal', () => {
+  it('shows the copy at once and still asks the server, however recent the copy is', async () => {
+    const store = await openedBefore(0);
+    const api = fakeApi({
+      ...online,
+      'GET /api/v1/me': () => json({ ...PROFILE, units: allUnits('imperial') }),
+      [`GET /api/v1/setups/${SETUP_ID}/marks`]: () => json({ items: [mark(1, 18.288, 20)] }),
+    });
+    const { app } = renderApp('/', api.fetch, store);
+    expect(await screen.findByRole('button', { name: 'Elegir la marca de 20 yd' })).toBeVisible();
+    await waitFor(() => expect(app.queryClient.isFetching()).toBe(0));
+    expect(screen.queryByRole('button', { name: /^Elegir la marca de 3/ })).toBeNull();
+  });
+});
+
+describe('the quick access when the copy is old', () => {
+  it('opens where the server says, not where the phone remembers', async () => {
+    const store = await openedBefore(0);
+    const api = fakeApi({
+      ...online,
+      'GET /api/v1/me': () => json({ ...PROFILE, quickAccess: null }),
+    });
+    const { app } = renderApp('/', api.fetch, store);
+    expect(await screen.findByRole('heading', { name: 'Tus setups', level: 1 })).toBeVisible();
+    expect(app.router.state.location.pathname).toBe('/');
+  });
+
+  it('does not wait for a server that takes long', async () => {
+    const store = await openedBefore(0);
+    const api = fakeApi({ ...online, 'GET /api/v1/me': () => new Promise<Response>(() => {}) });
+    const { app } = renderApp('/', api.fetch, store);
+    await screen.findByRole('heading', { name: 'Hunting', level: 1 }, { timeout: 2000 });
+    expect(app.router.state.location.pathname).toBe(`/setups/${SETUP_ID}`);
+  });
+});
+
 describe('the session kept on the phone', () => {
   it('goes to sign-in when the server says nobody is signed in, and comes back after', async () => {
     const store = await openedBefore(2);
@@ -299,6 +335,10 @@ function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
     requireVersion: (version: string) => (minClientVersion = version),
     /** Another device wrote this. */
     elsewhere: (change: (before: Mark[]) => Mark[]) => (marks = change(marks)),
+    /** The phone keeps saying it has signal, and nothing gets through. */
+    setData(on: boolean) {
+      signal = on;
+    },
     setSignal(on: boolean) {
       signal = on;
       setSignal(on);
@@ -370,6 +410,41 @@ describe('marks written with no signal (RF-X-10)', () => {
     });
     await waitFor(() => expect(screen.queryByText(/sin enviar/i)).toBeNull());
     expect(screen.getByRole('button', { name: 'Elegir la marca de 25 m' })).toBeVisible();
+  });
+
+  it('says they wait when there is signal but nothing answers', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    await openSight(server, phone());
+    server.setData(false);
+    await addMark(user, '25', '2,6');
+    expect(await screen.findByText(/Cambios sin enviar: 1/)).toBeVisible();
+    server.setData(true);
+    await user.click(screen.getByRole('button', { name: 'Enviar ahora' }));
+    await waitFor(() => expect(screen.queryByText(/sin enviar/i)).toBeNull());
+    expect(server.marks()).toHaveLength(3);
+  });
+
+  it('are in the copy before they leave the queue: closing right after sending loses nothing', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const store = phone();
+    const { app } = await openSight(server, store);
+    await waitFor(() => expect(app.queryClient.isFetching()).toBe(0));
+    await app.offline.flush();
+    const missing: string[] = [];
+    const del = store.del;
+    store.del = (key) => {
+      if (key.startsWith('sm-outbox:')) {
+        const copy = JSON.stringify(store.data.get(`sm-cache:${ANA.user.id}`));
+        if (!copy.includes('"distanceM":25')) missing.push(key);
+      }
+      return del(key);
+    };
+    await addMark(user, '25', '2,6');
+    await waitFor(() => expect(app.outbox.state().ops).toEqual([]));
+    expect(server.sent).toHaveLength(1);
+    expect(missing).toEqual([]);
   });
 
   it('are not taken away by a refresh that arrives while they wait', async () => {
@@ -502,7 +577,7 @@ describe('an app too old to send (F4-05)', () => {
     server.setSignal(true);
     const update = vi.fn(() => Promise.resolve());
     const old = await openSight(server, store, { version: '0.1.0', update });
-    expect(await screen.findByText(/Actualiza la app .* Cambios sin enviar: 1/)).toBeVisible();
+    expect(await screen.findByText(/Actualizá la app .* Cambios sin enviar: 1/)).toBeVisible();
     await act(() => old.app.outbox.flush());
     expect(server.sent).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Enviar ahora' })).toBeNull();
@@ -514,7 +589,7 @@ describe('an app too old to send (F4-05)', () => {
     await openSight(server, store, { version: '0.2.0' });
     await waitFor(() => expect(server.sent).toHaveLength(1));
     expect(server.sent[0]).toMatchObject({ method: 'POST', body: { distanceM: 25 } });
-    expect(screen.queryByText(/Actualiza la app/)).toBeNull();
+    expect(screen.queryByText(/Actualizá la app/)).toBeNull();
   });
 
   it('does not offer to send before signing out what cannot be sent', async () => {
@@ -522,7 +597,7 @@ describe('an app too old to send (F4-05)', () => {
     const server = rangeServer();
     server.requireVersion('0.2.0');
     await openSight(server, phone(), { version: '0.1.0' });
-    await screen.findByText('Actualiza la app para enviar tus marcas.');
+    await screen.findByText('Actualizá la app para enviar tus marcas.');
     await addMark(user, '25', '2,6');
     await user.click(screen.getByRole('button', { name: 'Abrir el menú' }));
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));

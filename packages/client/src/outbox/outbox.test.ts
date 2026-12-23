@@ -543,7 +543,8 @@ it('tries again later when nobody can say whether the app is too old', async () 
   const outbox = await start(server, { canSend });
   await outbox.add(create('a'));
   await vi.advanceTimersByTimeAsync(0);
-  expect(outbox.state().ops).toHaveLength(1);
+  // Nothing was sent, so the mark has no attempts: this is how the archer hears about it.
+  expect(outbox.state()).toMatchObject({ delayed: true, ops: [{ attempts: 0 }] });
   await vi.advanceTimersByTimeAsync(60_000);
-  expect(outbox.state().ops).toEqual([]);
+  expect(outbox.state()).toMatchObject({ delayed: false, ops: [] });
 });

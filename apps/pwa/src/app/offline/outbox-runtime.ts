@@ -23,10 +23,12 @@ type Options = {
   clients: ApiClients;
   store: KeyValueStore | undefined;
   version: string;
+  /** Writes the copy to the phone now. */
+  saveCopy: () => Promise<void>;
 };
 
 /** The queue joined to the rest of the app: who is signed in, and the copy the screens read. */
-export function buildOutbox({ queryClient, clients, store, version }: Options): Outbox {
+export function buildOutbox({ queryClient, clients, store, version, saveCopy }: Options): Outbox {
   /** Changes a cached answer without making it look newer than the rest of it is. */
   function patch<T>(key: QueryKey, change: (data: T) => T) {
     const state = queryClient.getQueryState<T>(key);
@@ -64,6 +66,10 @@ export function buildOutbox({ queryClient, clients, store, version }: Options): 
     for (const [key] of queryClient.getQueriesData({ queryKey: setupHooks.keys.lists })) {
       patch<Page<SetupView>>(key, (page) => ({ ...page, items: page.items.map(change) }));
     }
+
+    // The op leaves the queue after this. If the app closed in between, the mark would be in neither
+    // place until the next refresh.
+    await saveCopy();
 
     // Asked again once, when the last one is in: coming back with ten marks is not ten refreshes.
     const left = outbox.state().ops.some((o) => o.opId !== op.opId && o.status !== 'blocked');
