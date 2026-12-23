@@ -440,7 +440,7 @@ REST bajo `/api/v1/*`. Better Auth en `/api/auth/*`. Fuera de prefijo: `/health`
 | RNF-09  | **Seguridad:** §11                                                                                |
 | RNF-10  | **Observabilidad:** logs JSON estructurados, `requestId` de punta a punta, alertas §12           |
 | RNF-11  | **Mantenibilidad:** TypeScript `strict`, sin `any`, fronteras de modulo verificadas por ESLint    |
-| RNF-12  | **Datos:** backups automaticos con PITR en Atlas; restore probado antes de salir al mercado       |
+| RNF-12  | **Datos:** ~~backups automaticos con PITR en Atlas; restore probado antes de salir al mercado~~ [~] mientras la app sea libre, copia automatica cada noche a un bucket privado, 30 dias, y restore probado antes de invitar a nadie; se puede perder hasta un dia (F0-20) |
 
 ## 11. Aislamiento, seguridad y privacidad
 

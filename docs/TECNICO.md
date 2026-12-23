@@ -33,8 +33,8 @@
 | --------- | ----------------------------- | ---------------------------------------- |
 | `local`   | `pnpm dev`                    | Mongo en memoria (replset) o Atlas dev   |
 | `test`    | Vitest / CI                   | `mongodb-memory-server` replset          |
-| `staging` | Railway                       | Atlas cluster `staging`                  |
-| `prod`    | Railway                       | Atlas cluster `prod` (backups + PITR)    |
+| ~~`staging`~~ | [~] no existe: un solo entorno mientras la app sea libre (F0-20) | — |
+| `prod`    | Railway, `*.up.railway.app`   | Atlas M0 (gratis, sin backups propios) + copia nocturna a un bucket privado |
 
 Variables de entorno (validadas con Zod al arrancar; si falta una, el proceso no levanta):
 
@@ -112,6 +112,7 @@ pre-escritura bloquea patrones de secretos.
 | GET    | `/api/v1/me/export`               | JSON con todos los datos (~~`schemaVersion: 1`~~ [~] 4, con archivado y papelera, unidades canonicas, sin `userId`) | — |
 | POST   | `/api/v1/me/deletion-request`     | Pide la baja                         | ACC-409-001                   |
 | DELETE | `/api/v1/me/deletion-request`     | Cancela la baja (**sin** `If-Match`: la salida de una baja debe funcionar aunque el perfil haya cambiado) | ACC-404-001 |
+| POST   | `/api/v1/feedback`                | [+] Un comentario del arquero `{ id, message, appVersion }`; 5 por dia (F1-48) | CORE-400, CORE-429-001 |
 
 ### 5.3 Equipment (patron igual para `bows`, `sights`, `arrow-sets`)
 
@@ -273,9 +274,11 @@ GitHub Actions en cada PR y en `main`:
 4. `pnpm build`
 5. `pnpm test:e2e` (smoke en PR, completo en `main`)
 6. Escaneo de dependencias y secretos
+7. [+] `ops/backup/test.sh`: la copia de la base va y vuelve, y cada falla se nota (F0-20)
 
-Deploy: Railway despliega `main` a **staging** automaticamente; **prod** por promocion manual del
-mismo build tras verificar staging. Migraciones como paso de release previo al arranque.
+Deploy: ~~Railway despliega `main` a **staging** automaticamente; **prod** por promocion manual del
+mismo build tras verificar staging.~~ [~] Railway despliega `main` al unico entorno. Migraciones como
+paso de release previo al arranque. Paso a paso: `docs/runbooks/release-mvp.md`.
 
 ## 12. Deploy en Railway
 
@@ -283,6 +286,7 @@ mismo build tras verificar staging. Migraciones como paso de release previo al a
 | ------------- | -------------------------------------- | ----------------------------- | ----------- |
 | `api`         | `pnpm turbo build --filter=api...`     | `node apps/api/dist/main.js`  | `/ready`    |
 | `pwa`         | `pnpm turbo build --filter=pwa...`     | servidor estatico (Caddy) con headers de seguridad y fallback SPA | `/` |
+| `backup`      | `ops/backup/Dockerfile` (Alpine, `mongodb-tools`, `rclone`) | cron `0 7 * * *` UTC: `backup.sh` y termina | — |
 
 Cada servicio con su `railway.json`. Healthcheck en `/ready`, no en `/health`: un servicio que
 responde pero no puede leer nada no esta listo.
@@ -299,8 +303,14 @@ En el repo (2026-11-16, sin desplegar todavia):
   - `connect-src` toma el origen de la API de la variable `API_ORIGIN`.
 
 En Railway, cada servicio apunta a su archivo ("Config file path": `/apps/api/railway.json`,
-`/apps/pwa/railway.json`), con la raiz del repo como contexto. La PWA necesita `VITE_API_URL`
-(build) y `API_ORIGIN` (Caddy).
+`/apps/pwa/railway.json`, `/ops/backup/railway.json`), con la raiz del repo como contexto. ~~La PWA
+necesita `VITE_API_URL` (build) y `API_ORIGIN` (Caddy).~~ [~] La PWA necesita `API_UPSTREAM`; las otras
+dos, solo si la API estuviera en otro origen.
+
+La copia (`ops/backup/backup.sh`) usa un usuario de solo lectura y un bucket privado de Railway: los
+artefactos de GitHub no sirven, porque el repositorio es publico. Borra las copias de mas de 30 dias
+solo despues de guardar y comprobar una nueva. `scripts/check-restore.mjs` compara la base restaurada
+con la original (documentos e indices por coleccion).
 
 ## 13. Jobs
 
