@@ -63,6 +63,9 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       // Same origin in development: the session cookie needs no CORS dance.
       proxy: { '/api': { target: apiUrl, changeOrigin: false } },
+      // The screens are split by route, so Vite would transform each one on its first visit. On a busy
+      // machine that took longer than the 5 s the E2E waits for a heading (F1-44).
+      warmup: { clientFiles: ['./src/features/**/*-screen.tsx'] },
     },
     build: {
       sourcemap: true,
