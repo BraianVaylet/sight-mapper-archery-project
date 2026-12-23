@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
 import { NeedsSignal } from '../../app/offline/offline-notice.js';
+import { useSettling } from '../../app/use-settling.js';
 import { arrowSetHooks } from '../equipment/arrow-sets.js';
 import { bowHooks } from '../equipment/bows.js';
 import { componentName } from '../equipment/names.js';
@@ -39,8 +40,9 @@ export function SetupFormScreen({
 }) {
   const { t, translate } = useI18n();
   const detail = setupHooks.useDetail(id);
+  const settling = useSettling(detail);
 
-  if (id !== undefined && detail.isPending) {
+  if (id !== undefined && settling) {
     return (
       <div aria-busy="true" className="flex flex-col gap-3">
         <Skeleton className="h-8 w-1/2" />
@@ -233,7 +235,9 @@ function SetupForm({
     await navigate({ to: '/setups/$setupId', params: { setupId: existingId } });
   }
 
-  const busy = create.isPending || update.isPending;
+  // Until the equipment is there, "nothing chosen" is not the archer's mistake to be told about.
+  const loading = setup === undefined && (bows.isPending || sights.isPending || arrows.isPending);
+  const busy = loading || create.isPending || update.isPending;
   const nothingToChoose = (list: { data: { items: unknown[] } | undefined }) =>
     list.data !== undefined && list.data.items.length === 0;
 

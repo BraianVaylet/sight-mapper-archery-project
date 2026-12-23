@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
 import { NeedsSignal } from '../../app/offline/offline-notice.js';
+import { useSettling } from '../../app/use-settling.js';
 import { profileQuery } from '../account/profile.js';
 import { fieldError } from '../auth/form-utils.js';
 import {
@@ -49,12 +50,13 @@ export function ArrowFormScreen({
 }) {
   const { t, translate } = useI18n();
   const detail = arrowSetHooks.useDetail(id);
+  const settling = useSettling(detail);
   const profile = useQuery(profileQuery(useHttp()));
   const system = profile.data?.units.arrows ?? 'imperial';
 
   // The form waits for the profile: fields that change unit under the archer's fingers are worse
   // than a short skeleton.
-  if ((id !== undefined && detail.isPending) || profile.isPending) {
+  if ((id !== undefined && settling) || profile.isPending) {
     return (
       <div aria-busy="true" className="flex flex-col gap-3">
         <Skeleton className="h-8 w-1/2" />
