@@ -344,7 +344,10 @@ describe('any order of actions and answers', () => {
               ops = settle(markSending(ops, next.opId), next.opId, { kind: 'retry' });
             }
           }
-          expect(shown(onScreen())).toEqual(shown([...mine.values()]));
+          // Compared as text first: `toEqual` some thirty thousand times was most of the time spent.
+          const seen = shown(onScreen());
+          const believed = shown([...mine.values()]);
+          if (JSON.stringify(seen) !== JSON.stringify(believed)) expect(seen).toEqual(believed);
         }
 
         while (send());
@@ -352,5 +355,6 @@ describe('any order of actions and answers', () => {
       }),
       { numRuns: 1500 },
     );
-  });
+    // Under a second here, but a busy CI runner has taken ten times that.
+  }, 20_000);
 });
