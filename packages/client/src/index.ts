@@ -8,3 +8,7 @@ export { createResourceHooks } from './resource.js';
 export type { Page, ResourceConfig, ResourceHooks, Versioned } from './resource.js';
 export { MAX_RETRIES, retryDelay, shouldRetry } from './retry.js';
 export { v7 as newId } from 'uuid';
+export { applyToMarks, applyToSetup, fieldsOf, opsOfPair } from './outbox/overlay.js';
+export type { PendingMark } from './outbox/overlay.js';
+export { distanceTakenBy } from './outbox/queue.js';
+export type { Choice, MarkFields, NewOp, OpError, OutboxOp, Values } from './outbox/types.js';
