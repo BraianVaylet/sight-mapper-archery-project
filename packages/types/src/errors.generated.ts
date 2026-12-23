@@ -314,4 +314,10 @@ export const ERROR_CATALOG = {
     messageKey: 'errors.net.badResponse',
     params: [],
   },
+  'SM-NET-507-001': {
+    module: 'NET',
+    status: 507,
+    messageKey: 'errors.net.localStorageFailed',
+    params: [],
+  },
 } as const;

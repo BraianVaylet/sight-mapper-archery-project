@@ -860,6 +860,8 @@ export const es = {
       offline: 'Sin conexión.',
       timeout: 'La conexión tardó demasiado. Probá de nuevo.',
       badResponse: 'Recibimos una respuesta inesperada del servidor.',
+      localStorageFailed:
+        'Tu teléfono no pudo guardar la marca. No cierres la app hasta que se envíe.',
     },
   },
 } as const;

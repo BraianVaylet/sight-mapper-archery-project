@@ -858,6 +858,8 @@ export const en: Messages = {
       offline: "You're offline.",
       timeout: 'The connection timed out. Try again.',
       badResponse: 'We got an unexpected response from the server.',
+      localStorageFailed:
+        'Your phone could not store the mark. Keep the app open until it is sent.',
     },
   },
 };

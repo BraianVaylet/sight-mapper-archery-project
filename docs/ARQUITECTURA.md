@@ -225,6 +225,6 @@ flowchart LR
 | ---- | ------------------------------------------------------------------------------------------ |
 | F2   | `packages/domain/src/maker/` (geometria del tape) + feature `maker/` en la PWA; modulo `maker` en la API para diseños y factor de impresora |
 | F3   | `bowType: recurve`; `angleCut` en dominio; permisos de sensores en la PWA                   |
-| F4   | Cola de mutaciones persistida (IndexedDB) en `client/`; el wire ya tiene ids de cliente, idempotencia y `version` |
+| F4   | Cola de marcas persistida (IndexedDB) en `client/` y copia del cache por arquero en la PWA (ADR-014); el wire ya tiene ids de cliente, idempotencia y `version` |
 | F5 (en pausa) | Modulo `billing` + `entitlements` con middleware; webhooks fuera de `/api/v1`; `apps/landing` |
 | F6   | Semilla balistica en `domain`; modulo `sharing`                                             |

@@ -215,6 +215,9 @@ Content-Type: application/json
     implemento: la API no pasa por el cache del service worker (hay un E2E que lo verifica). Hoy, sin
     señal, la app no muestra las marcas. Lo resuelve el bloque 2 con los datos en el telefono,
     separados por arquero (F4-01, ADR-014);
+  - [+] **sin señal (ADR-014):** la copia (cache de Query en IndexedDB, `sm-cache:<userId>`) y la cola de
+    marcas y deriva no confirmadas (`packages/client/src/outbox/`) son almacenes separados; la
+    pantalla aplica la cola sobre la copia al leer. `opId` es la `Idempotency-Key`;
   - `registerType: 'prompt'` → `UpdatePrompt` "Hay una version nueva · Actualizar".
 - Version visible: ~~`VITE_APP_VERSION` en login y Perfil~~ [~] `__APP_VERSION__`, el `version` del `package.json` raiz, en Ajustes
   (fuera de produccion, con `+<sha corto>`; RF-X-03). `GET /api/v1/me` devuelve
