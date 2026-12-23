@@ -222,7 +222,8 @@ describe('marks too near to judge (RN-CAL-07)', () => {
   });
 
   it('counts only marks from 15 m for the 5 of the full analysis', () => {
-    expect([14.999, 15, 13.716].map(countsForDoctor)).toEqual([false, true, false]);
+    // To the centimetre: 15 m shows as 16.4 yd, and 16.4 yd typed back is 14.996 m.
+    expect([14.99, 14.996, 15, 13.716].map(countsForDoctor)).toEqual([false, true, true, false]);
     expect(diagnose(perfect([5, 10, 20, 30, 40]), options).level).toBe('monotonicity');
     const report = diagnose(perfect([5, 10, 15, 20, 30, 40, 50]), options);
     expect(report.level).toBe('full');
@@ -241,6 +242,24 @@ describe('marks too near to judge (RN-CAL-07)', () => {
     expect(tie(20, 25)).toBe('ok');
     expect(tie(20, 30)).toBe('inconsistent');
     expect(tie(18.288, 27.432)).toBe('inconsistent'); // 20 and 30 yd
+    // Exactly 9 m apart, though 32.3 − 23.3 is 8.999999999999996 in floating point.
+    expect(tie(23.3, 32.3)).toBe('inconsistent');
+  });
+
+  it('compares a mark with the next one far enough, even with another in between', () => {
+    // 15·20 = 300 says nothing, but 15·30 = 450 does: 90 mm cannot be nearer than 25.
+    const report = diagnose(
+      marks([
+        [15, 90],
+        [20, 21],
+        [30, 25],
+        [40, 30],
+      ]),
+      options,
+    );
+    expect(report.status).toBe('inconsistent');
+    expect(report.monotonicity).toEqual([{ markIds: ['15m', '30m'] }]);
+    expect(report.unjudged).toEqual([]);
   });
 
   it('still accuses a clear reversal past the turn, however close the marks', () => {

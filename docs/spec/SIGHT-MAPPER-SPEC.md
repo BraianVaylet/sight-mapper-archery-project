@@ -304,7 +304,7 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   `keepPositions` (la posicion fisica se conserva y cambian las lecturas). Sin `strategy`, 409.
   [+] (F1-47) **La papelera sigue a la escala:** la estrategia elegida vale tambien para las marcas y
   setups borrados que usan la mira, para que vuelvan leyendo lo mismo. No cuentan para la pregunta ni
-  para el rango. Si no queda ninguna marca viva no se pregunta nada y rige `keepReadings`. Restaurar una
+  para el rango. Si no queda ninguna marca viva no se pregunta nada y, sin `strategy`, rige `keepReadings`. Restaurar una
   marca que quedo fuera de la escala responde 422 `SM-MARK-422-001`.
 - [+] **RN-SGT-05** RN-SGT-01..04 valen igual para `windageScale`, sobre la deriva de los setups
   que usan la mira (`windageScaleChangeStrategy`); los setups sin deriva no cuentan. Cargarla por primera vez no
@@ -361,14 +361,18 @@ Formato: `RF-<MOD>-<NN>`. Los criterios de aceptacion detallados estan en
   factor de los extremos no se configura. → [ADR-013](../adr/013-doctor-tolerance-per-archer.md)
 - [+] **RN-CAL-07** (F1-45) **El Doctor no juzga lo que esta demasiado cerca.** El ojo mira desde
   arriba de la flecha: hasta cierta distancia (mediana 11 m, maximo 17 m en 3000 arcos simulados) la
-  mira baja en vez de subir, y dos marcas correctas pueden leerse al reves o igual. Por eso:
-  - un par consecutivo `(a, b)` se juzga solo si `a·b ≥ 400` (20 m al cuadrado);
+  mira sube en vez de bajar, y dos marcas correctas pueden leerse al reves o igual. Por eso:
+  - dos marcas `(a, b)` se comparan solo si `a·b ≥ 400` (20 m al cuadrado). Cada una se compara con la
+    siguiente que lo cumpla, aunque haya otra en el medio;
   - leerse igual es error solo si las distancias difieren en 9 m o mas (diez yardas son 9,144 m): mas
-    cerca, el paso de la mira alcanza para explicarlo;
-  - las marcas a menos de 15 m no entran a la comparacion con la tendencia ni cuentan para las 5.
+    cerca, con un arco rapido el paso de la mira alcanza para explicarlo;
+  - las marcas a menos de 15 m (al centimetro) no entran a la comparacion con la tendencia ni cuentan
+    para las 5 que esa comparacion necesita.
 
-  La pantalla del Doctor nombra las marcas que no juzga. Si no puede juzgar ninguna, lo dice: nunca
-  "tus marcas son consistentes". → SIGHT-MATH §7
+  El boton del Doctor se habilita con 5 marcas en total, y la pantalla dice cuanto pudo revisar. Nombra
+  las marcas que no juzga: las que no entran a la tendencia, tienen demasiado cerca a sus vecinas y no
+  estan en un par acusado. Si no puede juzgar ninguna, lo dice: nunca "tus marcas son consistentes".
+  → SIGHT-MATH §7
 - [+] **RN-CAL-08** (F6-04, sin construir) El margen de una estimacion combina el error de medir una
   marca y el desacuerdo con una segunda curva. Lo medido no lleva margen.
 
@@ -542,7 +546,7 @@ semilla balistica, el motor de condiciones y comparar sets (F6). Compartir con c
 | F3     | Campo                  | Corte por angulo (inclinometro), presets de rondas, correccion manual viento/clima, ~~deriva~~ [~] (deriva de base: F1-42), recurvo |
 | F4     | Offline-first          | Cola de escritura, sync, deteccion de escritura obsoleta en la UI                             |
 | F5     | Monetizacion y landing | [~] **En pausa.** Entitlements, pasarelas detras de adaptador, trial, landing con precios     |
-| F6     | Diferenciacion         | Semilla balistica, motor de condiciones aprendido, comparar sets, historial, compartir con coach |
+| F6     | Diferenciacion         | Semilla balistica, motor de condiciones aprendido, comparar sets, historial, ~~compartir con coach~~ |
 | F7     | Salida al mercado      | [~] **En pausa** (el restore probado va en F0-20). Legales, Sentry, analytics cookieless, restore probado, lanzamiento (CBA, liga bahiense, ArcheryTalk, r/Archery) |
 
 Plan de tareas: [ACTION-PLAN.md](../ACTION-PLAN.md).

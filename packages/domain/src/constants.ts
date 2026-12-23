@@ -27,8 +27,9 @@ export const DOCTOR_PARALLAX_M = 20;
 /** Marks nearer than this stay out of the leave-one-out: no parabola follows the turn there. */
 export const DOCTOR_NEAR_M = 15;
 /**
- * Two equal readings are an error only from this gap on: closer together, the step of the sight
- * explains them. 9 m, so that ten yards (9.144 m) count.
+ * Two equal readings are an error only from this gap on: closer together, with a fast bow the step
+ * of the sight can explain them. 9 m, so that ten yards (9.144 m) count. The cost: a reading copied
+ * from a mark 5 m away goes unnoticed here (SIGHT-MATH §7).
  */
 export const DOCTOR_TIE_MIN_GAP_M = 9;
 export const MAX_DISTANCE_M = 300;

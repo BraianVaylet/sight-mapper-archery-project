@@ -35,7 +35,7 @@ export type {
   RulerTick,
   TickLevel,
 } from './ruler/ruler.js';
-export { countsForDoctor, diagnose } from './doctor/doctor.js';
+export { diagnose } from './doctor/doctor.js';
 export type {
   DoctorLevel,
   DoctorMark,

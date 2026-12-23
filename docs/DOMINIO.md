@@ -191,7 +191,8 @@ stateDiagram-v2
   diagnosable --> extrapolable: borra marcas (< 5)
 ```
 
-Es un estado **derivado** (no se guarda): sale de contar marcas `measured` no borradas.
+Es un estado **derivado** (no se guarda): sale de contar marcas `measured` no borradas. [+] Para
+`diagnosable` cuentan las de 15 m o mas (RN-CAL-07).
 
 ## 4. Reglas que cruzan agregados
 
@@ -214,6 +215,9 @@ mira:
 
 Ambas validan que todas las marcas resultantes caigan en `[S'.min, S'.max]` (en mm); si no, 409
 `SM-SGT-409-002` con la cantidad. Se aplica en **una transaccion**: mira + todas las marcas.
+
+[+] Las marcas y setups en la papelera se recalculan igual, para volver leyendo lo mismo, pero no cuentan
+para la pregunta ni para el rango (RN-SGT-04, F1-47).
 
 ### 4.3 Validacion de una marca contra su mira
 

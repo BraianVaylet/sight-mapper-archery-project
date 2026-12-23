@@ -20,6 +20,7 @@ calcular; el diseño, 2. Desde cero, sin portar codigo previo.
    medido del borde (`f(d) = m_borde + q(d) − q(d_borde)`), sin extrapolar mas alla de su vertice y
    con aviso de baja confianza a mas de 25% del rango.
 4. **Calculo escalonado:** 2 marcas → intermedias; 3 → extrapolacion; 5 → Mark Doctor.
+   [+] Para el Doctor cuentan las de 15 m o mas (RN-CAL-07, F1-45).
 5. **Mark Doctor:** residuos **leave-one-out** contra la parabola sin la marca evaluada, umbral
    robusto (MAD) con minimo absoluto; monotonia verificada desde 2 marcas usando la direccion de la
    escala. Señala; nunca corrige.

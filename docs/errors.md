@@ -144,7 +144,7 @@ No son excepciones: el dominio devuelve resultados discriminados y la UI los tra
 | ----------------- | -------------------------------- | ---------------------- | ---------------------------------------------------- |
 | `SM-CALC-422-001` | `errors.calc.needMarksInterpolate` | `have`, `need: 2`    | Menos de 2 marcas                                    |
 | `SM-CALC-422-002` | `errors.calc.needMarksExtrapolate` | `have`, `need: 3`    | Distancia fuera del rango con menos de 3 marcas      |
-| `SM-CALC-422-003` | `errors.calc.needMarksDoctor`    | `have`, `need: 5`      | Doctor con menos de 5 marcas                         |
+| `SM-CALC-422-003` | `errors.calc.needMarksDoctor`    | `have`, `need: 5`      | Doctor con menos de 5 marcas a 15 m o mas (RN-CAL-07) |
 | `SM-CALC-422-004` | `errors.calc.beyondVertex`       | `maxDistanceM`         | Extrapolacion mas alla del vertice de la parabola    |
 | `SM-CALC-422-005` | `errors.calc.outOfScale`         | `valueMm`, `minMm`, `maxMm` | Resultado fuera de la escala (aviso, no bloqueo) |
 

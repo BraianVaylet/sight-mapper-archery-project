@@ -79,7 +79,14 @@ export function diagnose(marks: readonly DoctorMark[], options: DoctorOptions): 
   const far = sorted.filter((mark) => countsForDoctor(mark.distanceM));
   const full = far.length >= CALC_MIN_MARKS_DOCTOR;
 
-  const judged = new Set(pairs.flat().map((mark) => mark.id));
+  const monotonicity = findMonotonicityBreaks(pairs, options.direction);
+
+  // Being in order with a distant mark is not enough to call a near one checked: only with a
+  // neighbour, or in the leave-one-out. Being out of order is an error however distant the other.
+  const judged = new Set(
+    pairs.filter((pair) => pair.neighbours).flatMap(({ near, far: next }) => [near.id, next.id]),
+  );
+  for (const { markIds } of monotonicity) for (const id of markIds) judged.add(id);
   if (full) for (const mark of far) judged.add(mark.id);
   // A mark on its own is not "too near": there is nothing to compare it with.
   const unjudged =
@@ -98,7 +105,6 @@ export function diagnose(marks: readonly DoctorMark[], options: DoctorOptions): 
     };
   }
 
-  const monotonicity = findMonotonicityBreaks(pairs, options.direction);
   const outliers = full
     ? leaveOneOut(far, options.quantumMm, options.toleranceMm ?? DOCTOR_MIN_ABS_MM)
     : null;
@@ -149,29 +155,39 @@ function validate(marks: readonly DoctorMark[], options: DoctorOptions): void {
   }
 }
 
-/** Whether a mark is far enough for the leave-one-out, and so counts for its 5 (RN-CAL-07). */
-export const countsForDoctor = (distanceM: number): boolean => distanceM >= DOCTOR_NEAR_M;
+/**
+ * Whether a mark is far enough for the leave-one-out, and so counts for its 5 (RN-CAL-07). To the
+ * centimetre: 15 m reads as 16.4 yd, which typed back is 14.996 m.
+ */
+export const countsForDoctor = (distanceM: number): boolean =>
+  Math.round(distanceM * 100) >= DOCTOR_NEAR_M * 100;
 
-type Pair = readonly [DoctorMark, DoctorMark];
+type Pair = { readonly near: DoctorMark; readonly far: DoctorMark; readonly neighbours: boolean };
 
-/** Consecutive marks whose order says something: past the turn of the sight (RN-CAL-07). */
+/**
+ * Each mark with the next one far enough for their order to say something: past the turn of the
+ * sight, `a·b ≥ 20²` (RN-CAL-07). From 20 m on that is always its neighbour.
+ */
 function judgeablePairs(sorted: readonly DoctorMark[]): Pair[] {
   const pairs: Pair[] = [];
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const a = sorted[i] as DoctorMark;
-    const b = sorted[i + 1] as DoctorMark;
-    if (a.distanceM * b.distanceM >= DOCTOR_PARALLAX_M ** 2) pairs.push([a, b]);
-  }
+  sorted.forEach((near, i) => {
+    const j = sorted.findIndex(
+      (mark, k) => k > i && near.distanceM * mark.distanceM >= DOCTOR_PARALLAX_M ** 2,
+    );
+    const far = sorted[j];
+    if (far !== undefined) pairs.push({ near, far, neighbours: j === i + 1 });
+  });
   return pairs;
 }
 
 function findMonotonicityBreaks(pairs: readonly Pair[], direction: 'down' | 'up') {
   const expected = direction === 'down' ? 1 : -1;
   const breaks: { markIds: readonly [string, string] }[] = [];
-  for (const [a, b] of pairs) {
+  for (const { near: a, far: b } of pairs) {
     const step = Math.sign(b.valueMm - a.valueMm);
-    const broken =
-      step === 0 ? b.distanceM - a.distanceM >= DOCTOR_TIE_MIN_GAP_M : step !== expected;
+    // In whole millimetres: 32.3 − 23.3 is a hair under 9 in floating point.
+    const gapMm = Math.round((b.distanceM - a.distanceM) * 1000);
+    const broken = step === 0 ? gapMm >= DOCTOR_TIE_MIN_GAP_M * 1000 : step !== expected;
     if (broken) breaks.push({ markIds: [a.id, b.id] });
   }
   return breaks;
