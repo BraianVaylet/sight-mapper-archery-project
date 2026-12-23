@@ -30,7 +30,8 @@ const sizeOf = (scale: SightScaleInput) =>
 /**
  * What equipment may ask about the marks of a sight (its `SightMarksPort`, bridged in the
  * composition root). A mark lives in a setup and a setup in a sight, so the marks of a sight are
- * those of the live setups that use it.
+ * those of the live setups that use it. What is in the trash is not counted nor checked against the
+ * range, but it is rescaled with the rest, so it reads the same if it comes back (RN-SGT-04).
  *
  * `keepReadings`: the number the archer wrote stays, so its position moves with the size of the
  * unit (`position × newSize / oldSize`). `keepPositions` (or no strategy, when only the range
@@ -82,7 +83,7 @@ export function createSightMarks(deps: {
     async rescale(userId: string, sightId: string, change: ScaleChange): Promise<void> {
       const factor = factorOf(change);
       if (factor === 1) return;
-      const ids = await setupIdsOf(userId, sightId);
+      const ids = await deps.setups.forUser(userId).idsUsing('sight', sightId, { withTrash: true });
       if (change.axis === 'windage') {
         await deps.setups.forUser(userId).scaleWindages(ids, factor, deps.clock.now());
       } else {

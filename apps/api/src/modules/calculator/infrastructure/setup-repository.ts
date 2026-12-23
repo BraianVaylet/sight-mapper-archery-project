@@ -57,7 +57,7 @@ const toSetup = (row: Row): Setup => ({
 
 const FIELD_OF = { bow: 'bowId', sight: 'sightId', arrowSet: 'arrowSetIds' } as const;
 
-/** The live setups among these that have a windage written down. */
+/** The setups among these that have a windage written down. */
 const withWindage = (userId: string, setupIds: readonly string[]) => ({
   userId,
   _id: { $in: [...setupIds] },
@@ -207,8 +207,9 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
           }
         },
 
-        async idsUsing(kind, componentId) {
+        async idsUsing(kind, componentId, { withTrash = false } = {}) {
           const rows = await Setups.find({ userId, [FIELD_OF[kind]]: componentId })
+            .setOptions({ withDeleted: withTrash })
             .select('_id')
             .lean<{ _id: string }[]>();
           return rows.map((row) => row._id);
@@ -237,7 +238,7 @@ export function createSetupRepositories(connection: DbConnection): SetupReposito
               },
             ],
             { updatePipeline: true },
-          );
+          ).setOptions({ withDeleted: true });
         },
       };
 

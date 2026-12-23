@@ -59,7 +59,7 @@ export type MarkRepository = {
 
   /** Positions of every live mark of these setups, for a scale change on their sight. */
   positionsOf(setupIds: readonly string[]): Promise<readonly number[]>;
-  /** Rewrites those marks: every position becomes `position * factor` (keeping readings). */
+  /** Every position becomes `position * factor` (keeping readings), in the trash too (RN-SGT-04). */
   scalePositions(setupIds: readonly string[], factor: number, now: Temporal.Instant): Promise<void>;
 };
 

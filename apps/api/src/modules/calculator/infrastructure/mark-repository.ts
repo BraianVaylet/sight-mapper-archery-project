@@ -209,7 +209,7 @@ export function createMarkRepositories(connection: DbConnection): MarkRepositori
               },
             ],
             { updatePipeline: true },
-          );
+          ).setOptions({ withDeleted: true });
         },
       };
     },
