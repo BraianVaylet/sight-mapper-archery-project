@@ -1,3 +1,4 @@
+import type { KeyValueStore } from '@sight-mapper/client';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { nowMs } from '../device-time.js';
 
@@ -27,12 +28,7 @@ function atMost<T>(work: Promise<T>): Promise<T | undefined> {
 const STORED = new Set(['session', 'me', 'setups', 'marks', 'bows', 'sights', 'arrow-sets']);
 const isStored = (key: QueryKey) => STORED.has(String(key[0])) && key[1] !== 'trash';
 
-export type KeyValueStore = {
-  get<T>(key: string): Promise<T | undefined>;
-  set(key: string, value: unknown): Promise<void>;
-  del(key: string): Promise<void>;
-  keys(): Promise<string[]>;
-};
+export type { KeyValueStore };
 
 /** The other tabs of the app: they learn who signed in, or that nobody is (`null`). */
 export type SessionChannel = {

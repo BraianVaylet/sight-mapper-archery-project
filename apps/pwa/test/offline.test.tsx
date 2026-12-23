@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { onlineManager } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -237,5 +237,241 @@ describe('data against errors', () => {
     await act(() => app.queryClient.invalidateQueries({ queryKey: ['setups'] }));
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Hunting', level: 1 })).toBeNull();
+  });
+});
+
+// ------------------------------------------------------------------ writing with no signal (RF-X-10)
+
+type Mark = ReturnType<typeof mark>;
+
+/** A server that keeps the marks, with a switch for the signal. */
+function rangeServer(start: Mark[] = [mark(1, 18, 20), mark(2, 30, 34)]) {
+  let marks = [...start];
+  let signal = true;
+  let session: unknown = ANA;
+  const sent: { method: string; body: Partial<Mark> }[] = [];
+  const write = async (request: Request) => {
+    const text = await request.clone().text();
+    const body = (text === '' ? {} : JSON.parse(text)) as Partial<Mark>;
+    sent.push({ method: request.method, body });
+    return body;
+  };
+  const idOf = (request: Request) => new URL(request.url).pathname.split('/')[4] ?? '';
+  const api = fakeApi({
+    ...online,
+    'GET /api/auth/get-session': () => json(session),
+    'POST /api/auth/sign-out': () => {
+      session = null;
+      return json({ success: true });
+    },
+    [`GET /api/v1/setups/${SETUP_ID}`]: () => json({ ...SETUP, marksCount: marks.length }),
+    'GET /api/v1/setups': () =>
+      json({ items: [{ ...SETUP, marksCount: marks.length }], nextCursor: null }),
+    [`GET /api/v1/setups/${SETUP_ID}/marks`]: () => json({ items: marks }),
+    'POST /api/v1/marks': async (request) => {
+      const { id, distanceM, scaleValueMm, measuredAt } = await write(request);
+      const saved = { ...mark(1, distanceM ?? 0, scaleValueMm ?? 0), id: id ?? '' };
+      marks.push({ ...saved, measuredAt: measuredAt ?? saved.measuredAt });
+      return json(saved, 201);
+    },
+    'PATCH /api/v1/marks/*': async (request) => {
+      const patch = await write(request);
+      const current = marks.find((m) => m.id === idOf(request));
+      if (current === undefined) {
+        return errorEnvelope('SM-CORE-404-002', 'errors.core.notFound', 404);
+      }
+      if (request.headers.get('If-Match') !== `"${current.version}"`) {
+        return errorEnvelope('SM-CORE-412-001', 'errors.core.staleWrite', 412);
+      }
+      const saved = { ...current, ...patch, version: current.version + 1 };
+      marks = marks.map((m) => (m.id === saved.id ? saved : m));
+      return json(saved);
+    },
+  });
+  const fetch: typeof globalThis.fetch = (...args) =>
+    signal ? api.fetch(...args) : Promise.reject(new TypeError('Failed to fetch'));
+  return {
+    fetch,
+    sent,
+    marks: () => marks,
+    /** Another device wrote this. */
+    elsewhere: (change: (before: Mark[]) => Mark[]) => (marks = change(marks)),
+    setSignal(on: boolean) {
+      signal = on;
+      setSignal(on);
+      act(() => onlineManager.setOnline(on));
+    },
+  };
+}
+
+async function openSight(server: ReturnType<typeof rangeServer>, store: ReturnType<typeof phone>) {
+  const view = renderApp(`/setups/${SETUP_ID}`, server.fetch, store);
+  await screen.findByRole('table');
+  return view;
+}
+
+async function addMark(
+  user: ReturnType<typeof userEvent.setup>,
+  distance: string,
+  reading: string,
+) {
+  await user.click(screen.getByRole('button', { name: '+ Agregar marca' }));
+  await user.type(screen.getByLabelText('Distancia'), distance);
+  await user.type(screen.getByLabelText('Lectura'), reading);
+  await user.click(screen.getByRole('button', { name: 'Guardar' }));
+  await screen.findByRole('button', { name: `Elegir la marca de ${distance} m` });
+}
+
+async function editReading(
+  user: ReturnType<typeof userEvent.setup>,
+  distance: string,
+  reading: string,
+) {
+  await user.click(screen.getByRole('button', { name: `Editar la marca de ${distance} m` }));
+  await user.clear(screen.getByLabelText('Lectura'));
+  await user.type(screen.getByLabelText('Lectura'), reading);
+  await user.click(screen.getByRole('button', { name: 'Guardar' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+}
+
+describe('marks written with no signal (RF-X-10)', () => {
+  it('are still there after closing the app, and reach the server once with the last value', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const store = phone();
+    const first = await openSight(server, store);
+    await waitFor(() => expect(first.app.queryClient.isFetching()).toBe(0));
+    await first.app.offline.flush();
+
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    await editReading(user, '25', '2,8');
+    expect(await screen.findByText(/Cambios sin enviar: 1/)).toBeVisible();
+    expect(screen.getByText('Sin enviar')).toBeVisible();
+    first.unmount();
+
+    const second = await openSight(server, store);
+    expect(screen.getByRole('button', { name: 'Elegir la marca de 25 m' })).toBeVisible();
+    expect(server.sent).toEqual([]);
+
+    server.setSignal(true);
+    await act(() => second.app.outbox.flush());
+    expect(server.sent).toHaveLength(1);
+    expect(server.sent[0]).toMatchObject({
+      method: 'POST',
+      body: { distanceM: 25, scaleValueMm: 28 },
+    });
+    await waitFor(() => expect(screen.queryByText(/sin enviar/i)).toBeNull());
+    expect(screen.getByRole('button', { name: 'Elegir la marca de 25 m' })).toBeVisible();
+  });
+
+  it('are not taken away by a refresh that arrives while they wait', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const { app } = await openSight(server, phone());
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    app.queryClient.setQueryData(['marks', SETUP_ID, ARROW_ID], { items: server.marks() });
+    expect(screen.getByRole('button', { name: 'Elegir la marca de 25 m' })).toBeVisible();
+  });
+
+  it('count on the Home', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const { app } = await openSight(server, phone());
+    await act(() => app.router.navigate({ to: '/' }));
+    await screen.findByText(/Marcas: 2/);
+    await act(() => app.router.navigate({ to: '/setups/$setupId', params: { setupId: SETUP_ID } }));
+    await screen.findByRole('table');
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    await act(() => app.router.navigate({ to: '/' }));
+    expect(await screen.findByText(/Marcas: 3/)).toBeVisible();
+  });
+
+  it('can be undone before they leave, and then nothing is sent', async () => {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const { app } = await openSight(server, phone());
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    await user.click(screen.getByRole('button', { name: 'Deshacer' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Elegir la marca de 25 m' })).toBeNull(),
+    );
+    server.setSignal(true);
+    await act(() => app.outbox.flush());
+    expect(server.sent).toEqual([]);
+  });
+});
+
+describe('the same mark changed on two devices', () => {
+  async function conflict() {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const { app } = await openSight(server, phone());
+    server.setSignal(false);
+    await editReading(user, '30', '4,2');
+    server.elsewhere((marks) =>
+      marks.map((m) => (m.distanceM === 30 ? { ...m, version: 2, scaleValueMm: 43 } : m)),
+    );
+    server.setSignal(true);
+    await act(() => app.outbox.flush());
+    await user.click(await screen.findByRole('button', { name: 'Resolver' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Cambios para resolver' }));
+    expect(sheet.getByText('4,2')).toBeVisible();
+    expect(sheet.getByText('4,3')).toBeVisible();
+    return { user, server, sheet };
+  }
+  const at30 = (server: ReturnType<typeof rangeServer>) =>
+    server.marks().find((m) => m.distanceM === 30)?.scaleValueMm;
+
+  it('shows both and keeps the one of the phone when the archer says so', async () => {
+    const { user, server, sheet } = await conflict();
+    expect(at30(server)).toBe(43);
+    await user.click(sheet.getByRole('button', { name: 'Dejar lo del teléfono' }));
+    await waitFor(() => expect(at30(server)).toBe(42));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('or the one of the server', async () => {
+    const { user, server, sheet } = await conflict();
+    await user.click(sheet.getByRole('button', { name: 'Dejar lo del servidor' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(at30(server)).toBe(43);
+    expect(within(await screen.findByRole('table')).getByText('4,3')).toBeVisible();
+  });
+});
+
+describe('signing out with marks not sent', () => {
+  async function leaveWithOne() {
+    const user = userEvent.setup();
+    const server = rangeServer();
+    const store = phone();
+    await openSight(server, store);
+    server.setSignal(false);
+    await addMark(user, '25', '2,6');
+    server.setSignal(true);
+    await user.click(screen.getByRole('button', { name: 'Abrir el menú' }));
+    await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+    const sheet = within(await screen.findByRole('dialog', { name: '¿Cerrar sesión sin enviar?' }));
+    expect(sheet.getByText(/no llegaron al servidor: 1/)).toBeVisible();
+    return { user, server, store, sheet };
+  }
+
+  it('sends them first when the archer says so', async () => {
+    const { user, server, store, sheet } = await leaveWithOne();
+    await user.click(sheet.getByRole('button', { name: 'Enviar y cerrar sesión' }));
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+    expect(server.marks()).toHaveLength(3);
+    expect([...store.data.keys()]).toEqual([]);
+  });
+
+  it('drops them only when the archer says so', async () => {
+    const { user, server, store, sheet } = await leaveWithOne();
+    await user.click(sheet.getByRole('button', { name: 'Cerrar sesión y perderlos' }));
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+    expect(server.marks()).toHaveLength(2);
+    expect([...store.data.keys()]).toEqual([]);
   });
 });

@@ -341,9 +341,11 @@ describe('the mark changed on another device', () => {
 
   it('asks when both changed the same, and nothing is overwritten', async () => {
     const server = fakeServer([markOf('a', { version: 5, scaleValueMm: 30 })]);
-    const outbox = await start(server);
+    const onRefused = vi.fn();
+    const outbox = await start(server, { onRefused });
     await outbox.add(update('a', { scaleValueMm: 25 }));
     await outbox.flush();
+    expect(onRefused).toHaveBeenCalledOnce();
     expect(outbox.state().ops[0]).toMatchObject({
       status: 'blocked',
       error: { code: 'SM-CORE-412-001' },

@@ -43,6 +43,8 @@ export type OutboxOptions = {
   canSend?: () => boolean;
   /** The server took an op. Awaited before the op leaves the queue, so nothing blinks. */
   onApplied?: (op: OutboxOp, copy: ServerCopy | undefined) => Promise<void> | void;
+  /** The server refused an op, often because it knows something this phone does not. */
+  onRefused?: (op: OutboxOp) => void;
 };
 
 const EMPTY: OutboxState = { ops: [], storageFailed: false };
@@ -57,6 +59,7 @@ export function createOutbox({
   isOnline = () => true,
   canSend = () => true,
   onApplied,
+  onRefused,
 }: OutboxOptions): Outbox {
   let owner: string | undefined;
   let state = EMPTY;
@@ -153,6 +156,7 @@ export function createOutbox({
       settle(ops, opId, result.kind === 'signedOut' ? { kind: 'retry' } : result),
     );
     if (result.kind === 'signedOut') return false;
+    if (result.kind === 'blocked') onRefused?.(sending);
     if (result.kind === 'retry') {
       later(retryAfterMs);
       return false;

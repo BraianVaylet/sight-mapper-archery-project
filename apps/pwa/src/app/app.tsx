@@ -6,13 +6,14 @@ import { sessionKey } from '../features/auth/session.js';
 import { createApiClients, type ApiClients } from './api.js';
 import { ClientsProvider } from './clients.js';
 import { I18nProvider } from './i18n.js';
+import { createPhoneOutbox, type PhoneOutbox } from './offline/outbox.js';
 import {
   createOfflineCache,
   type KeyValueStore,
   type OfflineCache,
   type SessionChannel,
 } from './offline/persist.js';
-import { OfflineProvider } from './offline/provider.js';
+import { PhoneProvider } from './offline/provider.js';
 import { Splash } from './route-error.js';
 
 export type App = {
@@ -20,6 +21,7 @@ export type App = {
   clients: ApiClients;
   router: AppRouter;
   offline: OfflineCache;
+  outbox: PhoneOutbox;
 };
 
 type AppOptions = {
@@ -72,11 +74,15 @@ export function createApp({
       void queryClient.invalidateQueries({ queryKey: sessionKey }, { cancelRefetch: false });
     },
   });
+  const outbox = createPhoneOutbox(async () => {
+    const { buildOutbox } = await import('./offline/outbox-runtime.js');
+    return buildOutbox({ queryClient, clients, store });
+  });
   const router = createAppRouter(
-    { queryClient, clients, offline, boot: { pending: true } },
+    { queryClient, clients, offline, outbox, boot: { pending: true } },
     history,
   );
-  return { queryClient, clients, router, offline };
+  return { queryClient, clients, router, offline, outbox };
 }
 
 /**
@@ -93,12 +99,12 @@ export function AppRoot({ app }: { app: App }) {
     <QueryClientProvider client={app.queryClient}>
       <ClientProvider http={app.clients.http}>
         <ClientsProvider clients={app.clients}>
-          <OfflineProvider offline={app.offline}>
+          <PhoneProvider offline={app.offline} outbox={app.outbox}>
             <I18nProvider>
               <RouterProvider router={app.router} />
               <InitialSplash router={app.router} />
             </I18nProvider>
-          </OfflineProvider>
+          </PhoneProvider>
         </ClientsProvider>
       </ClientProvider>
     </QueryClientProvider>

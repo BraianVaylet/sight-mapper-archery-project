@@ -22,6 +22,8 @@ export const Route = createFileRoute('/_app')({
       throw redirect({ to: '/sign-in', search: { redirect: location.href } });
     }
     void context.offline.signedIn(session.user.id);
+    // The unsent marks are part of what the screen shows. If they cannot be read, the rest still can.
+    await context.outbox.open(session.user.id).catch(() => undefined);
     // A preload (hovering a link) is not the archer arriving: it neither redirects nor spends the boot.
     if (preload || !context.boot.pending) return;
     context.boot.pending = false;
