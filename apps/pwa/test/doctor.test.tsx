@@ -146,8 +146,39 @@ describe('The Mark Doctor screen (HU-CAL-04)', () => {
     expect((await rowOf('40 m')).getByText('Inconsistente')).toBeInTheDocument();
     expect((await rowOf('20 m')).getByText('Coherente')).toBeInTheDocument();
     expect(
-      screen.getByText(/Con menos de 5 marcas el Doctor solo comprueba el sentido/),
+      screen.getByText(/Con menos de 5 marcas de 15 m o más el Doctor solo comprueba el sentido/),
     ).toBeVisible();
+  });
+});
+
+describe('Marks too near to judge (RN-CAL-07)', () => {
+  const NEAR = [mark(5, 2.7), mark(10, 2.0), mark(20, 2.1), mark(30, 2.5), mark(40, 3.0)];
+
+  it('does not accuse them, and says which ones and why', async () => {
+    open(server(NEAR));
+    expect(
+      await screen.findByRole('heading', { name: 'Tus marcas son consistentes' }),
+    ).toBeVisible();
+    expect(screen.getByText(/^El Doctor no juzga 5 m, 10 m: tan cerca/)).toBeVisible();
+    expect((await rowOf('5 m')).getByText('Sin juzgar')).toBeInTheDocument();
+    expect((await rowOf('5 m')).queryByText('Coherente')).toBeNull();
+    expect((await rowOf('20 m')).getByText('Coherente')).toBeInTheDocument();
+    expect(screen.getByText(/Con menos de 5 marcas de 15 m o más/)).toBeVisible();
+  });
+
+  it('with only near marks it asks for farther ones, and never says they are consistent', async () => {
+    open(server(NEAR.slice(0, 2)));
+    expect(await screen.findByText(/^El Doctor no juzga 5 m, 10 m: tan cerca/)).toBeVisible();
+    expect(screen.getByText(/Sumá marcas más lejos para que pueda revisar/)).toBeVisible();
+    expect(screen.queryByText(/necesita al menos 2 marcas/)).toBeNull();
+    expect(screen.queryByText('Tus marcas son consistentes')).toBeNull();
+  });
+
+  it('does not count them for the five marks the tool needs', async () => {
+    open(server(NEAR), `/setups/${SETUP_ID}`);
+    await screen.findByRole('table');
+    const tool = screen.getByText('Doctor').closest('button');
+    expect(within(tool as HTMLElement).getByText('3/5')).toBeInTheDocument();
   });
 });
 

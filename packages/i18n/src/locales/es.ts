@@ -511,7 +511,10 @@ export const es = {
     verdictSuspect: 'Una marca se aparta de la tendencia',
     verdictInconsistent: 'Hay marcas que se mueven en sentido contrario',
     limitedHint:
-      'Con menos de {{need}} marcas el Doctor solo comprueba el sentido de las lecturas. Con {{need}} o más también compara cada una con la tendencia de las otras.',
+      'Con menos de {{need}} marcas de {{near}} o más el Doctor solo comprueba el sentido de las lecturas. Con {{need}} también compara cada una con la tendencia de las otras.',
+    unjudged:
+      'El Doctor no juzga {{list}}: tan cerca la mira puede ir al revés aunque la marca esté bien, porque el ojo queda por encima de la flecha.',
+    addFarther: 'Sumá marcas más lejos para que pueda revisar.',
     reshoot: 'Volvé a tirar {{distance}}: se aparta {{delta}} de la tendencia.',
     fix: 'Ir a la marca de {{distance}}',
     alsoOff: 'También se apartan, pero menos: {{list}}.',
@@ -524,6 +527,7 @@ export const es = {
     tolerance: 'Tolera',
     statusOk: 'Coherente',
     statusOff: 'Se aparta',
+    statusUnjudged: 'Sin juzgar',
     unit: { mm: 'mm', cm: 'cm', in: 'in', click: 'clicks', custom: 'unid.' },
   },
   doctorTolerance: {
@@ -533,6 +537,8 @@ export const es = {
     how1: 'Compara cada marca con la curva que forman las otras, sin ella. Si se aparta más que su umbral, la señala.',
     how2: 'Umbral = el mayor entre tu tolerancia y el paso más chico de la mira.',
     how3: 'La marca más corta y la más larga se estiman extrapolando: su umbral es 2,5 veces mayor.',
+    howNear:
+      'Las marcas a menos de {{near}} no entran en esa comparación: de cerca la mira cambia de sentido, porque el ojo queda por encima de la flecha.',
     how4: 'Nunca cambia ni borra una marca: decidís vos.',
     example:
       'Ejemplo con {{tolerance}} mm y una mira de paso 1 mm: una marca del medio se señala si se aparta {{inner}} mm o más; la más corta y la más larga, {{ends}} mm.',

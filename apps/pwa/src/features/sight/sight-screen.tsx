@@ -352,7 +352,7 @@ function SightView({
 
   const existing = pending === null ? undefined : cachedMark(client, pending.existingId ?? '');
   const arrowOptions = setup.arrowSets.map((a) => ({ value: a.id, label: a.name }));
-  const progress = doctorProgress(analysis.count);
+  const progress = doctorProgress(analysis.doctorCount);
   const firstDistance = marks[0]?.distanceM;
   const lastDistance = marks[marks.length - 1]?.distanceM;
 

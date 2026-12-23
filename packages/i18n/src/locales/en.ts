@@ -509,7 +509,10 @@ export const en: Messages = {
     verdictSuspect: 'One mark is off the trend',
     verdictInconsistent: 'Some marks move the wrong way',
     limitedHint:
-      'With fewer than {{need}} marks the Doctor only checks the direction of the readings. With {{need}} or more it also compares each one with the trend of the others.',
+      'With fewer than {{need}} marks at {{near}} or more the Doctor only checks the direction of the readings. With {{need}} it also compares each one with the trend of the others.',
+    unjudged:
+      'The Doctor does not judge {{list}}: that close the sight can go the other way even when the mark is right, because the eye is above the arrow.',
+    addFarther: 'Add marks farther away so it can check.',
     reshoot: 'Re-shoot {{distance}}: it is {{delta}} off the trend.',
     fix: 'Go to the mark at {{distance}}',
     alsoOff: 'These are off too, but less: {{list}}.',
@@ -522,6 +525,7 @@ export const en: Messages = {
     tolerance: 'Tolerance',
     statusOk: 'Consistent',
     statusOff: 'Off trend',
+    statusUnjudged: 'Not judged',
     unit: { mm: 'mm', cm: 'cm', in: 'in', click: 'clicks', custom: 'units' },
   },
   doctorTolerance: {
@@ -531,6 +535,8 @@ export const en: Messages = {
     how1: 'It compares each mark with the curve the others make, without it. If it stands off more than its threshold, it points at it.',
     how2: 'Threshold = the larger of your tolerance and the smallest step of the sight.',
     how3: 'The shortest and the longest marks are estimated by extrapolating: their threshold is 2.5 times larger.',
+    howNear:
+      'Marks nearer than {{near}} stay out of that comparison: up close the sight changes direction, because the eye is above the arrow.',
     how4: 'It never changes or deletes a mark: you decide.',
     example:
       'Example with {{tolerance}} mm and a sight with a 1 mm step: a mark in the middle is pointed at if it stands off {{inner}} mm or more; the shortest and the longest, {{ends}} mm.',

@@ -1,4 +1,5 @@
 import { useHttp } from '@sight-mapper/client';
+import { DOCTOR_NEAR_M } from '@sight-mapper/domain';
 import { decimalSeparator } from '@sight-mapper/i18n';
 import { DOCTOR_TOLERANCE } from '@sight-mapper/schemas';
 import { Button, InfoAlert, SectionCard, Select, Skeleton } from '@sight-mapper/ui';
@@ -6,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { describeError } from '../../app/errors.js';
 import { useI18n } from '../../app/i18n.js';
 import { profileQuery, useUpdatePreferences } from '../account/profile.js';
+import { formatDistance } from '../sight/sight.logic.js';
 import {
   effectiveTolerance,
   exampleThresholds,
@@ -32,6 +34,9 @@ export function DoctorToleranceScreen() {
   const example = exampleThresholds(tolerance);
   const mm = (value: number) => formatMm(value, separator);
   const failure = update.error ?? profile.error;
+  const system = profile.data?.units.marks ?? 'metric';
+  const unit = t(system === 'metric' ? 'sight.distanceUnitMetric' : 'sight.distanceUnitImperial');
+  const near = formatDistance(DOCTOR_NEAR_M, system, locale, unit);
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-8">
@@ -47,6 +52,7 @@ export function DoctorToleranceScreen() {
           <li>{t('doctorTolerance.how1')}</li>
           <li>{t('doctorTolerance.how2')}</li>
           <li>{t('doctorTolerance.how3')}</li>
+          <li>{t('doctorTolerance.howNear', { near })}</li>
           <li>{t('doctorTolerance.how4')}</li>
         </ul>
         <p className="rounded-sm border-2 border-dotted border-line p-3 font-mono text-sm">
