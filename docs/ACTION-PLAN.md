@@ -15,10 +15,10 @@
 | Fase | Nombre            | Tareas | Puntos | Estado        |
 | ---- | ----------------- | ------ | ------ | ------------- |
 | F0   | Fundaciones       | 21     | 80     | casi: todo hecho salvo 15 y 19 (casi) y 04 y 20 (bloqueadas) |
-| F1   | MVP — Calculator  | 49     | 160    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43, F1-45..F1-47 y F1-49 hechas; F1-44 espera el PR #9; F1-48 sin iniciar |
+| F1   | MVP — Calculator  | 49     | 160    | F1-01 a F1-21 hechas; rediseño F1-23..F1-32 hecho y F1-33 casi (PR #2 con CI en verde; falta la prueba al sol y el lector de pantalla); F1-22 parcial (falta produccion); F1-43..F1-49 hechas |
 | F2   | MAKER             | 2      | 10     | bloque 7      |
-| F3   | Campo             | 6      | 20     | bloques 3 y 6 |
-| F4   | Offline-first     | 6      | 28     | bloque 2      |
+| F3   | Campo             | 6      | 20     | F3-01 y F3-02 hechas; el resto, bloque 6 |
+| F4   | Offline-first     | 6      | 28     | hechas; falta la prueba en telefonos |
 | F5   | Monetizacion      | epica  | —      | en pausa      |
 | F6   | Diferenciacion    | 12     | 56     | bloques 4 a 7 |
 | F7   | Salida al mercado | epica  | —      | en pausa      |
@@ -722,7 +722,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   - `spec-reviewer` sin hallazgos.
   - Given la spec, When busco cobro, landing o metas de activacion, Then figuran en pausa.
 
-### [~] F1-44 · Dependencias al dia y PR #9 cerrado
+### [x] F1-44 · Dependencias al dia y PR #9 cerrado
 
 - **Modulo:** repo · **Puntos:** 3 · **Depende de:** —
 - **Descripcion:** subir `mongoose` ≥ 8.24.10, `vite` ≥ 8.3.7, `hono` ≥ 4.13.16,
@@ -896,7 +896,7 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 
 ## Bloque 3 · Entrega a amigos
 
-### [ ] F3-01 · Distancia rapida en la pantalla de la mira
+### [x] F3-01 · Distancia rapida en la pantalla de la mira
 
 - **Modulo:** pwa, i18n · **Puntos:** 3 · **Depende de:** F1-46
 - **Descripcion:** la lectura grande acepta cualquier distancia: −5, −1, +1, +5 y teclado numerico, en
@@ -905,15 +905,17 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
 - **Criterios:** Given marcas a 40 y 50 m, When pido 47 desde la mira, Then veo `≈` y la lectura en 3
   toques o menos, sin cambiar de pantalla; botones ≥ 48 px; sin marcas suficientes, dice cuantas
   faltan (`SM-CALC-422-001/-002`).
+- **Estado:** hecha en `feat/friends-delivery` (2026-12-23).
 
-### [ ] F3-02 · Pantalla siempre encendida
+### [x] F3-02 · Pantalla siempre encendida
 
 - **Modulo:** pwa · **Puntos:** 1 · **Depende de:** —
 - **Descripcion:** interruptor "Mantener pantalla encendida" en la mira, con Wake Lock API; se vuelve
   a pedir al volver a primer plano. Preferencia del telefono, no del perfil. Sin soporte, no aparece.
 - **Criterios:** se libera al salir de la mira; tests con `navigator.wakeLock` falso.
+- **Estado:** hecha en `feat/friends-delivery` (2026-12-23). Falta verla en un telefono real.
 
-### [ ] F1-48 · Comentarios sin cuenta de GitHub
+### [x] F1-48 · Comentarios sin cuenta de GitHub
 
 - **Modulo:** api (account), pwa, i18n · **Puntos:** 2 · **Depende de:** F1-43
 - **Descripcion:** "Enviar un comentario" en el menu: `POST /api/v1/feedback` `{ id, message ≤ 1000,
@@ -921,12 +923,17 @@ tape). **Canceladas:** F6-E (compartir setups) y F6-F (Statistics).
   cuenta. `scripts/feedback.mjs` los lista. Sin email del autor en el codigo: el repo es publico.
 - **Criterios:** 5 por dia y arquero (`SM-CORE-429-001`); aislamiento; entra en el export; aparece en la
   lista del script.
+- **Estado:** hecha en `feat/friends-delivery` (2026-12-23).
 
 ### F0-20 y F1-22, ajustadas
 
 - **F0-20:** un solo entorno, en `*.up.railway.app`, sin comprar dominio (la PWA ya hace de proxy
   de la API en el mismo origen). Atlas gratis (M0) no trae backups: `mongodump` programado y **un
   restore probado** antes de invitar a nadie. Google puede esperar.
+- **Estado de F0-20 (2026-12-23):** la parte del repo esta completa: copia nocturna (`ops/backup/`), viaje
+  de ida y vuelta probado en CI (job `backup`), `scripts/check-restore.mjs` y el paso a paso en
+  `docs/runbooks/release-mvp.md`. Falta lo del autor: cuentas de Atlas y Railway, secretos, primer deploy,
+  prueba en telefonos (F4-06) y restaurar una copia real antes de invitar a nadie.
 - **F1-22:** depende de los bloques 1 y 2 y de F0-20. Prueba con 3 a 5 amigos durante dos semanas; lo
   que reporten entra a este plan antes del bloque 4.
 

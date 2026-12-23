@@ -44,11 +44,11 @@
 
 **Produces:** `stepDistance(distanceM: number, delta: number, system: UnitSystem): number` in `sight.logic.ts`; `<QuickDistance distanceM system unit onChange />`.
 
-- [ ] `stepDistance` tests: `(40, 5, 'metric')` → 45; from 18.288 m in yards, +5 equals `readDistance('25', 'imperial')` exactly, for every whole yard from 1 to 328; a distance between two whole ones goes to the next whole one (`18.29` m, +1 → 19, −1 → 18, +5 → 23); clamped to 1 unit and to 300 m.
-- [ ] Row `−5 −1 [field] +1 +5` under the big reading. The field is the native decimal keyboard. What is typed applies 400 ms after the last key, or at once on Enter or on leaving the field; out of range or not a number says so and leaves the reading alone.
-- [ ] Without enough marks the reading says how many are missing (`SM-CALC-422-001/-002`, already in `calcFailureText`).
-- [ ] E2E: marks at 40 and 50, ask for 47 in three taps or fewer, `≈` on screen, same page. Axe clean.
-- [ ] Commit `feat(pwa): ask for any distance from the sight screen (F3-01)`.
+- [x] `stepDistance` tests: `(40, 5, 'metric')` → 45; from 18.288 m in yards, +5 equals `readDistance('25', 'imperial')` exactly, for every whole yard from 1 to 328; a distance between two whole ones goes to the next whole one (`18.29` m, +1 → 19, −1 → 18, +5 → 23); clamped to 1 unit and to 300 m.
+- [x] Row `−5 −1 [field] +1 +5` under the big reading. The field is the native decimal keyboard. What is typed applies 400 ms after the last key, or at once on Enter or on leaving the field; out of range or not a number says so and leaves the reading alone.
+- [x] Without enough marks the reading says how many are missing (`SM-CALC-422-001/-002`, already in `calcFailureText`).
+- [x] E2E: marks at 40 and 50, ask for 47 in three taps or fewer, `≈` on screen, same page. Axe clean.
+- [x] Commit `feat(pwa): ask for any distance from the sight screen (F3-01)`.
 
 ### Task 2 (F3-02): The screen stays on
 
@@ -56,8 +56,8 @@
 
 **Produces:** `useWakeLock(active: boolean): void`; `keepAwake: boolean` and `setKeepAwake` in `usePreferences` (key `sm.keepAwake`, default off).
 
-- [ ] Tests with a fake `navigator.wakeLock`: asks once when on; asks again on `visibilitychange` to visible; releases on leaving the screen and on switching off, also when the request was still in flight; a refusal (low battery) breaks nothing; with no support there is no switch.
-- [ ] Commit `feat(pwa): keep the screen on at the range (F3-02)`.
+- [x] Tests with a fake `navigator.wakeLock`: asks once when on; asks again on `visibilitychange` to visible; releases on leaving the screen and on switching off, also when the request was still in flight; a refusal (low battery) breaks nothing; with no support there is no switch.
+- [x] Commit `feat(pwa): keep the screen on at the range (F3-02)`.
 
 ### Task 3 (F1-48): Comments without a GitHub account
 
@@ -65,24 +65,24 @@
 
 **Produces:** `POST /api/v1/feedback` `{ id, message (1..1000, trimmed), appVersion (x.y.z) }` → 201 `{ id }`; `EXPORT_SCHEMA_VERSION = 4` with `feedback`.
 
-- [ ] API tests: 201 and stored with the session's `userId`; a `userId` in the body is ignored; sixth in 24 h → 429 `SM-CORE-429-001` with `retryAfterS`; a replay with the same key neither duplicates nor counts; in the export; gone after the purge; another archer never sees it.
-- [ ] Script lists date, version and message, newest last, with no ids and no control characters.
-- [ ] Screen: text area with the remaining count, says it needs signal, keeps the text on failure, thanks on success.
-- [ ] Commit `feat(account): send a comment from the app (F1-48)`.
+- [x] API tests: 201 and stored with the session's `userId`; a `userId` in the body is ignored; sixth in 24 h → 429 `SM-CORE-429-001` with `retryAfterS`; a replay with the same key neither duplicates nor counts; in the export; gone after the purge; another archer never sees it.
+- [x] Script lists date, version and message, newest last, with no ids and no control characters.
+- [x] Screen: text area with the remaining count, says it needs signal, keeps the text on failure, thanks on success.
+- [x] Commit `feat(account): send a comment from the app (F1-48)`.
 
 ### Task 4 (F0-20): Ready to go out, short of the accounts
 
 **Files:** `docs/runbooks/release-mvp.md` rewritten for one environment; new `ops/backup/` (Dockerfile, `backup.sh`, `railway.json`), `scripts/check-restore.mjs` + test.
 
-- [ ] The backup service dumps, compresses, uploads to a private bucket with the date in its name and fails loudly on any step. No credentials in the image or the log.
-- [ ] `check-restore.mjs` compares counts per collection between two databases and exits 1 on a difference. The procedure is run once for real against a local replica set.
-- [ ] The runbook says, step by step, what only the author can do.
-- [ ] Commit `feat(infra): copy the database every night and prove it comes back (F0-20)`.
+- [x] The backup service dumps, compresses, uploads to a private bucket with the date in its name and fails loudly on any step. No credentials in the image or the log.
+- [x] `check-restore.mjs` compares counts per collection between two databases and exits 1 on a difference. The comparison is run once for real against a local replica set, and the whole trip in CI (there is no Docker on the author's computer).
+- [x] The runbook says, step by step, what only the author can do.
+- [x] Commit `feat(infra): copy the database every night and prove it comes back (F0-20)`.
 
 ### Task 5: Close
 
-- [ ] lint, typecheck, build, coverage, tooling tests, audit, Lighthouse, whole E2E.
-- [ ] BITACORA, ACTION-PLAN, CLAUDE.md. PR for the block.
+- [x] lint, typecheck, build, coverage, tooling tests, audit, Lighthouse, whole E2E.
+- [x] BITACORA, ACTION-PLAN, CLAUDE.md. PR for the block.
 
 ## Decisions taken here, to confirm
 

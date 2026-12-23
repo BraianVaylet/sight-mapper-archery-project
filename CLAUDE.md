@@ -31,12 +31,14 @@ Al 2026-12-23 (detalle en `docs/ACTION-PLAN.md` y `docs/BITACORA.md`):
 - **F1-42 (deriva de base por setup, F3-D adelantada):** PR #8 (`feat/windage`) — escala
   horizontal en la mira, una deriva por setup (`setup.windageMm`), segunda regla, export
   `schemaVersion` 3. F1-22 depende de ella.
-- **Bloque 1 (F1-43..F1-47, F1-49):** hecho en `feat/solid-base` y `feat/off-scale-notice`. Falta actualizar y mergear el PR #9
-  (F1-44) cuando el bloque este en `main`.
+- **Bloque 1 (F1-43..F1-47, F1-49):** hecho en `feat/solid-base` y `feat/off-scale-notice`. Version
+  `0.2.0` en `main` (PR #9).
 - **Bloque 2 (F4-01..F4-06, sin señal):** hecho en `feat/offline` (ADR-014): copia de Query en IndexedDB
   (`apps/pwa/src/app/offline/`) y cola de marcas y deriva (`packages/client/src/outbox/`). **Toda**
   escritura de marcas pasa por la cola. Falta la prueba en Android y iPhone, que necesita produccion.
-  Sigue el bloque 3.
+- **Bloque 3 (F3-01, F3-02, F1-48, F0-20, entrega a amigos):** lo del repo, hecho en `feat/friends-delivery`:
+  distancia rapida, pantalla encendida, comentarios y copia nocturna (`ops/backup/`). Falta lo del autor:
+  cuentas, primer deploy y un restore real (`docs/runbooks/release-mvp.md`). El 4 no arranca sin eso en uso.
 - **F1-22 (release):** metricas, runbook y canal de feedback listos; falta todo lo que necesita
   produccion (F0-20), incluida la migracion `20261117000000-profile-units.js`.
 - El Mark Doctor esta calibrado con solo 2 sets reales: recalibrar con mas (cambia solo el default).
