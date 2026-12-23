@@ -60,7 +60,6 @@
 ### Pendiente / deuda
 
 - Prueba en Android y en iPhone con la app instalada: pasos en F4-06. Necesita produccion (F0-20).
-- La spec todavia dice "sin construir" en RF-X-09 y RF-X-10: el cambio espera la confirmacion del autor.
 - Solo esta en el telefono lo que ya se abrio con señal. Equipo y setups nuevos siguen pidiendo señal.
 
 ---
