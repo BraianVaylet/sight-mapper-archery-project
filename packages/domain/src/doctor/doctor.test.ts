@@ -273,7 +273,7 @@ describe('marks too near to judge (RN-CAL-07)', () => {
       if (monotonicity.length > 0) bows++;
     }
     expect(accused / (1000 * (distances.length - 1))).toBeLessThan(0.01);
-    expect(bows / 1000).toBeLessThan(0.05);
+    expect(bows / 1000).toBeLessThan(0.01);
   });
 });
 
