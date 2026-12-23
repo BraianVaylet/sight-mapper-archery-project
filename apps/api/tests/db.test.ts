@@ -67,6 +67,8 @@ describe('isolation plugin (ADR-000)', () => {
     await expectIsolationViolation(() => Thing.deleteMany({}));
     await expectIsolationViolation(() => Thing.findOneAndUpdate({ _id: 'a' }, { name: 'y' }));
     await expectIsolationViolation(() => Thing.findOneAndDelete({ _id: 'a' }));
+    await expectIsolationViolation(() => Thing.findOneAndReplace({ _id: 'a' }, { name: 'y' }));
+    await expectIsolationViolation(() => Thing.replaceOne({ _id: 'a' }, { name: 'y' }));
     await expectIsolationViolation(() => Thing.distinct('name', {}));
     await expectIsolationViolation(() => Thing.estimatedDocumentCount());
   });
@@ -86,6 +88,9 @@ describe('isolation plugin (ADR-000)', () => {
     await expectIsolationViolation(() => Thing.aggregate([{ $group: { _id: '$name' } }]));
     await expectIsolationViolation(() => Thing.aggregate([{ $match: { name: 'x' } }]));
     await expectIsolationViolation(() => Thing.aggregate([]));
+    await expectIsolationViolation(() =>
+      Thing.bulkWrite([{ updateOne: { filter: { _id: 'a' }, update: { name: 'y' } } }]),
+    );
   });
 
   it('lets a scoped query through and never returns another user’s documents', async () => {

@@ -26,8 +26,8 @@ function isScoped(filter: Record<string, unknown>): boolean {
 /**
  * Data-isolation plugin. A query without `userId` is a bug that could expose another archer's
  * data, so it fails loudly (`SM-CORE-500-002`) instead of returning everything. Applies to
- * queries, saves, `insertMany` and aggregations; `estimatedDocumentCount` has no filter and is
- * therefore refused.
+ * queries, saves, `insertMany` and aggregations; `estimatedDocumentCount` has no filter and
+ * `bulkWrite` has many, so both are refused.
  */
 export function isolationPlugin(schema: Schema): void {
   for (const operation of QUERY_OPERATIONS) {
@@ -37,6 +37,11 @@ export function isolationPlugin(schema: Schema): void {
       }
     });
   }
+
+  // Each of its operations carries its own filter: nothing uses it, so it is refused whole.
+  schema.pre('bulkWrite', function () {
+    throw new AppError('SM-CORE-500-002', { operation: 'bulkWrite' });
+  });
 
   schema.pre('estimatedDocumentCount', function () {
     throw new AppError('SM-CORE-500-002', { operation: 'estimatedDocumentCount' });
