@@ -18,7 +18,10 @@ export default defineConfig(({ mode }) => {
         target: 'react',
         autoCodeSplitting: true,
         codeSplittingOptions: {
-          splitBehavior: ({ routeId }) => (routeId.startsWith('/_guest') ? [] : undefined),
+          // Sign-in is the first screen, so it travels with the shell. Signing up and recovering the
+          // password happen once: they load when they are opened (TECNICO §14).
+          splitBehavior: ({ routeId }) =>
+            routeId === '/_guest' || routeId === '/_guest/sign-in' ? [] : undefined,
         },
       }),
       react(),
@@ -79,6 +82,9 @@ export default defineConfig(({ mode }) => {
             if (!path.includes('/node_modules/')) return undefined;
             if (/\/zod\/v4\/(classic|locales)\//.test(path)) return undefined;
             if (/\/zod\/(index|v4\/index)\.js$/.test(path)) return undefined;
+            // Only classic Zod turns schemas into JSON Schema: it travels with it.
+            if (/\/zod\/v4\/core\/(to-json-schema|json-schema-[\w-]+)\.js$/.test(path))
+              return undefined;
             return 'vendor';
           },
         },

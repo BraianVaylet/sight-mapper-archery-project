@@ -54,6 +54,8 @@
   se tomaba por nueva y no se le preguntaba al servidor. Corregidas, con test.
 - Contraste, axe y desbordes de los estados nuevos, dark y light, a 360, 768 y 1440.
 - Cola con `fast-check`: cualquier secuencia fundida deja lo mismo que sin fundir.
+- Primera descarga de JS: 174,3 KB gzip de 180 (Lighthouse). El bloque la habia llevado a 180,2: registro y
+  recuperar contraseña cargan al abrirlos, y sale la parte de Zod que solo usan las pantallas diferidas.
 
 ### Pendiente / deuda
 
